@@ -7,7 +7,7 @@
     },
     "apps/android": {
       "name": "@raffi/android",
-      "version": "0.15.1",
+      "version": "0.18.0",
       "devDependencies": {
         "@raffi/app": "workspace:*",
         "@sveltejs/vite-plugin-svelte": "^7.3.1",
