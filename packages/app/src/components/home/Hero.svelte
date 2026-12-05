@@ -146,7 +146,7 @@
 
     onMount(() => {
         window.addEventListener("message", handleTrailerMessage);
-        const stopFollowing = followTrailerColours(() => (trailerSrc && !trailerFailed ? playerIframe : undefined), () => trailerPlaying);
+        const stopFollowing = followTrailerColours(() => (trailerSrc && !trailerFailed ? container : undefined), () => trailerPlaying);
         return () => {
             window.removeEventListener("message", handleTrailerMessage);
             stopFollowing();
@@ -238,7 +238,6 @@
         </div>
     {/if}
 
-    <div class="hero-backdrop pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-canvas via-canvas/80 to-transparent"></div>
     <div class="hero-backdrop pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-canvas/80 via-transparent to-transparent"></div>
 </div>
 
@@ -253,11 +252,10 @@
         mask-image: linear-gradient(
             to top,
             transparent,
-            rgb(0 0 0 / 0.1) calc(var(--hero-content-gap) * 0.15),
-            rgb(0 0 0 / 0.35) calc(var(--hero-content-gap) * 0.38),
-            rgb(0 0 0 / 0.65) calc(var(--hero-content-gap) * 0.62),
-            rgb(0 0 0 / 0.9) calc(var(--hero-content-gap) * 0.85),
-            black var(--hero-content-gap)
+            rgb(0 0 0 / 0.12) 8%,
+            rgb(0 0 0 / 0.4) 18%,
+            rgb(0 0 0 / 0.75) 30%,
+            black 42%
         );
     }
 

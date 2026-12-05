@@ -3,8 +3,8 @@ import { writable } from "svelte/store";
 const PREVIEW_DELAY_MS = 120;
 const RETURN_DELAY_MS = 600;
 
-/** `live` marks a stream of frames from moving video, which blend continuously instead of fading one by one. */
-export type Ambient = { image: string | null; live: boolean };
+/** `live` marks a stream of frames from moving video, which the glow follows closely. */
+export type Ambient = { image: string | ImageData | null; live: boolean };
 
 const still = (image: string | null | undefined): Ambient => ({ image: image ?? null, live: false });
 
@@ -15,7 +15,7 @@ let previewing = false;
 let pending: ReturnType<typeof setTimeout> | undefined;
 
 /** The page's colour when nothing is hovered: the hero's backdrop, or the trailer playing over it. */
-export function setRestingAmbient(image: string | null | undefined, live = false) {
+export function setRestingAmbient(image: string | ImageData | null | undefined, live = false) {
     resting = { image: image ?? null, live };
     if (!previewing) homeAmbient.set(resting);
 }

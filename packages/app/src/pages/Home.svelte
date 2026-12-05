@@ -34,7 +34,7 @@
     import { BROWSE_SECTION_ID, browseSelection } from "../lib/home/browse";
     import BrowseSection from "../components/home/sections/BrowseSection.svelte";
     import TitleMenuHost from "../components/home/TitleMenuHost.svelte";
-    import AmbientBackdrop from "../components/common/AmbientBackdrop.svelte";
+    import AmbientBackdrop from "../components/common/ambient/AmbientBackdrop.svelte";
     import FeatureStrip from "../components/common/FeatureStrip.svelte";
     import { router } from "../lib/stores/router";
     import { getPrimaryTrailerId } from "../lib/home/trailers";
@@ -283,7 +283,7 @@
 </script>
 
 <div class="bg-canvas h-fit min-h-screen flex flex-col pb-[clamp(64px,7vw,100px)]">
-    <AmbientBackdrop src={$homeAmbient.image} live={$homeAmbient.live} fill />
+    <AmbientBackdrop src={$homeAmbient.image} live={$homeAmbient.live} fill hero />
     <TitleMenuHost />
 
     {#if fetchedTitles}

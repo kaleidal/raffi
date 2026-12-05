@@ -3,7 +3,7 @@
     import { fade } from "svelte/transition";
     import SearchBar from "../../components/home/SearchBar.svelte";
     import PageLoading from "../../components/common/loading/PageLoading.svelte";
-    import AmbientBackdrop from "../../components/common/AmbientBackdrop.svelte";
+    import AmbientBackdrop from "../../components/common/ambient/AmbientBackdrop.svelte";
     import { collapseOnScroll } from "../../components/common/collapseOnScroll";
     import ListsEmpty from "./components/ListsEmpty.svelte";
     import ListTabs from "./components/ListTabs.svelte";

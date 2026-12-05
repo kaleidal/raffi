@@ -32,7 +32,8 @@ declare global {
             toggleFullscreen?: () => void;
             isFullscreen?: () => Promise<boolean>;
             resolveStream?: (url: string) => Promise<string>;
-            sampleRegion?: (rect: { x: number; y: number; width: number; height: number }) => Promise<string | null>;
+            /** The window's pixels in `rect`, scaled down and in BGRA order. */
+            sampleRegion?: (rect: { x: number; y: number; width: number; height: number }) => Promise<{ width: number; height: number; pixels: Uint8Array } | null>;
             installUpdate?: () => Promise<void>;
             getPlayableFileUrl?: (file: File) => Promise<string>;
             localLibrary?: {

@@ -120,7 +120,10 @@ function registerMainIpcHandlers({
 
   ipcMain.handle("WINDOW_SAMPLE_REGION", async (event, rect) => {
     const frame = await event.sender.capturePage(rect);
-    return frame.isEmpty() ? null : frame.resize({ width: 48 }).toDataURL();
+    if (frame.isEmpty()) return null;
+    const small = frame.resize({ width: 48 });
+    const { width, height } = small.getSize();
+    return { width, height, pixels: small.toBitmap() };
   });
 
   ipcMain.on("WINDOW_SYNC_MINI_PLAYER_STATE", (_event, payload) => {
