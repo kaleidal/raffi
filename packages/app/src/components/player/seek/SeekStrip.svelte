@@ -5,6 +5,7 @@
     import { formatTime } from "../../../lib/utils/time";
     import Filmstrip from "./Filmstrip.svelte";
     import { clamp, fractionOf, timeAt, viewAfterWheel, viewAround, viewSpan } from "./timelineView";
+    import { seekWheelGesture } from "./wheelGesture";
 
     let {
         duration,
@@ -42,8 +43,12 @@
 
     function onWheel(event: WheelEvent) {
         event.preventDefault();
+        const intent = seekWheelGesture.follow(event);
         const zoomingOut = Math.abs(event.deltaY) >= Math.abs(event.deltaX) && !event.shiftKey && event.deltaY > 0;
-        if (zoomingOut && viewSpan(view) >= openSpan) return onClose();
+        if (zoomingOut && viewSpan(view) >= openSpan) {
+            if (intent === 1) onClose();
+            return;
+        }
         view = viewAfterWheel(view, event, strip!.getBoundingClientRect(), duration);
         track(event);
     }

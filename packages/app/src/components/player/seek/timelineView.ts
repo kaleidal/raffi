@@ -1,4 +1,8 @@
+import { wheelPixelsY } from "./wheelGesture";
+
 const MIN_VIEW_SPAN = 5;
+/** A mouse wheel notch (100px) zooms by 15%; touchpads zoom smoothly in proportion. */
+const ZOOM_PER_PIXEL = Math.log(1.15) / 100;
 
 /** The stretch of the video a zoomable timeline shows, in seconds. */
 export type TimelineView = { min: number; max: number };
@@ -19,10 +23,10 @@ export const timeAt = (fraction: number, view: TimelineView) => view.min + clamp
 /** Position of `time` across the view, unclamped so times outside it fall outside 0–1. */
 export const fractionOf = (time: number, view: TimelineView) => (time - view.min) / viewSpan(view);
 
-/** Zooms around `fraction` of the view, keeping the time under the cursor in place. */
-export function zoomView(view: TimelineView, fraction: number, zoomIn: boolean, duration: number): TimelineView {
+/** Zooms around `fraction` of the view by `scale`, keeping the time under the cursor in place. */
+function zoomView(view: TimelineView, fraction: number, scale: number, duration: number): TimelineView {
     const anchor = timeAt(fraction, view);
-    const span = clamp(viewSpan(view) * (zoomIn ? 0.85 : 1.15), Math.min(MIN_VIEW_SPAN, duration), duration);
+    const span = clamp(viewSpan(view) * scale, Math.min(MIN_VIEW_SPAN, duration), duration);
     const min = clamp(anchor - fraction * span, 0, duration - span);
     return { min, max: min + span };
 }
@@ -46,5 +50,6 @@ export function viewAfterWheel(view: TimelineView, event: WheelEvent, bounds: DO
         const delta = event.deltaX || event.deltaY;
         return panView(view, (delta / bounds.width) * viewSpan(view), duration);
     }
-    return zoomView(view, (event.clientX - bounds.left) / bounds.width, event.deltaY < 0, duration);
+    const scale = Math.exp(wheelPixelsY(event) * ZOOM_PER_PIXEL);
+    return zoomView(view, (event.clientX - bounds.left) / bounds.width, scale, duration);
 }

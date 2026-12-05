@@ -5,6 +5,7 @@
     import type { Chapter } from "../../../pages/player/types";
     import { restingPreviewFrame } from "./restingPreviewFrame.svelte";
     import SeekPreviewCard from "./SeekPreviewCard.svelte";
+    import { seekWheelGesture } from "./wheelGesture";
     import {
         KIND_COLORS,
         bufferedFractions,
@@ -87,8 +88,9 @@
     const scrubTo = ({ ratio }: ScrubPosition) => onScrub(fractionToTime(ratio, duration));
 
     function expand(event: WheelEvent) {
-        if (!onExpand || event.deltaY >= 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-        event.preventDefault();
+        if (!onExpand || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        if (event.deltaY < 0) event.preventDefault();
+        if (seekWheelGesture.follow(event) !== -1) return;
         const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
         onExpand(fractionToTime((event.clientX - bounds.left) / bounds.width, duration));
     }
