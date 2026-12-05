@@ -1,7 +1,7 @@
 import * as NavigationLogic from "../../../meta/navigationLogic";
 import { streamToPlayableUrl } from "../../../meta/streamLogic";
 import { needsResolve, resolveBrowserStream } from "../../../../lib/streams/browserStreams";
-import { startNextEpisodePrefetch, type NextEpisodePrefetchHandoff } from "./nextEpisodePrefetch";
+import { startNextEpisodePrefetch, type ReusableNextEpisode } from "./nextEpisodePrefetch";
 
 const RETRY_DELAY_MS = 10_000;
 
@@ -10,7 +10,7 @@ type ResolvedNextEpisode = Awaited<ReturnType<typeof NavigationLogic.resolveNext
 /** Resolves and buffers the next episode on the idle video surface while the credits approach. */
 export function createNextEpisodePrefetchRunner(imdbId: string, getIdleVideo: () => HTMLVideoElement | null) {
     let disposePrefetch: ((opts?: { transfer?: boolean }) => void) | null = null;
-    let handoff: NextEpisodePrefetchHandoff | null = null;
+    let handoff: ReusableNextEpisode | null = null;
     let resolved: ResolvedNextEpisode = null;
     let runId = 0;
     let starting = false;
@@ -48,7 +48,7 @@ export function createNextEpisodePrefetchRunner(imdbId: string, getIdleVideo: ()
             if (id !== runId) return started.dispose?.();
             if (!started.dispose || !started.handoff) return retryLater();
             disposePrefetch = started.dispose;
-            handoff = { ...started.handoff, src: playable.url };
+            handoff = { ...started.handoff, requestedSrc: playable.url };
             resolved = next;
         } catch (error) {
             if (id === runId) {

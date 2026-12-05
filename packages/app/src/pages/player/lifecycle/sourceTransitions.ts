@@ -51,6 +51,7 @@ export function createSourceTransitions({
         if (canReuseHandoff) media.swapSurfaces();
         const reuseSession = canReuseHandoff && handoff
             ? {
+                  src: handoff.src,
                   sessionData: handoff.sessionData,
                   mode: handoff.mode,
                   meta: handoff.meta,

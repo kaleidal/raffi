@@ -34,6 +34,11 @@ export type NextEpisodePrefetchHandoff = {
 	hls: Hls | null;
 };
 
+export type ReusableNextEpisode = NextEpisodePrefetchHandoff & {
+	/** The link the player will ask for; `src` is the file it led to. */
+	requestedSrc: string;
+};
+
 export function isSamePlaybackSource(
 	src: string | null,
 	fileIdx: number | null,
@@ -44,12 +49,12 @@ export function isSamePlaybackSource(
 }
 
 export function canReuseNextEpisodePrefetch(
-	handoff: NextEpisodePrefetchHandoff | null,
+	handoff: ReusableNextEpisode | null,
 	src: string,
 	fileIdx: number | null,
 	startTime: number,
-): handoff is NextEpisodePrefetchHandoff {
-	if (!handoff || handoff.src !== src || handoff.fileIdx !== fileIdx) {
+): handoff is ReusableNextEpisode {
+	if (!handoff || handoff.requestedSrc !== src || handoff.fileIdx !== fileIdx) {
 		return false;
 	}
 	return (

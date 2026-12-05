@@ -2,19 +2,20 @@ import { describe, expect, test } from "bun:test";
 import {
 	canReuseNextEpisodePrefetch,
 	isSamePlaybackSource,
-	type NextEpisodePrefetchHandoff,
+	type ReusableNextEpisode,
 } from "../../src/pages/player/session/prefetch/nextEpisodePrefetch";
 
-const handoff = (mode: NextEpisodePrefetchHandoff["mode"]) =>
+const handoff = (mode: ReusableNextEpisode["mode"]) =>
 	({
 		sessionData: {},
-		src: "https://media.example/episode.mp4",
+		requestedSrc: "https://media.example/episode.mp4",
+		src: "https://cdn.example/episode.mp4",
 		fileIdx: null,
 		mode,
 		meta: null,
 		playbackController: null,
 		hls: null,
-	}) satisfies NextEpisodePrefetchHandoff;
+	}) satisfies ReusableNextEpisode;
 
 describe("canReuseNextEpisodePrefetch", () => {
 	test("treats a different file in the same torrent as a new playback source", () => {

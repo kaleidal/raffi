@@ -16,6 +16,8 @@ import { attachSeekHandler, enableDefaultSubtitles, hideLoadingScreen } from "./
 import type { PlayerSessionLoaderDeps } from "./sessionLoaderDeps";
 
 export type ReusedSession = {
+    /** What the video element is already reading, past any redirect of the requested link. */
+    src: string;
     sessionData: any;
     mode?: "direct" | "mediabunny" | "addon-hls" | "unsupported";
     meta?: ProbedStream | null;
@@ -30,13 +32,11 @@ export const canResumeSession = (reused: ReusedSession) =>
 
 /** Hands an already playing video element (e.g. a prefetched next episode) over to a new session. */
 export async function resumeReusedSession({
-    src,
     reused,
     startTimeOverride,
     deps,
     isStale,
 }: {
-    src: string;
     reused: ReusedSession;
     startTimeOverride: number | undefined;
     deps: PlayerSessionLoaderDeps;
@@ -49,7 +49,7 @@ export async function resumeReusedSession({
     const videoElem = deps.getVideoElem();
     if (!videoElem) return;
 
-    const sessionSource = await toClientPlayableUrl(src);
+    const sessionSource = await toClientPlayableUrl(reused.src);
     let nextSession =
         reused.sessionData && typeof reused.sessionData === "object"
             ? { ...reused.sessionData }

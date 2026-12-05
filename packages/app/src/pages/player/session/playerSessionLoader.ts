@@ -110,7 +110,6 @@ export function createPlayerSessionLoader(deps: PlayerSessionLoaderDeps) {
             const reused = opts?.reuseSession;
             if (reused && canResumeSession(reused)) {
                 await resumeReusedSession({
-                    src,
                     reused,
                     startTimeOverride: opts?.startTime,
                     deps,
