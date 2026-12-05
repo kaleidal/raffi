@@ -1,5 +1,6 @@
 const WIDTH = 64;
 const HEIGHT = 36;
+const BLUR_PX = 2;
 /** How quickly the glow catches up with a new picture: stills drift over, moving video follows closely. */
 const STILL_EASE_MS = 420;
 const LIVE_EASE_MS = 160;
@@ -13,31 +14,37 @@ const sizeOf = (source: AmbientSource) =>
         ? { width: source.width, height: source.height }
         : { width: source.naturalWidth, height: source.naturalHeight };
 
+const offscreenContext = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = WIDTH;
+    canvas.height = HEIGHT;
+    return canvas.getContext("2d", { alpha: false })!;
+};
+
 /**
  * A soft, blurred glow that eases toward each picture it is given, so a stream of video
- * frames blends continuously instead of fading in one step at a time.
+ * frames blends continuously instead of fading in one step at a time. Every frame mixes
+ * the glow as it was when the picture arrived with the picture itself, so rounding never
+ * builds up into bands.
  */
 export class AmbientCanvas {
     private readonly display: CanvasRenderingContext2D;
-    private readonly target: CanvasRenderingContext2D;
+    private readonly from = offscreenContext();
+    private readonly target = offscreenContext();
     private readonly pixels = document.createElement("canvas");
     private ease = STILL_EASE_MS;
-    private settleAt = 0;
-    private lastFrameAt = 0;
+    private startedAt = 0;
     private frame = 0;
 
     constructor(private readonly canvas: HTMLCanvasElement) {
         canvas.width = WIDTH;
         canvas.height = HEIGHT;
         this.display = canvas.getContext("2d", { alpha: false })!;
-        const target = document.createElement("canvas");
-        target.width = WIDTH;
-        target.height = HEIGHT;
-        this.target = target.getContext("2d", { alpha: false })!;
     }
 
     /** Eases toward `source`; `immediately` jumps straight to it, for when the glow is hidden anyway. */
     show(source: AmbientSource, live: boolean, immediately: boolean) {
+        this.from.drawImage(this.display.canvas, 0, 0);
         this.paintTarget(source);
         if (immediately) {
             cancelAnimationFrame(this.frame);
@@ -46,10 +53,8 @@ export class AmbientCanvas {
             return;
         }
         this.ease = live ? LIVE_EASE_MS : STILL_EASE_MS;
-        this.settleAt = performance.now() + this.ease * SETTLED_AFTER_EASES;
-        if (this.frame) return;
-        this.lastFrameAt = performance.now();
-        this.frame = requestAnimationFrame(this.step);
+        this.startedAt = performance.now();
+        if (!this.frame) this.frame = requestAnimationFrame(this.step);
     }
 
     destroy() {
@@ -67,8 +72,14 @@ export class AmbientCanvas {
             context.fillStyle = getComputedStyle(this.canvas).getPropertyValue("--raffi-canvas");
             context.fillRect(0, 0, WIDTH, HEIGHT);
         }
-        context.filter = "blur(2px) saturate(1.6)";
-        context.drawImage(image, (WIDTH - drawWidth) / 2 - 4, (HEIGHT - drawHeight) / 2 - 4, drawWidth + 8, drawHeight + 8);
+        context.filter = `blur(${BLUR_PX}px) saturate(1.6)`;
+        context.drawImage(
+            image,
+            (WIDTH - drawWidth) / 2 - BLUR_PX * 2,
+            (HEIGHT - drawHeight) / 2 - BLUR_PX * 2,
+            drawWidth + BLUR_PX * 4,
+            drawHeight + BLUR_PX * 4,
+        );
         context.filter = "none";
     }
 
@@ -82,9 +93,9 @@ export class AmbientCanvas {
     }
 
     private step = (now: number) => {
-        const settled = now >= this.settleAt;
-        const elapsed = now - this.lastFrameAt;
-        this.lastFrameAt = now;
+        const elapsed = now - this.startedAt;
+        const settled = elapsed >= this.ease * SETTLED_AFTER_EASES;
+        this.display.drawImage(this.from.canvas, 0, 0);
         this.display.globalAlpha = settled ? 1 : 1 - Math.exp(-elapsed / this.ease);
         this.display.drawImage(this.target.canvas, 0, 0);
         this.display.globalAlpha = 1;
