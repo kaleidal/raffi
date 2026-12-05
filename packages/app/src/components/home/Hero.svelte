@@ -113,16 +113,16 @@
             initTrailerBridge();
         }
         if (payload?.event === "onError") trailerFailed = true;
-        if (payload?.event === "onStateChange") {
-            const state = payload?.info?.playerState;
-            if (state === 1) {
-                isPaused = false;
-            } else if (state === 2) {
-                isPaused = true;
-            }
-            if (state !== 3) trailerPlaying = state === 1;
-        }
+        const state = playerStateOf(payload);
+        if (state === undefined) return;
+        if (state === 1) isPaused = false;
+        else if (state === 2) isPaused = true;
+        if (state !== 3) trailerPlaying = state === 1;
     };
+
+    /** API listeners get `onStateChange`; a bridge like this one gets the state inside `infoDelivery` updates. */
+    const playerStateOf = (payload: { event?: string; info?: any }): number | undefined =>
+        payload.event === "onStateChange" ? payload.info : payload.info?.playerState;
 
 
     function togglePlay() {
