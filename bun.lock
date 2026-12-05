@@ -22,7 +22,7 @@
     },
     "apps/desktop": {
       "name": "@raffi/desktop",
-      "version": "0.18.0",
+      "version": "0.18.1",
       "devDependencies": {
         "@mediabunny/dts": "^1.66.0",
         "@mediabunny/truehd": "^1.66.0",
@@ -87,7 +87,7 @@
     },
     "packages/app": {
       "name": "@raffi/app",
-      "version": "0.18.0",
+      "version": "0.18.1",
       "dependencies": {
         "@fontsource-variable/onest": "^5.3.1",
         "@lucide/svelte": "^1.73.0",
