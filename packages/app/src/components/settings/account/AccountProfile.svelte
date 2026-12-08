@@ -65,7 +65,7 @@
 	<div class="flex items-center gap-4 min-w-0">
 		<button
 			type="button"
-			class="group relative h-18 w-18 rounded-full bg-ink/9 overflow-hidden shrink-0 flex items-center justify-center text-ink text-2xl font-semibold cursor-pointer disabled:cursor-wait"
+			class="group relative h-18 w-18 rounded-full bg-ink/9 overflow-hidden shrink-0 flex items-center justify-center text-ink text-2xl font-semibold disabled:cursor-wait"
 			aria-label="Change photo"
 			disabled={avatarBusy}
 			onclick={() => fileInput.click()}
@@ -107,14 +107,14 @@
 					/>
 					<button
 						type="submit"
-						class="bg-accent text-on-accent px-4 py-2 rounded-full font-semibold hover:bg-accent/85 transition-colors cursor-pointer disabled:opacity-50"
+						class="bg-accent text-on-accent px-4 py-2 rounded-full font-semibold hover:bg-accent/85 transition-colors disabled:opacity-50"
 						disabled={savingName}
 					>
 						{savingName ? "Saving..." : "Save"}
 					</button>
 					<button
 						type="button"
-						class="bg-ink/10 text-ink px-4 py-2 rounded-full font-semibold hover:bg-ink/20 transition-colors cursor-pointer"
+						class="bg-ink/10 text-ink px-4 py-2 rounded-full font-semibold hover:bg-ink/20 transition-colors"
 						onclick={() => (editingName = false)}
 					>
 						Cancel
@@ -123,7 +123,7 @@
 			{:else}
 				<button
 					type="button"
-					class="group flex max-w-full items-center gap-2 text-left cursor-pointer"
+					class="group flex max-w-full items-center gap-2 text-left"
 					onclick={startEditingName}
 				>
 					<span class="text-ink text-2xl font-semibold truncate">{displayName}</span>

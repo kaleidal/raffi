@@ -187,7 +187,7 @@
             <div class="flex flex-row gap-[10px] items-center">
                 <button
                     data-tv-autofocus
-                    class="details-button bg-accent/85 hover:bg-accent/70 cursor-pointer backdrop-blur-2xl flex flex-row items-center justify-center gap-[clamp(10px,1vw,16px)] text-on-accent text-[clamp(20px,1.8vw,32px)] font-medium px-[clamp(36px,4.4vw,84px)] py-[clamp(12px,1vw,18px)] w-fit rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition-colors duration-200"
+                    class="details-button bg-accent/85 hover:bg-accent/70 backdrop-blur-2xl flex flex-row items-center justify-center gap-[clamp(10px,1vw,16px)] text-on-accent text-[clamp(20px,1.8vw,32px)] font-medium px-[clamp(36px,4.4vw,84px)] py-[clamp(12px,1vw,18px)] w-fit rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition-colors duration-200"
                     onclick={() => navigateToMeta(showcasedTitle.imdb_id, showcasedTitle.type)}
                 >
                     <Info size={48} strokeWidth={3} />

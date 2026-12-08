@@ -29,7 +29,7 @@
 
     {#snippet actions()}
         {#if isWeb}
-            <Button variant="ghost" class="mr-auto" onclick={onDownloadDesktop}>
+            <Button variant="ghost" class="mr-auto cursor-pointer" onclick={onDownloadDesktop}>
                 <MonitorDown size={18} strokeWidth={2} />
                 Get the desktop app
             </Button>

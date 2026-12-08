@@ -42,7 +42,7 @@
                 <button
                     type="button"
                     data-tv-autofocus
-                    class="rounded-full bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors hover:bg-accent/85 cursor-pointer"
+                    class="rounded-full bg-accent px-5 py-3 text-sm font-semibold text-on-accent transition-colors hover:bg-accent/85"
                     onclick={() => openSettings("addons", "stream")}
                 >
                     Open Addons

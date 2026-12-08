@@ -36,7 +36,7 @@
         </p>
         <button
             type="button"
-            class="text-xs text-ink/50 hover:text-ink/80 transition-colors cursor-pointer"
+            class="text-xs text-ink/50 hover:text-ink/80 transition-colors"
             onclick={() => setAll(!allSelected)}
         >
             {allSelected ? "Clear all" : "Select all"}
@@ -46,7 +46,7 @@
         {#each items as item (item.imdbId)}
             {@const checked = isSelected(item.imdbId)}
             <li>
-                <label class="flex items-start gap-3 rounded-2xl bg-ink/6 px-3 py-2.5 cursor-pointer select-none hover:bg-ink/8 transition-colors">
+                <label class="flex items-start gap-3 rounded-2xl bg-ink/6 px-3 py-2.5 select-none hover:bg-ink/8 transition-colors">
                     <input
                         type="checkbox"
                         class="sr-only"

@@ -13,7 +13,7 @@
     {#each items as item (item.imdb_id)}
         {@const selected = $selectedItem?.imdb_id === item.imdb_id}
         <button
-            class="relative aspect-[2/3] w-full cursor-pointer rounded-[16px] transition-[translate,opacity,box-shadow] duration-200 hover:-translate-y-1 {selected
+            class="relative aspect-[2/3] w-full rounded-[16px] transition-[translate,opacity,box-shadow] duration-200 hover:-translate-y-1 {selected
                 ? 'ring-[3px] ring-accent ring-offset-[3px] ring-offset-canvas'
                 : ''} {$dragState.draggedItem?.imdb_id === item.imdb_id ? 'opacity-30' : ''}"
             aria-label={item.name}

@@ -27,7 +27,7 @@
             role="radio"
             aria-checked={option.value === value}
             {disabled}
-            class="relative z-10 min-w-20 flex-1 cursor-pointer px-3 disabled:cursor-wait text-sm font-medium transition-colors duration-200 {option.value === value
+            class="relative z-10 min-w-20 flex-1 px-3 disabled:cursor-wait text-sm font-medium transition-colors duration-200 {option.value === value
                 ? 'text-on-accent'
                 : 'text-ink/60 hover:text-ink'}"
             onclick={() => onChange(option.value)}

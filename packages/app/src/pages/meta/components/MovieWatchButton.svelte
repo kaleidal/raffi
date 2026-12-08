@@ -11,7 +11,7 @@
 <button
     data-tv-autofocus
     data-focus-ring
-    class="watch-button relative flex cursor-pointer items-center justify-center gap-4 rounded-full bg-accent font-semibold text-on-accent transition-[background-color,scale] duration-150 hover:bg-accent/88 active:scale-96 disabled:cursor-wait"
+    class="watch-button relative flex items-center justify-center gap-4 rounded-full bg-accent font-semibold text-on-accent transition-[background-color,scale] duration-150 hover:bg-accent/88 active:scale-96 disabled:cursor-wait"
     disabled={starting}
     onclick={onPlay}
 >

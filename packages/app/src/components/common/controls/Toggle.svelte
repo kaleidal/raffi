@@ -18,7 +18,7 @@
     aria-checked={checked}
     aria-label={label}
     {disabled}
-    class="relative h-8 w-14 shrink-0 cursor-pointer rounded-full transition-colors duration-200 disabled:cursor-wait disabled:opacity-60 {checked
+    class="relative h-8 w-14 shrink-0 rounded-full transition-colors duration-200 disabled:cursor-wait disabled:opacity-60 {checked
         ? 'bg-accent'
         : 'bg-ink/15'}"
     onclick={() => onChange(!checked)}

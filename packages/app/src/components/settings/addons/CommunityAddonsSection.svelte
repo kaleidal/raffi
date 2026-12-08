@@ -170,7 +170,7 @@
 	<div class="flex flex-wrap gap-2">
 		{#each filterOptions as filter}
 			<button
-				class={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+				class={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
 					communityResourceFilter === filter
 						? "bg-accent text-on-accent"
 						: "bg-ink/10 text-ink/70 hover:text-ink"
@@ -214,14 +214,14 @@
 					<div class="flex shrink-0 flex-wrap justify-end gap-2">
 						{#if addon.manifest.behaviorHints?.configurable}
 							<button
-								class="px-4 py-2 rounded-full bg-ink/8 text-ink/80 hover:bg-ink/14 hover:text-ink cursor-pointer"
+								class="px-4 py-2 rounded-full bg-ink/8 text-ink/80 hover:bg-ink/14 hover:text-ink"
 								onclick={() => openConfigureUrl(transportUrl)}
 							>
 								Configure
 							</button>
 						{/if}
 						<button
-							class={`px-4 py-2 rounded-full font-semibold cursor-pointer ${
+							class={`px-4 py-2 rounded-full font-semibold ${
 								installed ? "bg-ink/15 text-ink/40 cursor-not-allowed" : "bg-accent text-on-accent hover:bg-accent/85"
 							}`}
 							onclick={() => installCommunityAddon(addon)}

@@ -20,7 +20,7 @@
 
 <div class="w-full min-w-0">
     <div
-        class="relative h-4 w-full cursor-pointer touch-none select-none"
+        class="relative h-4 w-full touch-none select-none"
         role="slider"
         tabindex="-1"
         aria-label={label}

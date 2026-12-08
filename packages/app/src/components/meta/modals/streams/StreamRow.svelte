@@ -13,7 +13,7 @@
 </script>
 
 <button
-    class="grid w-full cursor-pointer grid-cols-[clamp(56px,4.5vw,76px)_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-ink/8 disabled:cursor-not-allowed disabled:opacity-45"
+    class="grid w-full grid-cols-[clamp(56px,4.5vw,76px)_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-ink/8 disabled:cursor-not-allowed disabled:opacity-45"
     disabled={item.isFailed}
     onclick={onClick}
 >

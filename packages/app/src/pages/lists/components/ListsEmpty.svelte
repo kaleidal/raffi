@@ -31,7 +31,7 @@
             <button
                 type="submit"
                 disabled={creating || !name.trim()}
-                class="cursor-pointer rounded-full bg-accent px-6 font-semibold text-on-accent transition-colors hover:bg-accent/85 disabled:cursor-default disabled:opacity-50"
+                class="rounded-full bg-accent px-6 font-semibold text-on-accent transition-colors hover:bg-accent/85 disabled:opacity-50"
             >
                 Create
             </button>

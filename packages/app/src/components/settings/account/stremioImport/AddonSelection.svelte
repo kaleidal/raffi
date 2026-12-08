@@ -41,7 +41,7 @@
         {#if importableCount > 0}
             <button
                 type="button"
-                class="text-xs text-ink/50 hover:text-ink/80 transition-colors cursor-pointer"
+                class="text-xs text-ink/50 hover:text-ink/80 transition-colors"
                 onclick={() => setAll(!allSelected)}
             >
                 {allSelected ? "Clear all" : "Select all"}
@@ -53,7 +53,7 @@
             {@const checked = isSelected(addon.id)}
             {@const disabled = !addon.supported || addon.alreadyInstalled}
             <li>
-                <label class="flex items-start gap-3 rounded-2xl px-3 py-2.5 select-none transition-colors {disabled ? 'opacity-45 cursor-default' : 'bg-ink/6 hover:bg-ink/8 cursor-pointer'}">
+                <label class="flex items-start gap-3 rounded-2xl px-3 py-2.5 select-none transition-colors {disabled ? 'opacity-45' : 'bg-ink/6 hover:bg-ink/8'}">
                     <input
                         type="checkbox"
                         class="sr-only"

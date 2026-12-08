@@ -98,13 +98,13 @@
                 <span class="clip-text mr-2 truncate {status.kind === 'error' ? 'text-danger' : 'text-ink/70'}">{status.text}</span>
             {/if}
             <button
-                class="clip-text cursor-pointer rounded-full px-5 py-2.5 font-medium text-ink/80 transition-colors hover:bg-ink/12 hover:text-ink"
+                class="clip-text rounded-full px-5 py-2.5 font-medium text-ink/80 transition-colors hover:bg-ink/12 hover:text-ink"
                 onclick={onClose}
             >
                 Done
             </button>
             <button
-                class="clip-text flex cursor-pointer items-center gap-2 rounded-full bg-accent py-2.5 pr-5 pl-4 font-semibold text-on-accent transition-[background-color,scale] hover:bg-accent/88 active:scale-96 disabled:cursor-wait"
+                class="clip-text flex items-center gap-2 rounded-full bg-accent py-2.5 pr-5 pl-4 font-semibold text-on-accent transition-[background-color,scale] hover:bg-accent/88 active:scale-96 disabled:cursor-wait"
                 disabled={saving || !videoSrc}
                 onclick={save}
             >

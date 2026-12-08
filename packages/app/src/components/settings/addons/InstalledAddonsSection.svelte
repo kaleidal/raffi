@@ -136,7 +136,7 @@
 					</div>
 					<div class="flex gap-2">
 						<button
-							class="px-2 py-2 rounded-full bg-ink/8 text-ink/80 hover:bg-ink/14 hover:text-ink cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+							class="px-2 py-2 rounded-full bg-ink/8 text-ink/80 hover:bg-ink/14 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed"
 							onclick={() => moveAddon(addon, -1)}
 							disabled={addonsList[0]?.transport_url === addon.transport_url}
 							aria-label="Move addon up"
@@ -144,7 +144,7 @@
 							<ArrowUp size={18} strokeWidth={2} />
 						</button>
 						<button
-							class="px-2 py-2 rounded-full bg-ink/8 text-ink/80 hover:bg-ink/14 hover:text-ink cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+							class="px-2 py-2 rounded-full bg-ink/8 text-ink/80 hover:bg-ink/14 hover:text-ink disabled:opacity-40 disabled:cursor-not-allowed"
 							onclick={() => moveAddon(addon, 1)}
 							disabled={addonsList[addonsList.length - 1]?.transport_url === addon.transport_url}
 							aria-label="Move addon down"
@@ -153,14 +153,14 @@
 						</button>
 						{#if addon.manifest.behaviorHints?.configurable}
 							<button
-								class="px-3 py-2 rounded-full bg-ink/8 text-ink/80 hover:bg-ink/14 hover:text-ink cursor-pointer"
+								class="px-3 py-2 rounded-full bg-ink/8 text-ink/80 hover:bg-ink/14 hover:text-ink"
 								onclick={() => openConfigureUrl(addon.transport_url)}
 							>
 								Configure
 							</button>
 						{/if}
 						<button
-							class="text-danger hover:text-danger p-2 cursor-pointer"
+							class="text-danger hover:text-danger p-2"
 							onclick={() => handleRemoveAddon(addon.transport_url)}
 							aria-label="Remove addon"
 						>
@@ -181,7 +181,7 @@
 				bind:value={newAddonUrl}
 			/>
 			<button
-				class="bg-accent text-on-accent px-6 py-3 rounded-full font-semibold hover:bg-accent/85 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+				class="bg-accent text-on-accent px-6 py-3 rounded-full font-semibold hover:bg-accent/85 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
 				onclick={handleAddAddon}
 				disabled={!newAddonUrl}
 			>

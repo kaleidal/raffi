@@ -142,7 +142,7 @@
                 {/if}
             </div>
             <button
-                class="player-time cursor-pointer text-right font-medium text-ink/80 tabular-nums transition-colors hover:text-ink"
+                class="player-time text-right font-medium text-ink/80 tabular-nums transition-colors hover:text-ink"
                 aria-label={showRemaining ? "Show total time" : "Show time left"}
                 onclick={toggleRemaining}
             >
@@ -153,7 +153,7 @@
         <div class="flex items-center justify-between gap-4">
             <div class="flex items-center gap-[clamp(6px,0.6vw,12px)]">
                 <button
-                    class="player-play-button shrink-0 cursor-pointer rounded-full text-ink transition-[opacity,scale] duration-150 hover:opacity-85 active:scale-92"
+                    class="player-play-button shrink-0 rounded-full text-ink transition-[opacity,scale] duration-150 hover:opacity-85 active:scale-92"
                     aria-label={isPlaying ? "Pause" : "Play"}
                     onclick={togglePlay}
                 >

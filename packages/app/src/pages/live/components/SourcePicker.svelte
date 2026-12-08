@@ -50,7 +50,7 @@
 
 <button
     bind:this={button}
-    class="source-picker flex w-[clamp(56px,4vw,80px)] shrink-0 items-center justify-center pl-2 text-[clamp(18px,1.4vw,26px)] font-semibold text-ink/75 transition-colors hover:bg-ink/8 hover:text-ink cursor-pointer"
+    class="source-picker flex w-[clamp(56px,4vw,80px)] shrink-0 items-center justify-center pl-2 text-[clamp(18px,1.4vw,26px)] font-semibold text-ink/75 transition-colors hover:bg-ink/8 hover:text-ink"
     aria-label={sources.length ? "Switch source" : "Add a source"}
     aria-haspopup={sources.length ? "menu" : undefined}
     aria-expanded={open}
@@ -75,7 +75,7 @@
     >
         {#each sources as source, index (source.id)}
             <button
-                class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm cursor-pointer {source.id === activeId
+                class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm {source.id === activeId
                     ? 'bg-accent text-on-accent'
                     : 'text-ink/78 hover:bg-ink/8 hover:text-ink'}"
                 onclick={() => {
@@ -89,7 +89,7 @@
             </button>
         {/each}
         <button
-            class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-ink/60 hover:bg-ink/8 hover:text-ink cursor-pointer"
+            class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-ink/60 hover:bg-ink/8 hover:text-ink"
             onclick={() => {
                 open = false;
                 onManage();

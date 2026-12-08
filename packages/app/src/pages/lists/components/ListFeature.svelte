@@ -24,7 +24,7 @@
     >
         {#snippet actions()}
             <button
-                class="cursor-pointer rounded-full p-3 text-ink/55 transition-colors hover:bg-danger/15 hover:text-danger"
+                class="rounded-full p-3 text-ink/55 transition-colors hover:bg-danger/15 hover:text-danger"
                 aria-label="Remove from list"
                 title="Remove from list"
                 onclick={handleRemoveFromList}

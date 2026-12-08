@@ -20,7 +20,7 @@
     {:else}
         {#each seasonsArray as season (season)}
             <button
-                class="cursor-pointer rounded-full px-[clamp(20px,1.55vw,30px)] py-[clamp(10px,0.78vw,15px)] text-[clamp(15px,1.04vw,20px)] font-medium backdrop-blur-2xl transition-colors duration-200 {currentSeason === season
+                class="rounded-full px-[clamp(20px,1.55vw,30px)] py-[clamp(10px,0.78vw,15px)] text-[clamp(15px,1.04vw,20px)] font-medium backdrop-blur-2xl transition-colors duration-200 {currentSeason === season
                     ? 'bg-accent text-on-accent'
                     : 'bg-ink/10 text-ink/90 hover:bg-ink/15'}"
                 onclick={() => (currentSeason = season)}

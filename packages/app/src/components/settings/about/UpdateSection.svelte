@@ -14,7 +14,7 @@
 					{$updateStatus.version ? `Raffi ${$updateStatus.version} is ready` : "A new version is ready"}
 				</p>
 				<button
-					class="mt-0.5 cursor-pointer text-sm text-ink/55 underline underline-offset-4 hover:text-ink"
+					class="mt-0.5 text-sm text-ink/55 underline underline-offset-4 hover:text-ink"
 					onclick={() => (showNotes = !showNotes)}
 				>
 					{showNotes ? "Hide changes" : "See what's new"}

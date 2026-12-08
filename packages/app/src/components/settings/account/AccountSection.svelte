@@ -248,7 +248,7 @@
 		<p class="text-sm text-ink/60">Go to {traktCode.verificationUrl.replace("https://", "")} and enter this code.</p>
 		<p class="select-all text-3xl font-semibold tracking-widest text-ink">{traktCode.userCode}</p>
 		<div class="flex flex-wrap gap-2">
-			<button class={primaryButton} onclick={() => traktCode && openTrakt(traktCode.verificationUrl)}>Open Trakt</button>
+			<button class="{primaryButton} cursor-pointer" onclick={() => traktCode && openTrakt(traktCode.verificationUrl)}>Open Trakt</button>
 			<button class={secondaryButton} onclick={cancelTraktSignIn}>Cancel</button>
 		</div>
 	</div>

@@ -73,7 +73,7 @@
     tabindex="-1"
 >
     <button
-        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={handleRemove}
     >
         <X size={16} strokeWidth={2} />
@@ -81,7 +81,7 @@
     </button>
     {#if showTrailer}
         <button
-            class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+            class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
             onclick={handleViewTrailer}
         >
             <Film size={16} strokeWidth={2} />
@@ -89,7 +89,7 @@
         </button>
     {/if}
     <button
-        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={handleAddToList}
     >
         <Plus size={16} strokeWidth={2} />
@@ -97,7 +97,7 @@
     </button>
     <div class="h-[1px] bg-ink/10 my-1"></div>
     <button
-        class="text-left px-4 py-2 text-danger hover:bg-danger/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-danger hover:bg-danger/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={handleForget}
     >
         <Trash size={16} strokeWidth={2} />

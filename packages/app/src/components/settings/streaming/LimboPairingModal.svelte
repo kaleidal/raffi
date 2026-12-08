@@ -95,7 +95,7 @@
 		<div class="-mx-2 flex flex-col gap-0.5">
 			{#each found as service (service.id)}
 				<button
-					class="flex cursor-pointer items-center gap-3 rounded-[16px] px-4 py-3 text-left transition-colors hover:bg-ink/8 focus:bg-ink/8"
+					class="flex items-center gap-3 rounded-[16px] px-4 py-3 text-left transition-colors hover:bg-ink/8 focus:bg-ink/8"
 					onclick={() => choose(service)}
 				>
 					<Monitor size={20} strokeWidth={2} class="shrink-0 text-ink/70" />

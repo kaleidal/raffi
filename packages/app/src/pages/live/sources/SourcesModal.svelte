@@ -45,7 +45,7 @@
         {#snippet leading()}
             {#if editing !== undefined && $liveSettings.sources.length}
                 <button
-                    class="-ml-2 cursor-pointer rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
+                    class="-ml-2 rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
                     aria-label="Back"
                     onclick={() => (editing = undefined)}
                 >
@@ -63,10 +63,10 @@
                             <span class="truncate">{source.name}</span>
                             <span class="truncate text-xs text-ink/45">{describe(source)}</span>
                         </span>
-                        <button class="cursor-pointer rounded-full p-2 text-ink/50 hover:bg-ink/10 hover:text-ink" aria-label="Edit {source.name}" onclick={() => (editing = source)}>
+                        <button class="rounded-full p-2 text-ink/50 hover:bg-ink/10 hover:text-ink" aria-label="Edit {source.name}" onclick={() => (editing = source)}>
                             <Pencil size={16} strokeWidth={2} />
                         </button>
-                        <button class="cursor-pointer rounded-full p-2 text-ink/50 hover:bg-ink/10 hover:text-danger" aria-label="Remove {source.name}" onclick={() => remove(source)}>
+                        <button class="rounded-full p-2 text-ink/50 hover:bg-ink/10 hover:text-danger" aria-label="Remove {source.name}" onclick={() => remove(source)}>
                             <Trash2 size={16} strokeWidth={2} />
                         </button>
                     </li>

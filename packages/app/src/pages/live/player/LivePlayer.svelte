@@ -241,7 +241,7 @@
 
     {#if !isTvPlatform}
         <button
-            class="absolute inset-0 cursor-default"
+            class="absolute inset-0"
             aria-label={controlsVisible ? "Hide controls" : "Show controls"}
             onclick={tapSurface}
             ondblclick={() => !isAndroidPlatform && toggleFullscreen()}
@@ -267,7 +267,7 @@
             : 'pointer-events-none -translate-y-10 opacity-0'}"
     >
         <button
-            class="grid size-[clamp(44px,3.2vw,54px)] place-items-center rounded-full bg-canvas/20 backdrop-blur-md transition-colors duration-200 hover:bg-ink/20 cursor-pointer"
+            class="grid size-[clamp(44px,3.2vw,54px)] place-items-center rounded-full bg-canvas/20 backdrop-blur-md transition-colors duration-200 hover:bg-ink/20"
             onclick={close}
             aria-label="Close player"
         >

@@ -30,7 +30,7 @@
 </script>
 
 <button
-    class="absolute left-1/2 z-100 flex w-[min(780px,76vw)] -translate-x-1/2 cursor-pointer items-center gap-4 rounded-[24px] bg-surface/90 p-4 text-left backdrop-blur-xl transition-colors hover:bg-surface {above
+    class="absolute left-1/2 z-100 flex w-[min(780px,76vw)] -translate-x-1/2 items-center gap-4 rounded-[24px] bg-surface/90 p-4 text-left backdrop-blur-xl transition-colors hover:bg-surface {above
         ? 'bottom-[90px]'
         : 'top-[90px]'}"
     transition:fade={{ duration: 200 }}

@@ -70,7 +70,7 @@
         showError ? errorMessage || "Playback error" : showNotice ? noticeTitle : stage || "Loading video",
     );
 
-    const button = "flex cursor-pointer items-center justify-center gap-2 rounded-full px-7 py-3 text-[15px] font-semibold whitespace-nowrap transition-colors";
+    const button = "flex items-center justify-center gap-2 rounded-full px-7 py-3 text-[15px] font-semibold whitespace-nowrap transition-colors";
 </script>
 
 {#if loading || blocked}
@@ -131,7 +131,7 @@
                                 {showNotice ? noticePrimaryLabel : "Try Again"}
                             </button>
                             {#if !showNotice || noticeSecondaryLabel}
-                                <button class="{button} bg-ink/10 text-ink hover:bg-ink/16" onclick={showNotice ? onNoticeSecondary : onBack}>
+                                <button class="{button} bg-ink/10 text-ink hover:bg-ink/16 {showNotice ? 'cursor-pointer' : ''}" onclick={showNotice ? onNoticeSecondary : onBack}>
                                     {showNotice ? noticeSecondaryLabel : "Back to Streams"}
                                     {#if showNotice}<ExternalLink size={16} strokeWidth={2} />{/if}
                                 </button>

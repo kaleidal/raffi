@@ -187,7 +187,7 @@
             </h2>
 
             <button
-                class="ml-auto p-2 rounded-full hover:bg-ink/10 transition-colors duration-200 group/btn cursor-pointer"
+                class="ml-auto p-2 rounded-full hover:bg-ink/10 transition-colors duration-200 group/btn"
                 onclick={() => (isExpanded = !isExpanded)}
                 aria-label={isExpanded ? "Collapse" : "Expand"}
             >
@@ -200,7 +200,7 @@
         <div class="relative">
             {#if showLeftButton && !isExpanded}
                 <button
-                    class="rail-button absolute inset-y-3 left-0 z-20 flex items-center justify-center rounded-r-2xl bg-gradient-to-r from-canvas/90 to-canvas/35 text-ink backdrop-blur-sm transition-[background-color,opacity] duration-200 cursor-pointer"
+                    class="rail-button absolute inset-y-3 left-0 z-20 flex items-center justify-center rounded-r-2xl bg-gradient-to-r from-canvas/90 to-canvas/35 text-ink backdrop-blur-sm transition-[background-color,opacity] duration-200"
                     onclick={scrollLeft}
                     aria-label="Scroll left"
                     transition:fade={{ duration: 200 }}
@@ -222,7 +222,7 @@
                         {@const point = resumePoint(title)}
 
                         <button
-                            class="watching-card scheme-dark group/card relative aspect-video h-fit flex-shrink-0 cursor-pointer overflow-clip rounded-[18px] bg-surface p-0 text-left transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.35)] focus-visible:-translate-y-1.5"
+                            class="watching-card scheme-dark group/card relative aspect-video h-fit flex-shrink-0 overflow-clip rounded-[18px] bg-surface p-0 text-left transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.35)] focus-visible:-translate-y-1.5"
                             aria-label={`Resume ${title.meta.name}`}
                             onclick={() => resume(title, point)}
                             onpointerenter={() => previewAmbient(point.image || title.meta.background)}
@@ -269,7 +269,7 @@
 
             {#if showRightButton && !isExpanded}
                 <button
-                    class="rail-button absolute inset-y-3 right-0 z-20 flex items-center justify-center rounded-l-2xl bg-gradient-to-l from-canvas/90 to-canvas/35 text-ink backdrop-blur-sm transition-[background-color,opacity] duration-200 cursor-pointer"
+                    class="rail-button absolute inset-y-3 right-0 z-20 flex items-center justify-center rounded-l-2xl bg-gradient-to-l from-canvas/90 to-canvas/35 text-ink backdrop-blur-sm transition-[background-color,opacity] duration-200"
                     onclick={scrollRight}
                     aria-label="Scroll right"
                     transition:fade={{ duration: 200 }}

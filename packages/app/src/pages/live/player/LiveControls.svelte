@@ -41,7 +41,7 @@
 <div class="live-controls relative z-10 flex items-center text-ink overflow-hidden">
     <div class="absolute inset-0 rounded-[inherit] bg-canvas/10 backdrop-blur-xl pointer-events-none"></div>
 
-    <button class="live-play relative rounded-full cursor-pointer hover:opacity-80" onclick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
+    <button class="live-play relative rounded-full hover:opacity-80" onclick={togglePlay} aria-label={playing ? "Pause" : "Play"}>
         <PlayPauseIcon {playing} />
     </button>
 

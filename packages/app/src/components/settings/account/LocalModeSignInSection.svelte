@@ -96,7 +96,7 @@
 			/>
 			<button
 				type="submit"
-				class="bg-accent text-on-accent px-6 py-3 rounded-full font-semibold hover:bg-accent/85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+				class="bg-accent text-on-accent px-6 py-3 rounded-full font-semibold hover:bg-accent/85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
 				disabled={busy || !email.trim()}
 			>
 				{busy ? "Sending..." : "Send code"}
@@ -111,7 +111,7 @@
 			/>
 			<button
 				type="submit"
-				class="w-full bg-accent text-on-accent px-6 py-3 rounded-full font-semibold hover:bg-accent/85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+				class="w-full bg-accent text-on-accent px-6 py-3 rounded-full font-semibold hover:bg-accent/85 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
 				disabled={busy || code.length < 6}
 			>
 				{busy ? "Signing in..." : "Sign in"}
@@ -119,14 +119,14 @@
 			<div class="flex flex-wrap items-center justify-between gap-3 text-sm">
 				<button
 					type="button"
-					class="text-ink/60 hover:text-ink transition-colors cursor-pointer"
+					class="text-ink/60 hover:text-ink transition-colors"
 					onclick={useDifferentEmail}
 				>
 					Use a different email
 				</button>
 				<button
 					type="button"
-					class="text-ink/60 hover:text-ink transition-colors cursor-pointer disabled:text-ink/30 disabled:cursor-default"
+					class="text-ink/60 hover:text-ink transition-colors disabled:text-ink/30"
 					disabled={busy || resendIn > 0}
 					onclick={sendCode}
 				>

@@ -14,7 +14,7 @@
 	<div class="flex flex-col gap-1">
 		{#each choices as choice (choice.title)}
 			<button
-				class="cursor-pointer rounded-[20px] px-4 py-3.5 text-left transition-colors hover:bg-ink/8"
+				class="rounded-[20px] px-4 py-3.5 text-left transition-colors hover:bg-ink/8"
 				onclick={() => onChoose(choice.keep)}
 			>
 				<span class="block font-semibold">{choice.title}</span>

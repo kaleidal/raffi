@@ -22,7 +22,7 @@
 </script>
 
 <button
-    class="channel-card group flex h-full w-full flex-col gap-3 text-left cursor-pointer"
+    class="channel-card group flex h-full w-full flex-col gap-3 text-left"
     onclick={() => onPlay(channel)}
     onpointerenter={() => onHighlight(channel)}
     onfocus={() => onHighlight(channel)}

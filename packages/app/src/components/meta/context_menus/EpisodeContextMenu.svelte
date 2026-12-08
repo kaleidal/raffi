@@ -77,14 +77,14 @@
     tabindex="-1"
 >
     <button
-        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={handleWatch}
     >
         <Play size={16} strokeWidth={2} />
         Watch
     </button>
     <button
-        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={() => {
             onChooseSource();
             close();
@@ -94,21 +94,21 @@
         Choose Source
     </button>
     <button
-        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={handleMarkWatched}
     >
         <Check size={16} strokeWidth={2} />
         Mark as Watched
     </button>
     <button
-        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={handleMarkUnwatched}
     >
         <CircleX size={16} strokeWidth={2} />
         Mark as Unwatched
     </button>
     <button
-        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={() => {
             onMarkSeasonWatched();
             close();
@@ -118,7 +118,7 @@
         Mark Season as Watched
     </button>
     <button
-        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={() => {
             onMarkSeasonUnwatched();
             close();
@@ -129,7 +129,7 @@
     </button>
     <div class="h-[1px] bg-ink/10 my-1"></div>
     <button
-        class="text-left px-4 py-2 text-danger hover:bg-danger/10 transition-colors text-sm flex flex-row gap-2 items-center cursor-pointer"
+        class="text-left px-4 py-2 text-danger hover:bg-danger/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={handleResetProgress}
     >
         <Trash size={16} strokeWidth={2} />

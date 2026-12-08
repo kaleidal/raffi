@@ -34,8 +34,8 @@
         draggedIndex = null;
     }
 
-    const tab = "shrink-0 cursor-pointer rounded-full px-5 py-2.5 text-[clamp(15px,1vw,18px)] font-medium transition-colors duration-200";
-    const action = "cursor-pointer rounded-full p-2.5 text-ink/55 transition-colors hover:bg-ink/10 disabled:cursor-default disabled:opacity-35";
+    const tab = "shrink-0 rounded-full px-5 py-2.5 text-[clamp(15px,1vw,18px)] font-medium transition-colors duration-200";
+    const action = "rounded-full p-2.5 text-ink/55 transition-colors hover:bg-ink/10 disabled:opacity-35";
 </script>
 
 <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

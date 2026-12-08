@@ -90,7 +90,7 @@
         </h2>
         {#if onSeeAll}
             <button
-                class="cursor-pointer rounded-full px-4 py-2 font-medium text-ink/60 transition-colors hover:bg-ink/8 hover:text-ink"
+                class="rounded-full px-4 py-2 font-medium text-ink/60 transition-colors hover:bg-ink/8 hover:text-ink"
                 onclick={onSeeAll}
             >
                 See all
@@ -101,7 +101,7 @@
     <div class="relative">
         {#if showLeftButton}
             <button
-                class="rail-button absolute inset-y-3 left-0 z-20 flex items-center justify-center rounded-r-2xl bg-gradient-to-r from-canvas/90 to-canvas/35 text-ink backdrop-blur-sm transition-opacity duration-200 cursor-pointer"
+                class="rail-button absolute inset-y-3 left-0 z-20 flex items-center justify-center rounded-r-2xl bg-gradient-to-r from-canvas/90 to-canvas/35 text-ink backdrop-blur-sm transition-opacity duration-200"
                 onclick={scrollLeft}
                 aria-label="Scroll left"
                 transition:fade={{ duration: 200 }}
@@ -123,7 +123,7 @@
 
         {#if showRightButton}
             <button
-                class="rail-button absolute inset-y-3 right-0 z-20 flex items-center justify-center rounded-l-2xl bg-gradient-to-l from-canvas/90 to-canvas/35 text-ink backdrop-blur-sm transition-opacity duration-200 cursor-pointer"
+                class="rail-button absolute inset-y-3 right-0 z-20 flex items-center justify-center rounded-l-2xl bg-gradient-to-l from-canvas/90 to-canvas/35 text-ink backdrop-blur-sm transition-opacity duration-200"
                 onclick={scrollRight}
                 aria-label="Scroll right"
                 transition:fade={{ duration: 200 }}

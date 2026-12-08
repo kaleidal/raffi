@@ -224,7 +224,7 @@
             <div class="flex items-start justify-between gap-4">
                 <EpisodeHeader {selectedEpisode} {metaData} {releaseInfo} {progressDetails} />
                 <button
-                    class="-mr-2 shrink-0 cursor-pointer rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
+                    class="-mr-2 shrink-0 rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
                     onclick={close}
                     aria-label="Close streams"
                 >
@@ -239,7 +239,7 @@
             {#if bestStream && !loadingStreams}
                 <button
                     data-tv-autofocus
-                    class="flex w-full cursor-pointer items-center gap-4 rounded-full bg-accent px-6 py-3.5 text-left text-on-accent transition-colors hover:bg-accent/85"
+                    class="flex w-full items-center gap-4 rounded-full bg-accent px-6 py-3.5 text-left text-on-accent transition-colors hover:bg-accent/85"
                     onclick={() => bestStream && handleStreamClick(bestStream)}
                 >
                     <Play size={22} strokeWidth={2.5} fill="currentColor" />
@@ -255,7 +255,7 @@
                     {#each filteredAddons as addon (addon.transport_url)}
                         <button
                             type="button"
-                            class="shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors {selectedAddon === addon.transport_url
+                            class="shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors {selectedAddon === addon.transport_url
                                 ? 'bg-accent text-on-accent'
                                 : 'bg-ink/8 text-ink/75 hover:bg-ink/14 hover:text-ink'}"
                             onclick={() => selectAddon(addon)}

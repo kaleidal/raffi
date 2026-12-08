@@ -55,7 +55,7 @@
 	<div class="flex items-center justify-between gap-4 py-2.5">
 		<p class="min-w-0 break-all text-sm text-ink/80">{folder}</p>
 		<button
-			class="shrink-0 cursor-pointer text-sm text-ink/50 transition-colors hover:text-danger"
+			class="shrink-0 text-sm text-ink/50 transition-colors hover:text-danger"
 			onclick={() => removeLocalFolder(folder)}
 		>
 			Remove

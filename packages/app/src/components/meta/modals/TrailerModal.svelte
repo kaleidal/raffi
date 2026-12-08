@@ -35,7 +35,7 @@
 {#if visible && embedded}
     <Dialog bare onClose={close} class="scheme-dark h-[min(80dvh,760px)] max-w-[1200px] bg-black">
         <button
-            class="absolute top-4 right-4 z-10 cursor-pointer rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/75"
+            class="absolute top-4 right-4 z-10 rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/75"
             onclick={close}
             aria-label="Close trailer"
         >

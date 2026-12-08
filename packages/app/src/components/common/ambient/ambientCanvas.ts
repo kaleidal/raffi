@@ -1,5 +1,5 @@
-const WIDTH = 64;
-const HEIGHT = 36;
+/** Pixels in the glow; its shape follows the box it fills so the picture is cropped rather than stretched. */
+const AREA = 64 * 36;
 const BLUR_PX = 2;
 /** How quickly the glow catches up with a new picture: stills drift over, moving video follows closely. */
 const STILL_EASE_MS = 420;
@@ -14,12 +14,7 @@ const sizeOf = (source: AmbientSource) =>
         ? { width: source.width, height: source.height }
         : { width: source.naturalWidth, height: source.naturalHeight };
 
-const offscreenContext = () => {
-    const canvas = document.createElement("canvas");
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-    return canvas.getContext("2d", { alpha: false })!;
-};
+const offscreenContext = () => document.createElement("canvas").getContext("2d", { alpha: false })!;
 
 /**
  * A soft, blurred glow that eases toward each picture it is given, so a stream of video
@@ -32,18 +27,23 @@ export class AmbientCanvas {
     private readonly from = offscreenContext();
     private readonly target = offscreenContext();
     private readonly pixels = document.createElement("canvas");
+    private readonly resizes = new ResizeObserver(([entry]) => this.fit(entry.contentRect));
+    private width = 0;
+    private height = 0;
+    private source: AmbientSource | undefined;
     private ease = STILL_EASE_MS;
     private startedAt = 0;
     private frame = 0;
 
     constructor(private readonly canvas: HTMLCanvasElement) {
-        canvas.width = WIDTH;
-        canvas.height = HEIGHT;
         this.display = canvas.getContext("2d", { alpha: false })!;
+        this.fit(canvas.getBoundingClientRect());
+        this.resizes.observe(canvas);
     }
 
     /** Eases toward `source`; `immediately` jumps straight to it, for when the glow is hidden anyway. */
     show(source: AmbientSource, live: boolean, immediately: boolean) {
+        this.source = source;
         this.from.drawImage(this.display.canvas, 0, 0);
         this.paintTarget(source);
         if (immediately) {
@@ -59,24 +59,43 @@ export class AmbientCanvas {
 
     destroy() {
         cancelAnimationFrame(this.frame);
+        this.resizes.disconnect();
+    }
+
+    private fit(box: { width: number; height: number }) {
+        if (!box.width || !box.height) return;
+        const width = Math.round(Math.sqrt((AREA * box.width) / box.height));
+        const height = Math.round(AREA / width);
+        if (width === this.width && height === this.height) return;
+        this.width = width;
+        this.height = height;
+        for (const context of [this.display, this.from, this.target]) {
+            context.canvas.width = width;
+            context.canvas.height = height;
+        }
+        if (!this.source) return;
+        cancelAnimationFrame(this.frame);
+        this.frame = 0;
+        this.paintTarget(this.source);
+        this.display.drawImage(this.target.canvas, 0, 0);
     }
 
     private paintTarget(source: AmbientSource) {
         const image = source instanceof ImageData ? this.toCanvas(source) : source;
         const { width, height } = sizeOf(source);
-        const scale = Math.max(WIDTH / width, HEIGHT / height);
+        const scale = Math.max(this.width / width, this.height / height);
         const drawWidth = width * scale;
         const drawHeight = height * scale;
         const context = this.target;
         if (!(source instanceof ImageData)) {
             context.fillStyle = getComputedStyle(this.canvas).getPropertyValue("--raffi-canvas");
-            context.fillRect(0, 0, WIDTH, HEIGHT);
+            context.fillRect(0, 0, this.width, this.height);
         }
         context.filter = `blur(${BLUR_PX}px) saturate(1.6)`;
         context.drawImage(
             image,
-            (WIDTH - drawWidth) / 2 - BLUR_PX * 2,
-            (HEIGHT - drawHeight) / 2 - BLUR_PX * 2,
+            (this.width - drawWidth) / 2 - BLUR_PX * 2,
+            (this.height - drawHeight) / 2 - BLUR_PX * 2,
             drawWidth + BLUR_PX * 4,
             drawHeight + BLUR_PX * 4,
         );

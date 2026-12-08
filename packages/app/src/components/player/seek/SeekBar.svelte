@@ -97,7 +97,7 @@
 </script>
 
 <div
-    class="relative h-6 w-full touch-none select-none {disabled ? 'cursor-default' : 'cursor-pointer'}"
+    class="relative h-6 w-full touch-none select-none"
     role="slider"
     tabindex="-1"
     aria-label="Seek"

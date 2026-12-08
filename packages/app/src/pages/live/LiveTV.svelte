@@ -171,7 +171,7 @@
                         </span>
                     {/if}
                     <button
-                        class="rounded-full p-2 text-ink/45 hover:bg-ink/10 hover:text-ink cursor-pointer disabled:opacity-40"
+                        class="rounded-full p-2 text-ink/45 hover:bg-ink/10 hover:text-ink disabled:opacity-40"
                         aria-label="Refresh"
                         disabled={$library.loading || $library.guideLoading}
                         onclick={() => source && select(source, true)}

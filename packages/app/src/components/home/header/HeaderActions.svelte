@@ -23,7 +23,7 @@
         {#each items as item (item.label)}
             {@const active = item.page === $router.page}
             <button
-                class="nav-item flex h-full cursor-pointer items-center gap-2.5 rounded-full font-medium transition-colors duration-200 {active
+                class="nav-item flex h-full items-center gap-2.5 rounded-full font-medium transition-colors duration-200 {active
                     ? 'bg-accent text-on-accent'
                     : 'text-ink/75 hover:bg-ink/10 hover:text-ink'}"
                 aria-label={item.label}
@@ -38,7 +38,7 @@
 
     <div class="flex flex-col items-center">
         <button
-            class="header-avatar group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-full bg-raised/80 text-ink/75 backdrop-blur-md transition-colors duration-300 hover:bg-raised/50 disabled:cursor-wait"
+            class="header-avatar group relative flex items-center justify-center overflow-hidden rounded-full bg-raised/80 text-ink/75 backdrop-blur-md transition-colors duration-300 hover:bg-raised/50 disabled:cursor-wait"
             aria-label="Settings"
             disabled={$authInitializing}
             onclick={() => openSettings()}

@@ -83,7 +83,7 @@
 <div class="flex w-full flex-col gap-1.5" in:fly={{ y: 12, duration: 180 }}>
     <div
         bind:this={strip}
-        class="strip relative w-full cursor-pointer touch-none select-none"
+        class="strip relative w-full touch-none select-none"
         role="slider"
         tabindex="-1"
         aria-label="Seek by frame"

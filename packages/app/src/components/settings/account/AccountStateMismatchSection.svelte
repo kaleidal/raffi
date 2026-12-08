@@ -7,7 +7,7 @@
 		Your sign-in has expired.
 	</p>
 	<button
-		class="self-start bg-accent text-on-accent px-5 py-2.5 rounded-full font-semibold hover:bg-accent/85 transition-colors cursor-pointer"
+		class="self-start bg-accent text-on-accent px-5 py-2.5 rounded-full font-semibold hover:bg-accent/85 transition-colors"
 		onclick={onRecoverToLocalMode}
 	>
 		Switch to local mode

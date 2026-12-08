@@ -48,7 +48,7 @@
 			<h2 class="px-4 pt-2 pb-5 text-[1.75rem] font-semibold text-ink portrait:hidden">Settings</h2>
 			{#each sections as section (section.id)}
 				<button
-					class="flex shrink-0 cursor-pointer items-center gap-3 rounded-full px-4 py-2.5 text-left font-medium transition-colors {section.id === current.id
+					class="flex shrink-0 items-center gap-3 rounded-full px-4 py-2.5 text-left font-medium transition-colors {section.id === current.id
 						? 'bg-ink/12 text-ink'
 						: 'text-ink/60 hover:bg-ink/6 hover:text-ink'}"
 					aria-current={section.id === current.id ? "page" : undefined}
@@ -64,7 +64,7 @@
 			<div class="flex items-center justify-between gap-4 pb-4">
 				<h2 class="text-3xl font-semibold text-ink">{current.label}</h2>
 				<button
-					class="-mr-2 cursor-pointer rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
+					class="-mr-2 rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
 					onclick={closeSettings}
 					aria-label="Close settings"
 				>

@@ -83,7 +83,7 @@
                 disabled={creatingList}
             />
             <button
-                class="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent transition-opacity disabled:cursor-default disabled:opacity-40"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent transition-opacity disabled:opacity-40"
                 aria-label="Create list"
                 disabled={creatingList || !newListName.trim()}
             >
@@ -106,7 +106,7 @@
                 {#each lists as list (list.list_id)}
                     {@const member = memberOf.has(list.list_id)}
                     <button
-                        class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] px-4 py-3 text-left transition-colors hover:bg-ink/8"
+                        class="flex w-full items-center justify-between gap-3 rounded-[16px] px-4 py-3 text-left transition-colors hover:bg-ink/8"
                         aria-pressed={member}
                         onclick={() => toggleList(list.list_id)}
                     >

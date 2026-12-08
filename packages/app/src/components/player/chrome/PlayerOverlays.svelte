@@ -23,7 +23,7 @@
     } = $props();
 
     const pill =
-        "flex cursor-pointer items-center gap-2 rounded-full px-[clamp(16px,1.3vw,24px)] py-[clamp(9px,0.7vw,13px)] text-[clamp(14px,0.95vw,17px)] font-semibold transition-[background-color,color,scale] duration-200 active:scale-95";
+        "flex items-center gap-2 rounded-full px-[clamp(16px,1.3vw,24px)] py-[clamp(9px,0.7vw,13px)] text-[clamp(14px,0.95vw,17px)] font-semibold transition-[background-color,color,scale] duration-200 active:scale-95";
 </script>
 
 <div class="flex flex-col items-end gap-3">

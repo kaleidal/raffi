@@ -64,7 +64,7 @@
         browseSelection.set({ type, genre: genre && BROWSE_GENRES[type].includes(genre) ? genre : null });
     }
 
-    const tab = "shrink-0 cursor-pointer rounded-full px-4 py-2 text-[clamp(14px,0.95vw,17px)] font-medium transition-colors duration-200";
+    const tab = "shrink-0 rounded-full px-4 py-2 text-[clamp(14px,0.95vw,17px)] font-medium transition-colors duration-200";
 </script>
 
 <section id={BROWSE_SECTION_ID} class="flex scroll-mt-8 flex-col gap-5">
@@ -104,7 +104,7 @@
     </div>
 
     {#if failed}
-        <button class="self-center cursor-pointer rounded-full bg-ink/10 px-5 py-2.5 font-medium text-ink hover:bg-ink/16" onclick={() => loadMore(titles.length === 0)}>
+        <button class="self-center rounded-full bg-ink/10 px-5 py-2.5 font-medium text-ink hover:bg-ink/16" onclick={() => loadMore(titles.length === 0)}>
             Try again
         </button>
     {:else if !exhausted && !loading}

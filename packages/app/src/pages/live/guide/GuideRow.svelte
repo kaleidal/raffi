@@ -57,7 +57,7 @@
     onfocusin={() => onHighlight(channel)}
 >
     <button
-        class="channel-cell sticky left-0 z-10 flex h-full items-center gap-3 bg-canvas pr-3 text-left cursor-pointer"
+        class="channel-cell sticky left-0 z-10 flex h-full items-center gap-3 bg-canvas pr-3 text-left"
         style="width:{channelWidth}px"
         onclick={() => onPlay(channel)}
         oncontextmenu={menu}
@@ -73,7 +73,7 @@
         {@const airing = programme.start <= now && now < programme.stop}
         {@const ended = programme.stop <= now}
         <button
-            class="programme absolute top-[6%] flex h-[88%] min-w-0 flex-col justify-center overflow-hidden rounded-2xl pr-4 text-left cursor-pointer transition-colors duration-150 {airing
+            class="programme absolute top-[6%] flex h-[88%] min-w-0 flex-col justify-center overflow-hidden rounded-2xl pr-4 text-left transition-colors duration-150 {airing
                 ? 'bg-ink/[0.12] hover:bg-ink/[0.18]'
                 : 'bg-ink/[0.045] hover:bg-ink/[0.1]'}"
             style="left:{x(programme.start) + 2}px;width:{Math.max(0, x(programme.stop) - x(programme.start) - 4)}px;padding-left:{Math.max(0, edge - x(programme.start)) + 16}px"
@@ -88,7 +88,7 @@
     {:else}
         {#if !hasGuide}
             <button
-                class="absolute top-[6%] h-[88%] rounded-2xl bg-ink/[0.03] cursor-pointer hover:bg-ink/[0.07]"
+                class="absolute top-[6%] h-[88%] rounded-2xl bg-ink/[0.03] hover:bg-ink/[0.07]"
                 style="left:{x(Math.max(from, origin)) + 2}px;width:{x(until) - x(Math.max(from, origin)) - 4}px"
                 aria-label={channel.name}
                 onclick={() => onPlay(channel)}

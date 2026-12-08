@@ -29,7 +29,7 @@
         {@const watched = Boolean(progress?.watched)}
 
         <button
-            class="group flex cursor-pointer flex-col gap-3 text-left"
+            class="group flex flex-col gap-3 text-left"
             onclick={() => onEpisodeClick(episode)}
             oncontextmenu={(event) => {
                 event.preventDefault();

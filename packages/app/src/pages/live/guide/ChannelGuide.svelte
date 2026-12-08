@@ -90,7 +90,7 @@
     <div class="relative" style="width:{channelWidth + timelineWidth}px;height:{rulerHeight + channels.length * rowHeight}px">
         <div class="sticky top-0 z-20 bg-canvas" style="height:{rulerHeight}px;width:{channelWidth + timelineWidth}px">
             <button
-                class="sticky left-0 z-10 flex h-full items-center bg-canvas pl-12 text-sm font-medium text-ink/60 hover:text-ink cursor-pointer"
+                class="sticky left-0 z-10 flex h-full items-center bg-canvas pl-12 text-sm font-medium text-ink/60 hover:text-ink"
                 style="width:{channelWidth}px"
                 onclick={() => scrollToNow()}
             >

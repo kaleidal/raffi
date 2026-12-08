@@ -73,7 +73,7 @@
                 {/if}
                 {#if onClose}
                     <button
-                        class="-mr-2 ml-auto shrink-0 cursor-pointer rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
+                        class="-mr-2 ml-auto shrink-0 rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
                         aria-label="Close"
                         onclick={onClose}
                     >

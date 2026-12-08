@@ -27,7 +27,7 @@
 
 {#each links as link (link.url)}
 	<SettingRow title={link.title} description={link.description}>
-		<button class={secondaryButton} onclick={() => void openExternal(link.url)}>
+		<button class="{secondaryButton} cursor-pointer" onclick={() => void openExternal(link.url)}>
 			Open
 			<ExternalLink size={15} strokeWidth={2} />
 		</button>

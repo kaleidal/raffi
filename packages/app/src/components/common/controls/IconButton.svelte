@@ -5,7 +5,7 @@
 </script>
 
 <button
-    class="icon-button flex w-auto cursor-pointer flex-row items-center rounded-full bg-ink/12 text-ink backdrop-blur-md duration-200 ease-out hover:bg-ink/20 active:scale-95"
+    class="icon-button flex w-auto flex-row items-center rounded-full bg-ink/12 text-ink backdrop-blur-md duration-200 ease-out hover:bg-ink/20 active:scale-95"
     onclick={onClick}
     aria-label={label}
     title={label}

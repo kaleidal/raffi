@@ -54,7 +54,7 @@
 
     <div class="absolute inset-0 flex items-center justify-center">
         <button
-            class={`mini-player-action pointer-events-auto h-15 w-15 cursor-pointer transition-all duration-200 ${hovering ? "opacity-100 scale-100" : "opacity-0 scale-90 pointer-events-none"}`}
+            class={`mini-player-action pointer-events-auto h-15 w-15 transition-all duration-200 ${hovering ? "opacity-100 scale-100" : "opacity-0 scale-90 pointer-events-none"}`}
             onclick={(event) => {
                 event.stopPropagation();
                 onTogglePlayback();
@@ -94,7 +94,7 @@
 
     <div class="pointer-events-auto absolute inset-x-0 bottom-0 px-3 pb-3">
         <div
-            class="mini-player-action relative h-5 cursor-pointer touch-none"
+            class="mini-player-action relative h-5 touch-none"
             role="slider"
             tabindex="-1"
             aria-label="Seek mini player"

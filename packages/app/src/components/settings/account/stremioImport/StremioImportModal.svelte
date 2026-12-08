@@ -231,7 +231,7 @@
                         </ul>
                     {/if}
 
-                    <label class="flex items-start gap-3 cursor-pointer select-none shrink-0">
+                    <label class="flex items-start gap-3 select-none shrink-0">
                         <input
                             type="checkbox"
                             bind:checked={keepConnected}

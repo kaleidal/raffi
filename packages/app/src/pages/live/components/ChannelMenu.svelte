@@ -48,7 +48,7 @@
     tabindex="-1"
 >
     <button
-        class="flex flex-row items-center gap-2 px-4 py-2 text-left text-sm text-ink/80 hover:bg-ink/10 hover:text-ink cursor-pointer"
+        class="flex flex-row items-center gap-2 px-4 py-2 text-left text-sm text-ink/80 hover:bg-ink/10 hover:text-ink"
         onclick={() => {
             onToggleFavourite();
             onClose();

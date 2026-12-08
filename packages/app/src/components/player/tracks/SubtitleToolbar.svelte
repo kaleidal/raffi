@@ -44,7 +44,7 @@
     <div class="flex items-center justify-between gap-3">
         <input class="hidden" type="file" accept=".srt,.vtt,application/x-subrip,text/vtt" bind:this={fileInput} onchange={upload} />
         <button
-            class="flex cursor-pointer items-center gap-2 rounded-full py-2 pr-3.5 pl-3 font-medium text-ink/72 transition-colors hover:bg-ink/8 hover:text-ink disabled:cursor-wait"
+            class="flex items-center gap-2 rounded-full py-2 pr-3.5 pl-3 font-medium text-ink/72 transition-colors hover:bg-ink/8 hover:text-ink disabled:cursor-wait"
             disabled={uploading}
             onclick={() => fileInput?.click()}
         >
@@ -62,8 +62,8 @@
                 <Minus size={16} strokeWidth={2.25} />
             </button>
             <button
-                class="min-w-[4.5em] cursor-pointer rounded-full px-1 py-1.5 text-center font-medium tabular-nums transition-colors {delay === 0
-                    ? 'cursor-default text-ink/60'
+                class="min-w-[4.5em] rounded-full px-1 py-1.5 text-center font-medium tabular-nums transition-colors {delay === 0
+                    ? 'text-ink/60'
                     : 'text-ink hover:bg-ink/8'}"
                 aria-label="Reset delay"
                 disabled={delay === 0}
@@ -90,7 +90,6 @@
         width: 32px;
         height: 32px;
         border-radius: 999px;
-        cursor: pointer;
         background: color-mix(in oklab, var(--raffi-ink) 8%, transparent);
         color: color-mix(in oklab, var(--raffi-ink) 80%, transparent);
         transition: background-color 150ms;

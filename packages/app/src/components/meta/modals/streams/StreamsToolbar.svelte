@@ -106,7 +106,7 @@
                 <ChipRail>
                     {#each resolutionFilters as option (option.value)}
                         <button
-                            class="shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors {resolutionFilter === option.value
+                            class="shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors {resolutionFilter === option.value
                                 ? 'bg-accent text-on-accent'
                                 : 'bg-ink/8 text-ink/75 hover:bg-ink/14 hover:text-ink'}"
                             onclick={() => onSetResolutionFilter(option.value)}
@@ -136,7 +136,7 @@
         {#if usefulControlCount > 0}
             <button
                 type="button"
-                class="flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors {filtersCollapsed
+                class="flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors {filtersCollapsed
                     ? 'bg-ink/8 text-ink/80 hover:bg-ink/12'
                     : 'bg-accent text-on-accent'}"
                 aria-expanded={!filtersCollapsed}
@@ -207,7 +207,7 @@
             {#if activeFilterCount > 0}
                 <button
                     type="button"
-                    class="flex cursor-pointer items-center gap-1.5 self-end justify-self-start rounded-full px-3 py-2 text-sm text-ink/55 transition-colors hover:bg-ink/8 hover:text-ink"
+                    class="flex items-center gap-1.5 self-end justify-self-start rounded-full px-3 py-2 text-sm text-ink/55 transition-colors hover:bg-ink/8 hover:text-ink"
                     onclick={onResetFilters}
                 >
                     <X size={14} strokeWidth={2} />

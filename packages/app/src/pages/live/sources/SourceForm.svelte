@@ -99,7 +99,7 @@
         {#each [["m3u", "Playlist"], ["xtream", "Xtream Codes"]] as [value, label] (value)}
             <button
                 type="button"
-                class="relative z-10 rounded-full text-sm font-semibold cursor-pointer transition-colors duration-200 {kind === value ? 'text-on-accent' : 'text-ink/60 hover:text-ink'}"
+                class="relative z-10 rounded-full text-sm font-semibold transition-colors duration-200 {kind === value ? 'text-on-accent' : 'text-ink/60 hover:text-ink'}"
                 onclick={() => (kind = value as LiveSourceKind)}
             >
                 {label}

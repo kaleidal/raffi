@@ -38,7 +38,7 @@
     />
 </label>
 
-<label class="flex items-start gap-3 cursor-pointer select-none">
+<label class="flex items-start gap-3 select-none">
     <input
         type="checkbox"
         bind:checked={keepConnected}

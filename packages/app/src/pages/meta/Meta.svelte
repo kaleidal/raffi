@@ -114,7 +114,7 @@
             </div>
 
             <button
-                class="absolute top-[clamp(24px,3vw,50px)] left-[clamp(24px,3vw,50px)] z-50 cursor-pointer rounded-full bg-ink/10 p-[clamp(12px,1vw,16px)] backdrop-blur-md transition-colors duration-200 hover:bg-ink/20"
+                class="absolute top-[clamp(24px,3vw,50px)] left-[clamp(24px,3vw,50px)] z-50 rounded-full bg-ink/10 p-[clamp(12px,1vw,16px)] backdrop-blur-md transition-colors duration-200 hover:bg-ink/20"
                 onclick={() => router.navigate("home")}
                 aria-label="Back to Home"
             >

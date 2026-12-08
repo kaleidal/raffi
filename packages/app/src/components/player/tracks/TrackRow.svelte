@@ -25,7 +25,7 @@
 </script>
 
 <button
-    class="track-row flex w-full cursor-pointer items-center gap-3 rounded-[14px] py-2.5 pr-3 text-left transition-colors hover:bg-ink/8 focus-visible:bg-ink/12 focus-visible:outline-none {selected
+    class="track-row flex w-full items-center gap-3 rounded-[14px] py-2.5 pr-3 text-left transition-colors hover:bg-ink/8 focus-visible:bg-ink/12 focus-visible:outline-none {selected
         ? 'text-ink'
         : 'text-ink/72'} {nested ? 'pl-10' : 'pl-3'}"
     aria-pressed={selected}

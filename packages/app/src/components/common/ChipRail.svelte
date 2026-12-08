@@ -62,7 +62,6 @@
         align-items: center;
         justify-content: center;
         border-radius: 9999px;
-        cursor: pointer;
         color: var(--raffi-ink);
         background: color-mix(in oklab, var(--raffi-ink) 8%, transparent);
         transition: background-color 200ms;

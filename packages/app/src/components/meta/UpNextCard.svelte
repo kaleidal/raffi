@@ -21,7 +21,7 @@
 <button
     data-tv-autofocus
     data-focus-ring
-    class="group flex w-full max-w-[640px] cursor-pointer items-center gap-[clamp(18px,1.6vw,28px)] text-left disabled:cursor-wait"
+    class="group flex w-full max-w-[640px] items-center gap-[clamp(18px,1.6vw,28px)] text-left disabled:cursor-wait"
     aria-label="{started ? 'Resume' : 'Play'} {code}"
     disabled={starting}
     onclick={onPlay}

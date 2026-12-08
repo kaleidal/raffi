@@ -62,7 +62,7 @@
         {:else}
             {#each results[kind] as result (result.id)}
                 <button
-                    class="group flex cursor-pointer flex-col gap-2 text-left"
+                    class="group flex flex-col gap-2 text-left"
                     onclick={() => onOpen(result)}
                     oncontextmenu={(event) => {
                         event.preventDefault();

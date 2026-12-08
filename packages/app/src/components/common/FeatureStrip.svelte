@@ -90,7 +90,7 @@
 
         <div class="flex items-center gap-2.5 pt-1">
             <button
-                class="flex cursor-pointer items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-medium text-on-accent transition-colors hover:bg-accent/85"
+                class="flex items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-medium text-on-accent transition-colors hover:bg-accent/85"
                 onclick={onDetails}
             >
                 <Info size={20} strokeWidth={2.5} />

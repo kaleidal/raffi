@@ -325,7 +325,7 @@
         : 'relative'} {homeOverlayMode ? 'scheme-dark' : ''} top-0 left-0 w-full p-[clamp(24px,2.7vw,50px)] flex flex-row justify-between items-center z-50"
 >
     <button
-        class="cursor-pointer hover:opacity-80 transition-opacity"
+        class="hover:opacity-80 transition-opacity"
         onclick={() => {
             router.navigate("home");
             onLogoClick?.();

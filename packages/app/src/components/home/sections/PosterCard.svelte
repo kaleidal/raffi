@@ -13,7 +13,7 @@
 </script>
 
 <button
-    class="poster-card scheme-dark group relative aspect-[2/3] shrink-0 cursor-pointer overflow-clip rounded-[16px] p-0 text-left transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.35)] focus-visible:-translate-y-1.5 {className}"
+    class="poster-card scheme-dark group relative aspect-[2/3] shrink-0 overflow-clip rounded-[16px] p-0 text-left transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.35)] focus-visible:-translate-y-1.5 {className}"
     aria-label={`Open ${title.name}`}
     onclick={() => router.navigate("meta", { imdbId: title.imdb_id, type: title.type })}
     oncontextmenu={(event) => openTitleMenu(event, title)}

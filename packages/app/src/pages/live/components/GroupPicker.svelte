@@ -57,7 +57,7 @@
 
 <button
     bind:this={button}
-    class="flex min-w-0 items-center gap-2 rounded-full bg-ink/[0.07] px-5 py-2.5 text-[0.95rem] font-medium text-ink/85 hover:bg-ink/[0.12] cursor-pointer"
+    class="flex min-w-0 items-center gap-2 rounded-full bg-ink/[0.07] px-5 py-2.5 text-[0.95rem] font-medium text-ink/85 hover:bg-ink/[0.12]"
     onclick={toggle}
     aria-haspopup="listbox"
     aria-expanded={open}
@@ -87,7 +87,7 @@
         <div class="min-h-0 overflow-y-auto no-scrollbar">
             {#each shown as group (group)}
                 <button
-                    class="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm cursor-pointer {group === value
+                    class="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm {group === value
                         ? 'bg-accent text-on-accent'
                         : 'text-ink/78 hover:bg-ink/8 hover:text-ink'}"
                     onclick={() => choose(group)}
