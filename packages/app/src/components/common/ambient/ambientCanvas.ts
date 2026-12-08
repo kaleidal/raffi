@@ -1,9 +1,11 @@
 /** Pixels in the glow; its shape follows the box it fills so the picture is cropped rather than stretched. */
 const AREA = 64 * 36;
-const BLUR_PX = 2;
+/** Moving video is blurred into broad colour so its shapes and quick cuts don't show through as blobs. */
+const STILL_BLUR_PX = 2;
+const LIVE_BLUR_PX = 6;
 /** How quickly the glow catches up with a new picture: stills drift over, moving video follows closely. */
 const STILL_EASE_MS = 420;
-const LIVE_EASE_MS = 160;
+const LIVE_EASE_MS = 380;
 const SETTLED_AFTER_EASES = 6;
 
 /** A picture the glow can show: a decoded image, or raw pixels from a moving video. */
@@ -31,7 +33,7 @@ export class AmbientCanvas {
     private width = 0;
     private height = 0;
     private source: AmbientSource | undefined;
-    private ease = STILL_EASE_MS;
+    private live = false;
     private startedAt = 0;
     private frame = 0;
 
@@ -44,15 +46,15 @@ export class AmbientCanvas {
     /** Eases toward `source`; `immediately` jumps straight to it, for when the glow is hidden anyway. */
     show(source: AmbientSource, live: boolean, immediately: boolean) {
         this.source = source;
+        this.live = live;
         this.from.drawImage(this.display.canvas, 0, 0);
-        this.paintTarget(source);
+        this.paintTarget();
         if (immediately) {
             cancelAnimationFrame(this.frame);
             this.frame = 0;
             this.display.drawImage(this.target.canvas, 0, 0);
             return;
         }
-        this.ease = live ? LIVE_EASE_MS : STILL_EASE_MS;
         this.startedAt = performance.now();
         if (!this.frame) this.frame = requestAnimationFrame(this.step);
     }
@@ -76,11 +78,13 @@ export class AmbientCanvas {
         if (!this.source) return;
         cancelAnimationFrame(this.frame);
         this.frame = 0;
-        this.paintTarget(this.source);
+        this.paintTarget();
         this.display.drawImage(this.target.canvas, 0, 0);
     }
 
-    private paintTarget(source: AmbientSource) {
+    private paintTarget() {
+        const source = this.source!;
+        const blur = this.live ? LIVE_BLUR_PX : STILL_BLUR_PX;
         const image = source instanceof ImageData ? this.toCanvas(source) : source;
         const { width, height } = sizeOf(source);
         const scale = Math.max(this.width / width, this.height / height);
@@ -91,13 +95,13 @@ export class AmbientCanvas {
             context.fillStyle = getComputedStyle(this.canvas).getPropertyValue("--raffi-canvas");
             context.fillRect(0, 0, this.width, this.height);
         }
-        context.filter = `blur(${BLUR_PX}px) saturate(1.6)`;
+        context.filter = `blur(${blur}px) saturate(1.6)`;
         context.drawImage(
             image,
-            (this.width - drawWidth) / 2 - BLUR_PX * 2,
-            (this.height - drawHeight) / 2 - BLUR_PX * 2,
-            drawWidth + BLUR_PX * 4,
-            drawHeight + BLUR_PX * 4,
+            (this.width - drawWidth) / 2 - blur * 2,
+            (this.height - drawHeight) / 2 - blur * 2,
+            drawWidth + blur * 4,
+            drawHeight + blur * 4,
         );
         context.filter = "none";
     }
@@ -113,9 +117,10 @@ export class AmbientCanvas {
 
     private step = (now: number) => {
         const elapsed = now - this.startedAt;
-        const settled = elapsed >= this.ease * SETTLED_AFTER_EASES;
+        const ease = this.live ? LIVE_EASE_MS : STILL_EASE_MS;
+        const settled = elapsed >= ease * SETTLED_AFTER_EASES;
         this.display.drawImage(this.from.canvas, 0, 0);
-        this.display.globalAlpha = settled ? 1 : 1 - Math.exp(-elapsed / this.ease);
+        this.display.globalAlpha = settled ? 1 : 1 - Math.exp(-elapsed / ease);
         this.display.drawImage(this.target.canvas, 0, 0);
         this.display.globalAlpha = 1;
         this.frame = settled ? 0 : requestAnimationFrame(this.step);

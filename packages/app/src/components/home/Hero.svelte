@@ -15,6 +15,7 @@
 
     let playerIframe = $state.raw<HTMLIFrameElement>();
     let container: HTMLDivElement;
+    let content = $state.raw<HTMLDivElement>();
     let isPaused = $state(false);
     let isMuted = $state(true);
     let wasPlayingBeforeHidden = false;
@@ -146,7 +147,10 @@
 
     onMount(() => {
         window.addEventListener("message", handleTrailerMessage);
-        const stopFollowing = followTrailerColours(() => (trailerSrc && !trailerFailed ? container : undefined), () => trailerPlaying);
+        const stopFollowing = followTrailerColours(
+            () => (trailerSrc && !trailerFailed ? { hero: container, content } : undefined),
+            () => trailerPlaying,
+        );
         return () => {
             window.removeEventListener("message", handleTrailerMessage);
             stopFollowing();
@@ -167,6 +171,7 @@
 >
     {#if showcasedTitle}
         <div
+            bind:this={content}
             in:fade={{ duration: 400 }}
             class="hero-content absolute left-[clamp(24px,5.2vw,100px)] z-10 flex max-w-[min(760px,72vw)] flex-col gap-[clamp(28px,3vw,50px)]"
         >

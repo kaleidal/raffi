@@ -1,14 +1,19 @@
 import { setRestingAmbient } from "./ambient";
 
 const SAMPLE_INTERVAL_MS = 100;
-/** The part of the hero that's opaque video, clear of the header, the logo on the left and the fade at the bottom. */
+/** The part of the hero that's opaque video, clear of the header and the fade at the bottom. */
 const SAMPLE_AREA = { left: 0.4, top: 0.18, right: 1, bottom: 0.62 };
+const CONTENT_CLEARANCE_PX = 32;
 const MIN_SAMPLE_PX = 16;
+
+export type TrailerHero = { hero: HTMLElement; content: HTMLElement | undefined };
 
 type Sample = { width: number; height: number; pixels: Uint8Array };
 
-function regionOf(bounds: DOMRect) {
-    const x = Math.max(0, Math.round(bounds.left + bounds.width * SAMPLE_AREA.left));
+function regionOf({ hero, content }: TrailerHero) {
+    const bounds = hero.getBoundingClientRect();
+    const contentRight = content ? content.getBoundingClientRect().right + CONTENT_CLEARANCE_PX : 0;
+    const x = Math.max(0, Math.round(Math.max(bounds.left + bounds.width * SAMPLE_AREA.left, contentRight)));
     const y = Math.max(0, Math.round(bounds.top + bounds.height * SAMPLE_AREA.top));
     const right = Math.min(window.innerWidth, Math.round(bounds.left + bounds.width * SAMPLE_AREA.right));
     const bottom = Math.min(window.innerHeight, Math.round(bounds.top + bounds.height * SAMPLE_AREA.bottom));
@@ -28,7 +33,7 @@ function toImageData({ width, height, pixels }: Sample) {
 }
 
 /** Tints the home page from the frames the hero trailer is showing; only the desktop app can read its own window. */
-export function followTrailerColours(getHero: () => HTMLElement | undefined, isPlaying: () => boolean) {
+export function followTrailerColours(getHero: () => TrailerHero | undefined, isPlaying: () => boolean) {
     const sampleRegion = window.electronAPI?.sampleRegion;
     if (!sampleRegion) return () => {};
 
@@ -37,7 +42,7 @@ export function followTrailerColours(getHero: () => HTMLElement | undefined, isP
 
     const sample = async () => {
         const hero = getHero();
-        const region = hero && isPlaying() && !document.hidden ? regionOf(hero.getBoundingClientRect()) : null;
+        const region = hero && isPlaying() && !document.hidden ? regionOf(hero) : null;
         const frame = region && (await sampleRegion(region));
         if (stopped) return;
         if (frame) setRestingAmbient(toImageData(frame), true);
