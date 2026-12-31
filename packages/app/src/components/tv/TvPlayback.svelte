@@ -4,18 +4,19 @@
     import ShapeLoader from "../common/loading/ShapeLoader.svelte";
     import PlayerButton from "../player/chrome/PlayerButton.svelte";
     import PlayPauseIcon from "../player/PlayPauseIcon.svelte";
-    import { TRACK_PANEL_ID } from "../player/tracks/types";
     import type { TvCommand, TvPlayback } from "../../lib/tvLink/protocol";
     import { formatTime } from "../../lib/utils/time";
 
     let {
         playback,
         receivedAt,
+        trackPanelId,
         tracksOpen = $bindable(),
         onCommand,
     }: {
         playback: TvPlayback;
         receivedAt: number;
+        trackPanelId: string;
         tracksOpen: boolean;
         onCommand: (command: TvCommand) => void;
     } = $props();
@@ -105,7 +106,7 @@
             {/if}
             <PlayerButton
                 label="Audio and subtitles"
-                controls={TRACK_PANEL_ID}
+                controls={trackPanelId}
                 active={tracksOpen}
                 onclick={() => (tracksOpen = !tracksOpen)}
             >

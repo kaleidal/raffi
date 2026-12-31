@@ -7,14 +7,17 @@ export const tvPanelOpen = writable(false);
 /** Set while someone is choosing, and maybe pairing, a TV; called with its id, or null when they back out. */
 export const tvChoice = writable<((id: string | null) => void) | null>(null);
 
-const askForTv = () =>
-	new Promise<string | null>((resolve) => {
+async function askForTv() {
+	// A player in full screen on the web covers everything outside it, the picker included.
+	if (document.fullscreenElement) await document.exitFullscreen();
+	return new Promise<string | null>((resolve) => {
 		get(tvChoice)?.(null);
 		tvChoice.set((id) => {
 			tvChoice.set(null);
 			resolve(id);
 		});
 	});
+}
 
 /** Plays a title on the TV, asking which one when that isn't clear. Resolves to whether it was sent. */
 export async function playOnTv(title: TvTitle, resume: ResumePoint | null) {

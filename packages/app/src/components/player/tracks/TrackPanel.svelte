@@ -7,7 +7,7 @@
     import { isOff, subtitleLanguages, trackLanguage, variantLabel } from "./trackGroups";
     import { TRACK_PANEL_ID, type TrackOptions } from "./types";
 
-    let { options, onClose }: { options: TrackOptions; onClose: () => void } = $props();
+    let { id = TRACK_PANEL_ID, options, onClose }: { id?: string; options: TrackOptions; onClose: () => void } = $props();
 
     let panel = $state<HTMLDivElement>();
 
@@ -25,7 +25,7 @@
 
     function closeOnOutside(event: PointerEvent) {
         const target = event.target as Element;
-        if (panel?.contains(target) || target.closest(`[aria-controls="${TRACK_PANEL_ID}"]`)) return;
+        if (panel?.contains(target) || target.closest(`[aria-controls="${id}"]`)) return;
         onClose();
     }
 
@@ -40,7 +40,7 @@
 <svelte:window onpointerdowncapture={closeOnOutside} onkeydowncapture={closeOnEscape} />
 
 <div
-    id={TRACK_PANEL_ID}
+    {id}
     bind:this={panel}
     class="track-panel flex overflow-hidden {options.audio.length ? 'with-audio' : ''} rounded-[26px] bg-raised/85 text-ink shadow-[0_30px_90px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
     role="dialog"

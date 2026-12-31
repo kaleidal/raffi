@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Cast, Library, Settings, Tv } from "@lucide/svelte";
+    import { Library, Settings, Tv, TvMinimalPlay } from "@lucide/svelte";
     import ShapeLoader from "../../common/loading/ShapeLoader.svelte";
     import { router, type Route } from "../../../lib/stores/router";
     import { showLiveInHeader } from "../../../lib/live/preferences";
@@ -13,7 +13,7 @@
     const items = $derived<NavItem[]>([
         { label: "Lists", icon: Library, page: "lists", onSelect: () => router.navigate("lists") },
         ...($showLiveInHeader ? [{ label: "Live", icon: Tv, page: "live" as Route, onSelect: () => router.navigate("live") }] : []),
-        ...($tvs.length ? [{ label: "Remote", icon: Cast, onSelect: () => void toggleTvPanel() }] : []),
+        ...($tvs.length ? [{ label: "Remote", icon: TvMinimalPlay, onSelect: () => void toggleTvPanel() }] : []),
     ]);
 
     const updateProgress = $derived(

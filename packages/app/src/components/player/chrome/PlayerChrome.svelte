@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
     import type { ShowResponse } from "../../../lib/library/types/meta_types";
+    import PlayerTvRemote from "../../tv/PlayerTvRemote.svelte";
     import PlayerBackButton from "./PlayerBackButton.svelte";
     import PlayerControls, { type PlayerControlsProps } from "./PlayerControls.svelte";
     import PlayerOverlays from "./PlayerOverlays.svelte";
@@ -70,6 +71,9 @@
         <div class="chrome-edge absolute top-0 left-0 transition-[translate,opacity] duration-300 ease-out {shown('top')}" inert={!visible}>
             <PlayerBackButton onclick={onClose} />
         </div>
+        <div class="chrome-edge chrome-tv absolute top-0 right-0 z-10">
+            <PlayerTvRemote {visible} />
+        </div>
 
         <div class="chrome-edge chrome-dock absolute inset-x-0 bottom-0 flex flex-col gap-[clamp(10px,1.2vw,22px)]">
             <div class="flex items-end justify-between gap-6">
@@ -110,6 +114,10 @@
 <style>
     .chrome-edge {
         padding: clamp(18px, 2.6vw, 48px) clamp(20px, 3.4vw, 64px);
+    }
+
+    .chrome-tv {
+        --tv-button-inset: calc(-1 * clamp(10px, 0.675vw, 13px));
     }
 
     .chrome-dock {

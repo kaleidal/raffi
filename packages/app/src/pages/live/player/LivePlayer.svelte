@@ -4,6 +4,7 @@
     import { fade } from "svelte/transition";
     import { ChevronLeft } from "@lucide/svelte";
     import ShapeLoader from "../../../components/common/loading/ShapeLoader.svelte";
+    import PlayerTvRemote from "../../../components/tv/PlayerTvRemote.svelte";
     import LiveControls from "./LiveControls.svelte";
     import LiveStatus from "./LiveStatus.svelte";
     import { browserEngine, nativeEngine, STARTING, type EngineStatus, type LiveEngine } from "./engines";
@@ -273,6 +274,11 @@
         >
             <ChevronLeft size={26} strokeWidth={2} />
         </button>
+    </div>
+    <div
+        class="pointer-events-none absolute right-0 top-0 z-[60] p-4 [--tv-button-inset:calc((clamp(44px,3.2vw,54px)-clamp(40px,2.7vw,52px))/2)] sm:p-10"
+    >
+        <PlayerTvRemote visible={controlsVisible} />
     </div>
 
     {#if channel && started && !$status.error}
