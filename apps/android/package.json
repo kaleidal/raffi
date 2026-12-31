@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "build:web": "vite build",
-    "apk": "bun run build:web && cd native && ./gradlew assembleDebug",
-    "install:device": "bun run apk && adb install -r native/app/build/outputs/apk/debug/app-debug.apk",
+    "apk": "bun run build:web && cd native && ./gradlew assembleRelease",
+    "apk:debug": "bun run build:web && cd native && ./gradlew assembleDebug",
+    "install:device": "bun run apk && adb install -r native/app/build/outputs/apk/release/app-release.apk",
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {

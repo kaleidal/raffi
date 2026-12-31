@@ -1,6 +1,12 @@
 <script lang="ts">
     import { untrack } from "svelte";
+    import { smallBackdrop } from "../../../lib/library/artwork";
+    import { isTvPlatform } from "../../../lib/shell/platform";
+    import { isRemoteBusy } from "../../../lib/tv/remoteActivity";
     import { AmbientCanvas, type AmbientSource } from "./ambientCanvas";
+
+    /** TVs redraw the whole screen for every step of the glow, so it waits for the remote and moves at 30 steps a second. */
+    const pacing = isTvPlatform ? { minStepMs: 30, isPaused: isRemoteBusy } : undefined;
 
     let {
         src,
@@ -21,7 +27,7 @@
     let request = 0;
 
     function mountGlow(canvas: HTMLCanvasElement) {
-        glow = new AmbientCanvas(canvas);
+        glow = new AmbientCanvas(canvas, pacing);
         return { destroy: () => glow?.destroy() };
     }
 
@@ -43,7 +49,7 @@
             if (typeof next !== "string") return show(next, isLive);
             const image = new Image();
             image.decoding = "async";
-            image.src = next;
+            image.src = smallBackdrop(next);
             image.decode().then(
                 () => current === request && show(image, isLive),
                 () => {},

@@ -7,7 +7,7 @@ The app is a small Kotlin host around the shared `@raffi/app` interface. The int
 ## How it works
 
 - **Interface**: the shared Svelte app is bundled into the APK and served from `https://tv.raffi.al` inside the WebView, so sync and addons treat it like the web app. Nothing is loaded from that address over the network. The host tells the page whether it's on a TV or a phone when it loads it.
-- **Remote** (TV): arrow keys move focus to the nearest item in that direction, OK activates it, and Back closes the open dialog, steps back a page, or leaves the app from Home. A white outline follows whatever is focused and takes its shape. Text fields only raise the on-screen keyboard when OK is pressed on them.
+- **Remote** (TV): arrow keys move focus to the nearest item in that direction, OK activates it, and Back closes the open dialog, steps back a page, or leaves the app from Home. Moving sideways stays on what's on screen. A white outline follows whatever is focused and takes its shape. Text fields only raise the on-screen keyboard when OK is pressed on them.
 - **Touch** (phone): the page sits between the status bar and the navigation bar while you browse. Playing something turns the screen sideways and hides both bars; tap the video to show or hide the controls and drag the seek bar to jump. The system Back gesture closes dialogs and steps back, the same as the remote's Back.
 - **Voice search** (TV): the microphone at the end of the search bar opens the TV's voice prompt and searches for what you say.
 - **Trailers**: trailers open in the YouTube app, and play inside Raffi only on devices without it. The home and list previews show the title's backdrop instead of playing a trailer.
@@ -40,10 +40,10 @@ Limbo is found over mDNS (`_limbo._tcp`). If your network or the computer's fire
 
 ```bash
 bun install            # from the repository root
-bun run apk:android    # builds the web bundle and a debug APK
+bun run apk:android    # builds the web bundle and the APK
 ```
 
-The APK ends up at `native/app/build/outputs/apk/debug/app-debug.apk`.
+The APK ends up at `native/app/build/outputs/apk/release/app-release.apk`. It's signed with your local Android debug key, so it can replace an earlier build made on the same computer but not one from somewhere else.
 
 ## Installing
 
@@ -58,4 +58,4 @@ bun --filter @raffi/android install:device
 
 The emulator sits behind its own network, so it can't see Limbo announcing itself. Pair it with **Enter an address** and `10.0.2.2`, the emulator's address for the computer it runs on.
 
-Debug builds allow Chrome DevTools to attach to the WebView. With a device or an emulator connected over adb, open `chrome://inspect` in Chrome and pick the Raffi page.
+Debug builds allow Chrome DevTools to attach to the WebView, but start slower and run slower than the normal build. Make one with `bun --filter @raffi/android apk:debug`, which puts it at `native/app/build/outputs/apk/debug/app-debug.apk`. With a device or an emulator connected over adb, open `chrome://inspect` in Chrome and pick the Raffi page.

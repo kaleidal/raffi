@@ -15,6 +15,8 @@ const CROSS_CENTER_WEIGHT = 0.1;
 
 type Span = { start: number; end: number };
 
+const isSideways = (direction: Direction) => direction === "left" || direction === "right";
+
 const span = (rect: DOMRect, horizontal: boolean): Span =>
 	horizontal ? { start: rect.left, end: rect.right } : { start: rect.top, end: rect.bottom };
 
@@ -22,7 +24,7 @@ const center = ({ start, end }: Span) => (start + end) / 2;
 
 /** Lower is closer; null when `to` doesn't lie in `direction` from `from`. */
 function distance(from: DOMRect, to: DOMRect, direction: Direction): number | null {
-	const horizontal = direction === "left" || direction === "right";
+	const horizontal = isSideways(direction);
 	const forward = direction === "right" || direction === "down";
 	const fromMain = span(from, horizontal);
 	const toMain = span(to, horizontal);
@@ -49,8 +51,9 @@ const isShown = (element: HTMLElement) =>
 
 export const isNavigable = (element: HTMLElement) => hasSize(element.getBoundingClientRect()) && isShown(element);
 
-const isInViewport = (rect: DOMRect) =>
-	rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth;
+const isInViewHeight = (rect: DOMRect) => rect.bottom > 0 && rect.top < innerHeight;
+
+const isInViewport = (rect: DOMRect) => isInViewHeight(rect) && rect.right > 0 && rect.left < innerWidth;
 
 const focusables = (scope: HTMLElement) => scope.querySelectorAll<HTMLElement>(FOCUSABLE);
 
@@ -71,13 +74,16 @@ const OUTSIDE_ROWS = `:is(${FOCUSABLE}):not(${ROW} *)`;
 
 type Scored = Array<[number, HTMLElement]>;
 
-/** Scores by geometry alone; styles are only checked on the winner, which keeps a key press cheap on slow TVs. */
+/**
+ * Scores by geometry alone; styles are only checked on the winner, which keeps a key press cheap on slow TVs.
+ * Moving sideways never scrolls the page up or down to something out of view.
+ */
 function rank(candidates: Iterable<HTMLElement>, from: HTMLElement, origin: DOMRect, direction: Direction): Scored {
 	const scored: Scored = [];
 	for (const candidate of candidates) {
 		if (candidate === from || candidate.contains(from)) continue;
 		const rect = candidate.getBoundingClientRect();
-		if (!hasSize(rect)) continue;
+		if (!hasSize(rect) || (isSideways(direction) && !isInViewHeight(rect))) continue;
 		const score = distance(origin, rect, direction);
 		if (score !== null) scored.push([score, candidate]);
 	}
@@ -95,7 +101,7 @@ const isPinned = (element: HTMLElement) => element.closest(PINNED) !== null;
  */
 function pinnedOrder(scored: Scored, from: HTMLElement, direction: Direction): Scored {
 	const pinned = scored.filter(([, candidate]) => isPinned(candidate));
-	if (isPinned(from)) return direction === "left" || direction === "right" ? pinned : scored;
+	if (isPinned(from)) return isSideways(direction) ? pinned : scored;
 	return [...scored.filter(([, candidate]) => !isPinned(candidate)), ...pinned];
 }
 
@@ -117,6 +123,6 @@ function closestInLayer(layer: HTMLElement, from: HTMLElement, origin: DOMRect, 
 /** Moving sideways stays inside the current row of cards when it can. */
 export function nearest(from: HTMLElement, direction: Direction, layer: HTMLElement) {
 	const origin = from.getBoundingClientRect();
-	const row = direction === "left" || direction === "right" ? from.closest<HTMLElement>(ROW) : null;
+	const row = isSideways(direction) ? from.closest<HTMLElement>(ROW) : null;
 	return (row && firstShown(rank(focusables(row), from, origin, direction))) || closestInLayer(layer, from, origin, direction);
 }

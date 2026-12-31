@@ -19,6 +19,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Builds are installed by hand, so they share the debug key and can replace a debug build in place.
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

@@ -190,8 +190,8 @@ textarea:focus-visible,
   background-color: rgb(0 0 0 / 0.55);
 }
 
-/* Rows follow the remote's focus, so the mouse arrows at their edges would only cover posters. */
-:root[data-platform="tv"] .rail-button {
+/* Rows follow the remote's focus, so the mouse arrows at their edges would only get in the way. */
+:root[data-platform="tv"] :is(.rail-button, .rail-arrow) {
   display: none;
 }
 

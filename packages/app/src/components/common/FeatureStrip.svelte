@@ -75,7 +75,7 @@
 
     <div class="relative z-10 flex h-full max-w-[min(620px,58%)] flex-col justify-end gap-[clamp(10px,1vw,16px)] p-[clamp(24px,2.6vw,44px)]">
         {#if item.logo}
-            <img src={item.logo} alt={item.name} class="max-h-[clamp(64px,6.5vw,112px)] max-w-[min(100%,360px)] self-start object-contain object-left" />
+            <img src={item.logo} alt={item.name} class="max-h-[clamp(64px,6.5vw,112px)] min-h-0 max-w-[min(100%,360px)] self-start object-contain object-left" />
         {:else}
             <h2 class="text-[clamp(26px,2.2vw,40px)] leading-tight font-semibold text-ink">{item.name}</h2>
         {/if}
@@ -85,7 +85,7 @@
         {/if}
 
         {#if item.description}
-            <p class="line-clamp-2 text-[clamp(14px,0.9vw,16px)] leading-relaxed text-ink/75">{item.description}</p>
+            <p class="line-clamp-2 shrink-0 text-[clamp(14px,0.9vw,16px)] leading-relaxed text-ink/75">{item.description}</p>
         {/if}
 
         <div class="flex items-center gap-2.5 pt-1">
@@ -119,7 +119,7 @@
 
 <style>
     .feature {
-        height: clamp(260px, 34vh, 420px);
+        height: clamp(300px, 36vh, 420px);
     }
 
     .feature-media {

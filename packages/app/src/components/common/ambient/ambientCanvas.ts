@@ -6,7 +6,14 @@ const LIVE_BLUR_PX = 6;
 /** How quickly the glow catches up with a new picture: stills drift over, moving video follows closely. */
 const STILL_EASE_MS = 420;
 const LIVE_EASE_MS = 380;
-const SETTLED_AFTER_EASES = 6;
+const SETTLED_AFTER_EASES = 4;
+
+/** Limits how often the glow redraws, because each step repaints everything above it too. */
+export type AmbientPacing = {
+    minStepMs: number;
+    /** While true the glow holds still, then carries on from where it stopped. */
+    isPaused: () => boolean;
+};
 
 /** A picture the glow can show: a decoded image, or raw pixels from a moving video. */
 export type AmbientSource = HTMLImageElement | ImageData;
@@ -34,10 +41,14 @@ export class AmbientCanvas {
     private height = 0;
     private source: AmbientSource | undefined;
     private live = false;
-    private startedAt = 0;
+    private elapsed = 0;
+    private steppedAt = 0;
     private frame = 0;
 
-    constructor(private readonly canvas: HTMLCanvasElement) {
+    constructor(
+        private readonly canvas: HTMLCanvasElement,
+        private readonly pacing?: AmbientPacing,
+    ) {
         this.display = canvas.getContext("2d", { alpha: false })!;
         this.fit(canvas.getBoundingClientRect());
         this.resizes.observe(canvas);
@@ -55,7 +66,8 @@ export class AmbientCanvas {
             this.display.drawImage(this.target.canvas, 0, 0);
             return;
         }
-        this.startedAt = performance.now();
+        this.elapsed = 0;
+        this.steppedAt = performance.now();
         if (!this.frame) this.frame = requestAnimationFrame(this.step);
     }
 
@@ -116,11 +128,21 @@ export class AmbientCanvas {
     }
 
     private step = (now: number) => {
-        const elapsed = now - this.startedAt;
+        const sinceStep = Math.max(0, now - this.steppedAt);
+        if (this.pacing) {
+            const paused = this.pacing.isPaused();
+            if (paused) this.steppedAt = now;
+            if (paused || sinceStep < this.pacing.minStepMs) {
+                this.frame = requestAnimationFrame(this.step);
+                return;
+            }
+        }
+        this.steppedAt = now;
+        this.elapsed += sinceStep;
         const ease = this.live ? LIVE_EASE_MS : STILL_EASE_MS;
-        const settled = elapsed >= ease * SETTLED_AFTER_EASES;
+        const settled = this.elapsed >= ease * SETTLED_AFTER_EASES;
         this.display.drawImage(this.from.canvas, 0, 0);
-        this.display.globalAlpha = settled ? 1 : 1 - Math.exp(-elapsed / ease);
+        this.display.globalAlpha = settled ? 1 : 1 - Math.exp(-this.elapsed / ease);
         this.display.drawImage(this.target.canvas, 0, 0);
         this.display.globalAlpha = 1;
         this.frame = settled ? 0 : requestAnimationFrame(this.step);
