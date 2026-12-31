@@ -1,6 +1,7 @@
 const LATEST = "https://dl.schelf.store/kaleidal/raffi/latest";
 
 export const WEB_APP = "https://web.raffi.al";
+export const ANDROID_APP = `${LATEST}/android`;
 
 export const SYSTEMS = [
     {

@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { SYSTEMS, WEB_APP } from "../../lib/downloads";
-  import { SOURCE } from "../../lib/links";
+  import { ANDROID_APP, SYSTEMS, WEB_APP } from "../../lib/downloads";
   import Mark from "../Mark.svelte";
 </script>
 
@@ -35,8 +34,8 @@
     </div>
 
     <p class="mt-14 max-w-3xl leading-7 text-ink-soft">
-      Or use <a class="font-medium text-ink underline underline-offset-4" href={WEB_APP}>Raffi on the web</a>, which works with hosts that allow browsers. The Android app for phones and TVs can be
-      <a class="font-medium text-ink underline underline-offset-4" href="{SOURCE}/tree/main/apps/android" target="_blank" rel="noreferrer">built from source</a>.
+      Or use <a class="font-medium text-ink underline underline-offset-4" href={WEB_APP}>Raffi on the web</a>, which works with hosts that allow browsers. On Android phones and TVs, install the
+      <a class="font-medium text-ink underline underline-offset-4" href={ANDROID_APP}>.apk</a>.
     </p>
     <p class="mt-3 max-w-3xl text-sm leading-6 text-ink-muted">
       Windows and macOS builds aren't code-signed, so your system may warn you before opening them.
