@@ -26,16 +26,20 @@
   <content_rating type="oars-1.1" />
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/kaleidal/raffi/1beea9f553cf3ffeb18d815bc80739228789b16a/marketing/public/screenshots/ss1.png</image>
-      <caption>Browse movies and shows from the home screen.</caption>
+      <image>https://raw.githubusercontent.com/kaleidal/raffi/main/store/screenshots/home.png</image>
+      <caption>Pick up where you left off from the home screen.</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/kaleidal/raffi/1beea9f553cf3ffeb18d815bc80739228789b16a/marketing/public/screenshots/ss2.png</image>
-      <caption>View title details and playback options.</caption>
+      <image>https://raw.githubusercontent.com/kaleidal/raffi/main/store/screenshots/details.png</image>
+      <caption>See details, progress and trailers for every title.</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/kaleidal/raffi/1beea9f553cf3ffeb18d815bc80739228789b16a/marketing/public/screenshots/ss3.png</image>
-      <caption>Play video with Raffi's desktop player.</caption>
+      <image>https://raw.githubusercontent.com/kaleidal/raffi/main/store/screenshots/episodes.png</image>
+      <caption>Browse seasons and episodes.</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/kaleidal/raffi/main/store/screenshots/playback.png</image>
+      <caption>Watch with controls that stay out of the way.</caption>
     </screenshot>
   </screenshots>
 </component>

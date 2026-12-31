@@ -35,9 +35,9 @@
 
 <div class="mx-auto mt-14 max-w-[88rem] px-4 sm:px-6 md:mt-20">
   <img
-    src="/screenshots/ss1.png"
-    width="1744"
-    height="984"
+    src="/screenshots/home.webp"
+    width="1920"
+    height="1200"
     alt="Raffi's home screen, with a featured film and a row of shows to continue watching"
     class="w-full rounded-[28px] md:rounded-[40px]"
     fetchpriority="high"
