@@ -23,8 +23,12 @@ import {
 } from "./trakt";
 import { resolveStreamUrl } from "./streamResolve";
 import { pollTraktDeviceSignIn, startTraktDeviceSignIn } from "./traktDevice";
+import { TvRelayObject } from "./tv/relay";
+import { connectTvSocket, isTvSocket } from "./tv/routes";
 import type { Addon, SyncPayload } from "./types";
 import { getSyncDatabase } from "./d1Session";
+
+export { TvRelayObject };
 
 const routeAuthedRequest = async (request: Request, env: Env, parts: string[]) => {
   const userId = await requireUserId(request, env);
@@ -167,6 +171,7 @@ export default {
       if (request.method === "GET" && parts[0] === "avatars" && parts.length === 3) {
         return await serveAvatar(request, env, `${parts[1]}/${parts[2]}`, ctx);
       }
+      if (isTvSocket(request, parts)) return await connectTvSocket(request, env);
       return await routeAuthedRequest(request, env, parts);
     } catch (error) {
       return handleError(error);

@@ -2,6 +2,8 @@ import { writable } from "svelte/store";
 
 const AUTO_SKIP_INTROS_KEY = "raffi_auto_skip_intros";
 const MINI_PLAYER_ON_MINIMIZE_KEY = "raffi_mini_player_on_minimize";
+const TV_CONTROL_KEY = "raffi_tv_control";
+
 const readStoredBoolean = (key: string, fallback = false) => {
     try {
         const value = localStorage.getItem(key);
@@ -26,3 +28,5 @@ const createBooleanPreference = (key: string, fallback = false) => {
 
 export const autoSkipIntros = createBooleanPreference(AUTO_SKIP_INTROS_KEY, false);
 export const miniPlayerOnMinimize = createBooleanPreference(MINI_PLAYER_ON_MINIMIZE_KEY, true);
+/** On a TV, whether Raffi on other devices may play and search on it. */
+export const tvControlAllowed = createBooleanPreference(TV_CONTROL_KEY, true);

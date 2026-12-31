@@ -12,6 +12,7 @@ Production apps use `https://sync.raffi.al` by default.
 - Store accounts, addons, library progress, lists, user settings, and Trakt connections in D1.
 - Store profile photos in R2 and serve them from `/avatars`.
 - Resolve multi-device edits by update time, including timestamped deletion tombstones and per-episode progress merging.
+- Connect TVs with the devices that control them, through one Durable Object per account.
 - Provide Trakt device sign-in, refresh, client auth, and scrobble endpoints.
 - Resolve stream links whose hosts block browsers. `POST /streams/resolve` follows redirects on an allowlist of hosts and returns the file's address, so the browser streams it directly and no video passes through the Worker.
 
@@ -54,6 +55,14 @@ Clients sign in in three steps:
 Before step 1 sends a code to an address with no account yet, the Worker screens it. Malformed addresses, disposable domains, and likely typos of big providers (`gmial.com`, `hotmail.con`) are refused with a `400` whose `message` says what's wrong, including a "Did you mean" suggestion for typos. Addresses that pass are checked with [DeBounce](https://debounce.com) when `DEBOUNCE_API_KEY` is set; invalid, spam trap, and disposable results are refused, while accept-all and unknown results go through. Accepted addresses are remembered in D1 for 30 days, and at most `DEBOUNCE_DAILY_LIMIT` lookups (default 100) run per UTC day, so nobody can drain credits by spreading requests across IPs. Past the limit, or if DeBounce errors, times out, or runs out of credits, the address goes through on the local checks alone and a warning is logged, so sign-in never depends on DeBounce. Existing accounts skip screening entirely.
 
 Every other endpoint expects `Authorization: Bearer <jwt>`. The Worker verifies JWTs against the signing keys in D1 and keeps them in memory, so authenticated requests don't need a database lookup. `GET /auth/get-session` returns the profile and also sends a fresh JWT in the `set-auth-jwt` response header. Names are updated with `POST /auth/update-user`, photos with `PUT` and `DELETE /profile/avatar`.
+
+## TV relay
+
+`GET /tv/socket` is the WebSocket that connects a TV to the other devices on the same account. The JWT goes in the second subprotocol, after `raffi-tv`. A TV connects with `?role=tv&id=<device id>&name=<name>`, and a device that controls it with `?role=remote`.
+
+Each account gets its own `TvRelayObject`, a Durable Object that passes messages between its sockets and sleeps while nobody is talking. It tells remotes which TVs are open and tells TVs how many remotes are listening, and it doesn't store anything. TVs ping it every 30 seconds, and one that goes quiet for longer than 95 seconds is dropped.
+
+A TV on the same network also sends its local address and a key through the relay, so the devices can switch to talking to each other directly.
 
 ## Configuration
 

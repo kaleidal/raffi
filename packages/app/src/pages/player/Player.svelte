@@ -13,6 +13,8 @@
     import PlayerErrorModal from "../../components/player/modals/PlayerErrorModal.svelte";
     import { flushPendingLibraryProgress } from "../../lib/db/db";
     import { miniPlayerOnMinimize } from "../../lib/stores/playbackPreferences";
+    import { playOnTv } from "../../lib/tvLink/remote/playOnTv";
+    import { tvs } from "../../lib/tvLink/remote/tvs";
     import { openExternal } from "../../lib/shell/openExternal";
     import { reopenStreamsOnReturn } from "../meta/streamLogic";
     import { selectedStream } from "../meta/metaState";
@@ -124,6 +126,16 @@
     const returnToStreams = () => {
         reopenStreamsOnReturn(imdbID);
         void handleClose();
+    };
+
+    const continueOnTv = async () => {
+        if (!metaData || !imdbID) return;
+        const { type, name } = metaData.meta;
+        const sent = await playOnTv(
+            { imdbId: imdbID, mediaType: type === "series" ? "series" : "movie", name, season: season ?? 0, episode: episode ?? 0 },
+            { time: $currentTime, duration: $duration },
+        );
+        if (sent) await handleClose();
     };
 
     const captureLoadingBackdrop = () => {
@@ -298,6 +310,7 @@
                   onSeekInput: (time) => controlsManager.onSeekInput(time, pendingSeek.set),
                   onSeekChange: (time) => controlsManager.onSeekChange(time, seekToTime),
                   onVolumeChange: (value) => controlsManager.onVolumeChange(value, volume.set),
+                  onContinueOnTv: $tvs.length && hasStarted && imdbID ? continueOnTv : undefined,
                   toggleFullscreen: () => void controlsManager.toggleFullscreen(),
                   onClipEditorOpenChange: (open) => (clipEditorOpen = open),
                   pinned: controlsPinned,

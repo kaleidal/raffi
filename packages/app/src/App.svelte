@@ -8,13 +8,15 @@
     import Dialog from "./components/common/dialog/Dialog.svelte";
     import ShapeLoader from "./components/common/loading/ShapeLoader.svelte";
     import SettingsModal from "./components/settings/SettingsModal.svelte";
+    import TvPairingCode from "./components/tv/TvPairingCode.svelte";
+    import TvRemote from "./components/tv/TvRemote.svelte";
     import {
         initAuth,
         updateStatus,
     } from "./lib/stores/authStore";
     import { formatReleaseNotes } from "./lib/shell/updateNotes";
     import { warmTraktClientAuth } from "./lib/db/db";
-    import { isAndroidPlatform, isDesktopPlatform } from "./lib/shell/platform";
+    import { isAndroidPlatform, isDesktopPlatform, isTvPlatform } from "./lib/shell/platform";
     import { acceptDroppedVideos, playLocalVideo } from "./lib/shell/localFile";
     import { nativeVideoVisible } from "./lib/android/nativeVideo";
     import { applyTheme } from "./lib/appearance/theme";
@@ -347,6 +349,12 @@
 
 
     <SettingsModal />
+
+    {#if isTvPlatform}
+        <TvPairingCode />
+    {:else}
+        <TvRemote />
+    {/if}
 
     {#if showUpdatePrompt}
         <Dialog

@@ -1,7 +1,6 @@
 {
   "name": "@raffi/android",
   "private": true,
-  "version": "0.18.0",
   "type": "module",
   "scripts": {
     "build:web": "vite build",

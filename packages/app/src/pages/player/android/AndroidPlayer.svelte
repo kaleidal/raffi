@@ -11,6 +11,7 @@
     import { isTvPlatform } from "../../../lib/shell/platform";
     import { claimKeys } from "../../../lib/tv/keyClaims";
     import { moveFocusTo } from "../../../lib/tv/spatialNavigation";
+    import { attachPlayer, reportPlayer, reportTracks } from "../../../lib/tvLink/tv/nowPlaying";
     import * as NavigationLogic from "../../meta/navigationLogic";
     import * as ProgressLogic from "../../meta/progressLogic";
     import { progressMap, selectedStream } from "../../meta/metaState";
@@ -137,6 +138,37 @@
         untrack(() => followPlayback(current));
     });
 
+    if (isTvPlatform) {
+        onDestroy(
+            attachPlayer({
+                pause: playback.pause,
+                resume: playback.play,
+                seek: playback.seek,
+                next: () => void playNextEpisode(),
+                stop: close,
+                finish,
+                selectAudio,
+                selectSubtitle,
+            }),
+        );
+
+        $effect(() =>
+            reportPlayer({
+                status: blockingError ? "failed" : hasStarted ? "playing" : "starting",
+                title,
+                subtitle,
+                artwork: episodeInfo?.thumbnail ?? metaData?.meta?.background ?? null,
+                paused: hasStarted && !$playbackState.playWhenReady,
+                advancing: $playbackState.playing,
+                position: $playbackState.position,
+                duration: $playbackState.duration,
+                hasNext: hasNextEpisode,
+            }),
+        );
+
+        $effect(() => reportTracks(audioOptions, subtitleOptions));
+    }
+
     function unsupportedSource(source: string | null, embed: string | null) {
         if (embed) return "This source opens a provider's web player. Pick another stream.";
         if (!source) return "This stream has no playable link.";
@@ -261,9 +293,13 @@
         if (hasStarted && !traktScrobbler.isStopSent()) void traktScrobbler.send("stop", true);
     }
 
-    function close() {
+    function finish() {
         if (imdbID) void flushPendingLibraryProgress(imdbID);
         stopScrobbling();
+    }
+
+    function close() {
+        finish();
         if (!router.back()) router.navigate("home");
     }
 
@@ -314,6 +350,10 @@
     function toggleFit() {
         fit = fit === "contain" ? "cover" : "contain";
         playback.setFit(fit);
+    }
+
+    function selectAudio(track: Track) {
+        playback.selectAudio(String(track.id));
     }
 
     function showSubtitle(track: Track) {
@@ -453,7 +493,7 @@
             tracks={{
                 audio: audioOptions,
                 subtitles: subtitleOptions,
-                onSelectAudio: (track) => playback.selectAudio(String(track.id)),
+                onSelectAudio: selectAudio,
                 onSelectSubtitle: selectSubtitle,
             }}
             {tracksOpen}

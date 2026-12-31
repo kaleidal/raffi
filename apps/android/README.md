@@ -10,6 +10,7 @@ The app is a small Kotlin host around the shared `@raffi/app` interface. The int
 - **Remote** (TV): arrow keys move focus to the nearest item in that direction, OK activates it, and Back closes the open dialog, steps back a page, or leaves the app from Home. Moving sideways stays on what's on screen. A white outline follows whatever is focused and takes its shape. Text fields only raise the on-screen keyboard when OK is pressed on them.
 - **Touch** (phone): the page sits between the status bar and the navigation bar while you browse. Playing something turns the screen sideways and hides both bars; tap the video to show or hide the controls and drag the seek bar to jump. The system Back gesture closes dialogs and steps back, the same as the remote's Back.
 - **Voice search** (TV): the microphone at the end of the search bar opens the TV's voice prompt and searches for what you say.
+- **Control from other devices** (TV): while Raffi is open, other devices can play titles on the TV, control playback and type into its search. See [Controlling the TV](#controlling-the-tv).
 - **Trailers**: trailers open in the YouTube app, and play inside Raffi only on devices without it. The home and list previews show the title's backdrop instead of playing a trailer.
 - **Playback**: streams play through Media3 (ExoPlayer) on a surface beneath the transparent page, while the page draws the controls. MKV and MP4 play directly with hardware decoding, including HEVC and HDR where the device supports them, and Dolby audio passes through to the TV or receiver over HDMI. Audio the device can't play itself, such as DTS and Dolby TrueHD, is decoded in software, so every track in a release can be picked. Raffi starts with the track in the device's language, falling back to English. Embedded subtitles show up alongside addon subtitles, which are fetched only when picked.
 - **Bridge**: the page and the host talk over `window.raffiAndroid`, a JSON message channel. The host also makes requests on the page's behalf, for the few services that don't allow browser origins and for Limbo on your network.
@@ -30,6 +31,15 @@ After that, picking a torrent stream starts it in Limbo and plays it as soon as 
 
 Limbo is found over mDNS (`_limbo._tcp`). If your network or the computer's firewall blocks that, choose **Enter an address** and type the computer's IP address. The computer has to accept incoming connections on TCP port 17890, Limbo's API port, and UDP port 5353 for discovery. On Android 17 and later, Raffi asks for permission to reach devices on your local network the first time.
 
+## Controlling the TV
+
+While Raffi is open on the TV, **Play on TV** appears on every title in Raffi on your other devices. The TV picks the source itself, using its own addons and settings, and starts where you left off.
+
+- **With an account**: sign in to the same account on both and it works right away. The devices find each other through the sync service and switch to your local network when both are on it.
+- **Without one**: Raffi on desktop finds TVs on the same network. The first time, type the six-digit code the TV shows into Raffi on the computer.
+
+The TV announces itself over mDNS (`_raffi._tcp`) and listens on a port the system picks. A device has to prove it holds the right key before the TV listens to anything it says, whether that key came from pairing or through the account. To turn all of this off and forget paired devices, turn off **Control from other devices** in Settings on the TV.
+
 ## Requirements
 
 - Bun
@@ -43,7 +53,9 @@ bun install            # from the repository root
 bun run apk:android    # builds the web bundle and the APK
 ```
 
-The APK ends up at `native/app/build/outputs/apk/release/app-release.apk`. It's signed with your local Android debug key, so it can replace an earlier build made on the same computer but not one from somewhere else.
+The APK ends up at `native/app/build/outputs/apk/release/app-release.apk`. Its version is the desktop app's.
+
+It's signed with your local Android debug key, so it can replace an earlier build made on the same computer but not one from somewhere else. To move between your own build and a released one, uninstall Raffi first. The release workflow signs with Raffi's own key by setting `ANDROID_KEYSTORE` to the keystore's path and `ANDROID_KEYSTORE_PASSWORD` to its password.
 
 ## Installing
 

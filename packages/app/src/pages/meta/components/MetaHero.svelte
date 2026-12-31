@@ -20,6 +20,7 @@
         onLogoError,
         onPlay,
         onChooseSource,
+        onPlayOnTv,
     }: {
         metaData: ShowResponse;
         progressMap: ProgressMap;
@@ -30,6 +31,7 @@
         onLogoError: () => void;
         onPlay: (episode: { season: number; episode: number }) => void;
         onChooseSource: (episode: { season: number; episode: number }) => void;
+        onPlayOnTv: (episode: { season: number; episode: number }) => void;
     } = $props();
 
     const meta = $derived(metaData.meta);
@@ -60,7 +62,11 @@
     <MetaInfo {metaData} {seasons} />
     {#if isSeries}
         <div class="mt-1 flex items-center gap-3">
-            <ActionButtons {metaData} onChooseSource={() => onChooseSource(playTarget)} />
+            <ActionButtons
+                {metaData}
+                onChooseSource={() => onChooseSource(playTarget)}
+                onPlayOnTv={() => onPlayOnTv(playTarget)}
+            />
         </div>
     {/if}
 </div>
@@ -77,6 +83,10 @@
 {:else}
     <div class="flex items-center gap-3">
         <MovieWatchButton progress={getProgress(progressMap)} {starting} onPlay={() => onPlay(playTarget)} />
-        <ActionButtons {metaData} onChooseSource={() => onChooseSource(playTarget)} />
+        <ActionButtons
+            {metaData}
+            onChooseSource={() => onChooseSource(playTarget)}
+            onPlayOnTv={() => onPlayOnTv(playTarget)}
+        />
     </div>
 {/if}

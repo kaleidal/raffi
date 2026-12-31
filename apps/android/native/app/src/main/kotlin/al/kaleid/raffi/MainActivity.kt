@@ -18,6 +18,7 @@ import androidx.media3.ui.PlayerView
 import al.kaleid.raffi.input.VoiceInput
 import al.kaleid.raffi.lan.LimboDiscovery
 import al.kaleid.raffi.lan.LocalNetworkAccess
+import al.kaleid.raffi.lan.RemoteServer
 import al.kaleid.raffi.player.NativePlayer
 import al.kaleid.raffi.screen.DeviceScreen
 import al.kaleid.raffi.web.AppWebView
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var http: HostHttp
     private lateinit var localNetwork: LocalNetworkAccess
     private lateinit var limboDiscovery: LimboDiscovery
+    private lateinit var remoteServer: RemoteServer
     private lateinit var voice: VoiceInput
     private lateinit var screen: DeviceScreen
 
@@ -56,6 +58,7 @@ class MainActivity : ComponentActivity() {
         http = HostHttp(bridge::send)
         localNetwork = LocalNetworkAccess(this, bridge::send)
         limboDiscovery = LimboDiscovery(this, bridge::send)
+        remoteServer = RemoteServer(this, localNetwork, bridge::send)
         voice = VoiceInput(this, bridge::send)
 
         AppWebView.configure(webView, onRendererGone = ::recreate)
@@ -83,6 +86,7 @@ class MainActivity : ComponentActivity() {
             type == "device.info" -> bridge.send(
                 JSONObject().put("type", "response").put("id", message.getInt("id")).put("name", deviceName()),
             )
+            type.startsWith("tv.") -> remoteServer.handle(type, message)
             type.startsWith("player.") -> player.handle(type, message)
         }
     }
@@ -111,6 +115,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        remoteServer.stop()
         player.release()
         webView.destroy()
         super.onDestroy()

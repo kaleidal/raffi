@@ -19,6 +19,7 @@ const { registerMainIpcHandlers } = require("./services/mainIpc.cjs");
 const { registerStreamResolveHandler } = require("./services/media/streamResolve.cjs");
 const { livePrivilegedScheme, createLiveProxyHandler } = require("./services/live/liveProxy.cjs");
 const { registerDiscordRpcHandlers } = require("./services/integrations/rpc.cjs");
+const { registerTvDiscovery } = require("./services/integrations/tvDiscovery.cjs");
 const { createMainWindow } = require("./services/window.cjs");
 const { registerThemeHandlers } = require("./services/appearance/themes.cjs");
 
@@ -261,8 +262,10 @@ app.on("window-all-closed", () => {
 });
 
 const rpcService = registerDiscordRpcHandlers({ ipcMain });
+const tvDiscovery = registerTvDiscovery({ ipcMain, getMainWindow: () => mainWindow, logToFile });
 
 app.on("will-quit", () => {
+  tvDiscovery.stop();
   try {
     rpcService.destroyRPC();
   } catch {

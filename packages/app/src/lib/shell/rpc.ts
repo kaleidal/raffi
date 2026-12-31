@@ -35,6 +35,8 @@ declare global {
             /** The window's pixels in `rect`, scaled down and in BGRA order. */
             sampleRegion?: (rect: { x: number; y: number; width: number; height: number }) => Promise<{ width: number; height: number; pixels: Uint8Array } | null>;
             installUpdate?: () => Promise<void>;
+            /** Reports the TVs announcing Raffi on the local network, now and whenever that changes, until stopped. */
+            findNearbyTvs?: (onChange: (tvs: { id: string; name: string; address: string }[]) => void) => () => void;
             getPlayableFileUrl?: (file: File) => Promise<string>;
             localLibrary?: {
                 pickFolder: () => Promise<string | null>;

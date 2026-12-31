@@ -7,7 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import org.json.JSONObject
 
-/** Asks for the local network permission Android 17 requires before Raffi can reach Limbo on another computer. */
+/** Asks for the local network permission Android 17 requires before Raffi can talk to other devices at home. */
 class LocalNetworkAccess(
     private val activity: ComponentActivity,
     private val reply: (JSONObject) -> Unit,
@@ -25,7 +25,7 @@ class LocalNetworkAccess(
         if (waiting.size == 1) launcher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
     }
 
-    private fun granted() =
+    fun granted() =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
             activity.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
 

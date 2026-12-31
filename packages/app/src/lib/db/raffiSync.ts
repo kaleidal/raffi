@@ -159,3 +159,11 @@ export const syncPut = async <T = unknown>(path: string, body: Blob): Promise<T>
         body,
     });
 };
+
+/** Browsers can't send headers with a WebSocket, so the session token goes along as a second subprotocol. */
+export const openSyncSocket = async (path: string, protocol: string) => {
+    await ensureValidAuthToken();
+    const token = authToken ?? (await refreshAuthToken());
+    if (!token) throw new Error("Sign in to use this.");
+    return new WebSocket(`${RAFFI_SYNC_URL.replace(/^http/, "ws")}${path}`, [protocol, token]);
+};

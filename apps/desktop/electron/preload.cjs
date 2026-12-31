@@ -53,6 +53,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
             return () => ipcRenderer.removeListener('WINDOW_MINI_PLAYER_CHANGED', handler);
         },
     },
+    findNearbyTvs: (callback) => {
+        const handler = (_event, value) => callback(value);
+        ipcRenderer.on('TV_DISCOVERY_CHANGED', handler);
+        ipcRenderer.send('TV_DISCOVERY_START');
+        return () => {
+            ipcRenderer.removeListener('TV_DISCOVERY_CHANGED', handler);
+            ipcRenderer.send('TV_DISCOVERY_STOP');
+        };
+    },
     readLimboApiDiscovery: () => ipcRenderer.invoke('LIMBO_API_DISCOVERY_READ'),
     onUpdateAvailable: (callback) => {
         const handler = (_event, value) => callback(value);

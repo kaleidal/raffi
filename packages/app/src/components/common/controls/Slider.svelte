@@ -7,7 +7,16 @@
         min = 0,
         max = 1,
         onInput,
-    }: { value: number; label: string; min?: number; max?: number; onInput: (value: number) => void } = $props();
+        onCommit,
+    }: {
+        value: number;
+        label: string;
+        min?: number;
+        max?: number;
+        onInput: (value: number) => void;
+        /** Where the drag ended, for values that are costly to change. */
+        onCommit?: (value: number) => void;
+    } = $props();
 
     let hovering = $state(false);
     let dragging = $state(false);
@@ -15,7 +24,8 @@
     const fraction = $derived(max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0);
     const active = $derived(hovering || dragging);
 
-    const valueAt = ({ ratio }: ScrubPosition) => onInput(min + ratio * (max - min));
+    const valueOf = ({ ratio }: ScrubPosition) => min + ratio * (max - min);
+    const valueAt = (position: ScrubPosition) => onInput(valueOf(position));
 </script>
 
 <div class="w-full min-w-0">
@@ -35,7 +45,10 @@
                 valueAt(position);
             },
             onMove: valueAt,
-            onEnd: () => (dragging = false),
+            onEnd: (position) => {
+                dragging = false;
+                onCommit?.(valueOf(position));
+            },
         }}
     >
         <div

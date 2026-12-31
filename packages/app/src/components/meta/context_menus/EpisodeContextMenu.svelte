@@ -2,7 +2,8 @@
     import { portal } from "../../common/portal";
     import { onMount } from "svelte";
     import { fade } from "svelte/transition";
-    import { Play, ListVideo, Check, CircleX, CheckCircle, Ban, Trash } from "@lucide/svelte";
+    import { tvs } from "../../../lib/tvLink/remote/tvs";
+    import { Cast, Play, ListVideo, Check, CircleX, CheckCircle, Ban, Trash } from "@lucide/svelte";
 
     let {
         x,
@@ -10,6 +11,7 @@
         onClose = () => {},
         onWatch = () => {},
         onChooseSource = () => {},
+        onPlayOnTv = () => {},
         onMarkWatched = () => {},
         onMarkUnwatched = () => {},
         onResetProgress = () => {},
@@ -21,6 +23,7 @@
         onClose?: () => void;
         onWatch?: () => void;
         onChooseSource?: () => void;
+        onPlayOnTv?: () => void;
         onMarkWatched?: () => void;
         onMarkUnwatched?: () => void;
         onResetProgress?: () => void;
@@ -83,6 +86,18 @@
         <Play size={16} strokeWidth={2} />
         Watch
     </button>
+    {#if $tvs.length}
+        <button
+            class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
+            onclick={() => {
+                onPlayOnTv();
+                close();
+            }}
+        >
+            <Cast size={16} strokeWidth={2} />
+            Play on TV
+        </button>
+    {/if}
     <button
         class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={() => {

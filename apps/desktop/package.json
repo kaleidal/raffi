@@ -37,6 +37,7 @@
     "electron-builder": "^26.18.0",
     "electron-updater": "^6.8.11",
     "mediabunny": "^1.66.8",
+    "multicast-dns": "^7.2.5",
     "svelte": "^5.64.0",
     "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",

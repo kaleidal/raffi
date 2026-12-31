@@ -1,18 +1,29 @@
 <script lang="ts">
-    import { Film, ListPlus, ListVideo } from "@lucide/svelte";
+    import { Cast, Film, ListPlus, ListVideo } from "@lucide/svelte";
     import IconButton from "../common/controls/IconButton.svelte";
     import ListsPopup from "./modals/ListsPopup.svelte";
     import TrailerModal from "./modals/TrailerModal.svelte";
     import type { ShowResponse } from "../../lib/library/types/meta_types";
     import { getPrimaryTrailerId } from "../../lib/home/trailers";
+    import { tvs } from "../../lib/tvLink/remote/tvs";
 
-    let { metaData, onChooseSource }: { metaData: ShowResponse; onChooseSource: () => void } = $props();
+    let {
+        metaData,
+        onChooseSource,
+        onPlayOnTv,
+    }: { metaData: ShowResponse; onChooseSource: () => void; onPlayOnTv: () => void } = $props();
 
     let listsPopupVisible = $state(false);
     let trailerVisible = $state(false);
 
     const trailerId = $derived(getPrimaryTrailerId(metaData.meta));
 </script>
+
+{#if $tvs.length}
+    <IconButton label="Play on TV" onClick={onPlayOnTv}>
+        <Cast size={22} strokeWidth={2} />
+    </IconButton>
+{/if}
 
 <IconButton label="Choose source" onClick={onChooseSource}>
     <ListVideo size={22} strokeWidth={2} />

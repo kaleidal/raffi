@@ -1,5 +1,6 @@
 import { isTvPlatform } from "../shell/platform";
 import { startRemoteNavigation } from "../tv/remote";
+import { startTvReceiver } from "../tvLink/tv/receiver";
 import { handleBack } from "./back";
 import { onNative, startBridge } from "./bridge";
 
@@ -15,5 +16,8 @@ export function startAndroidShell() {
 	applyViewport();
 	startBridge();
 	onNative("key.back", handleBack);
-	if (isTvPlatform) startRemoteNavigation();
+	if (isTvPlatform) {
+		startRemoteNavigation();
+		void startTvReceiver();
+	}
 }

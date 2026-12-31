@@ -30,12 +30,14 @@
         onClipEditorOpenChange?: (open: boolean) => void;
         pinned?: boolean;
         onTogglePin?: () => void;
+        /** Set while a TV is around to carry on watching on. */
+        onContinueOnTv?: () => void;
     };
 </script>
 
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import { Download, Maximize, Pin, PinOff, Scissors, Subtitles, ZoomIn, ZoomOut } from "@lucide/svelte";
+    import { Cast, Download, Maximize, Pin, PinOff, Scissors, Subtitles, ZoomIn, ZoomOut } from "@lucide/svelte";
     import { isAndroidPlatform } from "../../../lib/shell/platform";
     import { formatTime } from "../../../lib/utils/time";
     import { persistShowRemaining, readShowRemaining } from "../../../pages/player/controls/playerPreferences";
@@ -73,6 +75,7 @@
         onClipEditorOpenChange = () => {},
         pinned = false,
         onTogglePin,
+        onContinueOnTv,
         seek,
     }: PlayerControlsProps & { seek?: Snippet } = $props();
 
@@ -173,6 +176,11 @@
                 >
                     <Subtitles strokeWidth={2} />
                 </PlayerButton>
+                {#if onContinueOnTv}
+                    <PlayerButton label="Continue on TV" onclick={onContinueOnTv}>
+                        <Cast strokeWidth={2} />
+                    </PlayerButton>
+                {/if}
                 {#if !isAndroidPlatform}
                     <PlayerButton label="Clip" onclick={() => setClipEditorOpen(true)}>
                         <Scissors strokeWidth={2} />

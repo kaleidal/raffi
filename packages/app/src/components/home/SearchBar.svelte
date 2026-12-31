@@ -387,6 +387,7 @@
                     />
                 {:else}
                     <input
+                        data-title-search
                         type="text"
                         placeholder="search for anything"
                         class={inputClass}

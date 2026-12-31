@@ -15,6 +15,7 @@ Raffi doesn't come with anything to stream. What you can watch depends on the ad
 - **Player:** switch audio and subtitle tracks, adjust subtitle delay, preview frames on the seek bar and scroll up on it to scrub frame by frame, black bars baked into videos removed automatically, skip intros and recaps, save clips, and keep watching in a mini player.
 - **Audio:** Dolby Digital, Dolby Digital Plus, DTS and TrueHD all play in the app on desktop, and every text subtitle track in an MKV is available as it streams.
 - **Library:** continue watching, per-episode progress, and your own lists, synced across devices with an account or kept on your device in local mode.
+- **TV remote:** with Raffi open on your TV, play something on it from your computer, control it from there, and type into its search with your keyboard.
 - **Trakt:** connect with a short code to send your progress to your profile.
 - **Torrents:** stream through [Limbo](https://limbo.kaleid.al), on the same computer or, for Android, on a paired computer on your network.
 - **Live TV:** add M3U playlists or Xtream Codes accounts and browse channels in a guide or a grid, with XMLTV programme data, favourites and channel up and down in the player. Turn it on in Settings under Live TV.
@@ -62,6 +63,7 @@ Not everything works everywhere yet:
 | Torrents through Limbo | Yes | No | Yes |
 | Local files | Yes | No | No |
 | Saving clips | Yes | No | No |
+| Controlling a TV | Yes | With an account | With an account |
 | Live TV | Yes | Only servers that allow browser access | Yes |
 
 ## Development
@@ -124,7 +126,15 @@ From an up-to-date `main`, with `gh` signed in and Wrangler logged in:
 scripts/publish.sh 1.2.3
 ```
 
-The script applies pending sync migrations, bumps the version, runs the release workflow, and publishes the release on GitHub and [Schelf](https://schelf.store/kaleidal/raffi). `--notes FILE` skips the editor, `--draft` leaves the GitHub release unpublished, and `--yes` skips the confirmation.
+The script applies pending sync migrations, bumps the version, runs the release workflow, which builds the desktop packages and the Android APK, and publishes the release on GitHub and [Schelf](https://schelf.store/kaleidal/raffi). `--notes FILE` skips the editor, `--draft` leaves the GitHub release unpublished, and `--yes` skips the confirmation.
+
+Android only installs an update signed with the same key as the version it replaces, so every release has to use the same one. Create it once, with one password for both the keystore and the key, and keep a backup of the file and the password somewhere safe:
+
+```bash
+keytool -genkeypair -keystore raffi.keystore -alias raffi -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Raffi"
+base64 -w0 raffi.keystore | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
 
 Pushing to `main` deploys the sync service and the website, so database migrations have to go out first. The script handles that for releases.
 

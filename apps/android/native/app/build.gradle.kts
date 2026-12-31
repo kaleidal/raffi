@@ -2,6 +2,11 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+/** The desktop app's version is Raffi's version; every platform is released together. */
+val releaseVersion = providers.fileContents(rootProject.layout.projectDirectory.file("../../desktop/package.json")).asText
+    .map { Regex(""""version": "([\d.]+)"""").find(it)!!.groupValues[1] }.get()
+val releaseKeystore = providers.environmentVariable("ANDROID_KEYSTORE").orNull
+
 android {
     namespace = "al.kaleid.raffi"
     compileSdk = 37
@@ -10,8 +15,17 @@ android {
         applicationId = "al.kaleid.raffi"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.18.0"
+        versionCode = releaseVersion.split(".").fold(0) { code, part -> code * 100 + part.toInt() }
+        versionName = releaseVersion
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) create("release") {
+            storeFile = file(releaseKeystore)
+            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
+            keyAlias = "raffi"
+            keyPassword = storePassword
+        }
     }
 
     buildTypes {
@@ -19,8 +33,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Builds are installed by hand, so they share the debug key and can replace a debug build in place.
-            signingConfig = signingConfigs.getByName("debug")
+            // Builds made outside the release workflow share the debug key, so they can replace a debug build in place.
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 
@@ -42,4 +56,5 @@ dependencies {
     implementation(libs.media3.exoplayer.dash)
     implementation(libs.media3.ui)
     implementation(libs.media3.ffmpeg.decoder)
+    implementation(libs.java.websocket)
 }

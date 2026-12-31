@@ -46,10 +46,14 @@
     import * as StreamLogic from "./streamLogic";
     import * as ProgressLogic from "./progressLogic";
     import { hydrateStreamFailures } from "./streamFailures";
+    import { remotePlay } from "../../lib/tvLink/tv/nowPlaying";
+    import { playForRemote, playOnTvFromHere } from "./remotePlayback";
 
     const imdbID = $derived($router.params.imdbId);
     const titleType = $derived($router.params.type || "movie");
     const expectedName = $derived($router.params.name || "");
+
+    let addonsLoaded = $state(false);
 
     const handleAddonsChanged = () => void DataLoader.loadAddons();
 
@@ -57,11 +61,13 @@
         resetMetaState();
         hydrateStreamFailures();
         await DataLoader.loadAddons();
+        addonsLoaded = true;
         window.addEventListener(ADDONS_CHANGED_EVENT, handleAddonsChanged);
     });
 
     onDestroy(() => {
         streamsToReopen.set(null);
+        remotePlay.set(null);
         StreamLogic.closeStreamsPopup();
         DataLoader.cancelMetaDataLoad();
         window.removeEventListener(ADDONS_CHANGED_EVENT, handleAddonsChanged);
@@ -69,7 +75,11 @@
 
     $effect(() => {
         const [id, type, name] = [imdbID, titleType, expectedName];
-        if (id) untrack(() => void DataLoader.loadMetaData(id, type, name));
+        if (!id) return;
+        untrack(() => {
+            StreamLogic.closeStreamsPopup();
+            void DataLoader.loadMetaData(id, type, name);
+        });
     });
 
     const unsupportedReason = $derived.by(() => {
@@ -97,10 +107,21 @@
         }
     });
 
+    $effect(() => {
+        const play = $remotePlay;
+        if (play && addonsLoaded && $loadedMeta && $metaData && play.title.imdbId === imdbID) {
+            untrack(() => {
+                remotePlay.set(null);
+                playForRemote(play);
+            });
+        }
+    });
+
     const progressSignature = $derived(JSON.stringify($progressMap));
 
     const playEpisode = (episode: { season: number; episode: number }) => StreamLogic.playBestStream(episode, imdbID);
     const chooseSource = (episode: { season: number; episode: number }) => StreamLogic.episodeClicked(episode, imdbID);
+    const sendToTv = (episode: { season: number; episode: number }) => void playOnTvFromHere(episode, imdbID);
 </script>
 
 {#if $loadedMeta && $metaData && $metaData.meta}
@@ -138,6 +159,7 @@
                         onLogoError={() => logoFailed.set(true)}
                         onPlay={playEpisode}
                         onChooseSource={chooseSource}
+                        onPlayOnTv={sendToTv}
                     />
                 </div>
             </div>
@@ -189,6 +211,7 @@
             onClose={() => showEpisodeContextMenu.set(false)}
             onWatch={() => $contextEpisode && playEpisode($contextEpisode)}
             onChooseSource={() => $contextEpisode && chooseSource($contextEpisode)}
+            onPlayOnTv={() => $contextEpisode && sendToTv($contextEpisode)}
             onMarkWatched={() => ProgressLogic.handleContextMarkWatched(imdbID)}
             onMarkUnwatched={() => ProgressLogic.handleContextMarkUnwatched(imdbID)}
             onResetProgress={() => ProgressLogic.handleContextResetProgress(imdbID)}
