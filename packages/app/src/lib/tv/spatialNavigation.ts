@@ -27,9 +27,11 @@ export function moveFocusTo(element: HTMLElement, block: ScrollLogicalPosition =
 	element.scrollIntoView({ block, inline: "nearest", behavior: "smooth" });
 }
 
+/** Dialogs and menus focus their own surface when they open; the remote still has to pick something inside. */
 function focusedWithin(layer: HTMLElement) {
 	const focused = document.activeElement;
-	return focused instanceof HTMLElement && focused !== layer && layer.contains(focused) ? focused : null;
+	const isItem = focused instanceof HTMLElement && focused !== layer && focused.tabIndex >= 0;
+	return isItem && layer.contains(focused) ? focused : null;
 }
 
 /** While typing, left and right move the caret until it reaches the edge of the text. */
