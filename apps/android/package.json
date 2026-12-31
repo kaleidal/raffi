@@ -11,13 +11,14 @@
   },
   "devDependencies": {
     "@raffi/app": "workspace:*",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.9",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
+    "svelte": "^5.64.0",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "vite": "^8.3.8"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }

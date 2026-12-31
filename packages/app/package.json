@@ -16,22 +16,23 @@
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@tsconfig/svelte": "^5.0.9",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
+    "svelte": "^5.64.0",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "vite": "^8.3.8"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "dependencies": {
-    "@fontsource-variable/onest": "^5.3.1",
-    "@lucide/svelte": "^1.73.0",
-    "@mediabunny/aac-encoder": "^1.66.0",
-    "@mediabunny/ac3": "^1.66.0",
-    "@mediabunny/dts": "^1.66.0",
-    "@mediabunny/truehd": "^1.66.0",
-    "hls.js": "^1.7.4",
-    "mediabunny": "^1.66.0",
+    "@fontsource-variable/onest": "^6.0.2",
+    "@lucide/svelte": "^1.98.0",
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "@mediabunny/ac3": "^1.66.8",
+    "@mediabunny/dts": "^1.66.8",
+    "@mediabunny/truehd": "^1.66.8",
+    "hls.js": "^1.7.5",
+    "mediabunny": "^1.66.8",
     "mpegts.js": "^1.8.2"
   },
   "peerDependencies": {

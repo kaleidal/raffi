@@ -11,12 +11,7 @@ export default defineConfig({
 		sveltekit({
 			preprocess: vitePreprocess(),
 			dynamicCompileOptions: runesOutsideDependencies,
-			adapter: adapter({
-				routes: {
-					include: ['/*'],
-					exclude: ['<all>']
-				}
-			})
+			adapter: adapter()
 		})
 	],
 	resolve: {

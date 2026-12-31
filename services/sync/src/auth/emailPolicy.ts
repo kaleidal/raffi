@@ -1,6 +1,4 @@
-import disposableDomains from "disposable-email-domains-js/dist/dict/disposable_email_blocklist.json";
-
-const DISPOSABLE_DOMAINS = new Set<string>(disposableDomains);
+import { isDisposableEmailDomain } from "disposable-email-domains-js";
 
 // Providers people actually sign up with. Addresses on these never count as typos,
 // and the single-domain ones are what a near miss gets corrected to.
@@ -102,14 +100,6 @@ const suggestDomain = (domain: string): string | null => {
   return fixedTld ? candidate : null;
 };
 
-export const isDisposableDomain = (domain: string) => {
-  const labels = domain.split(".");
-  for (let i = 0; i < labels.length - 1; i++) {
-    if (DISPOSABLE_DOMAINS.has(labels.slice(i).join("."))) return true;
-  }
-  return false;
-};
-
 export const screenEmail = (value: string): EmailScreening => {
   const email = normalizeEmail(value);
   if (email.length > 254 || !EMAIL_PATTERN.test(email)) return { ok: false, reason: "invalid" };
@@ -121,7 +111,7 @@ export const screenEmail = (value: string): EmailScreening => {
   // Typo first: a lot of near-miss provider domains are squatted by throwaway services.
   const suggestion = suggestDomain(domain);
   if (suggestion) return { ok: false, reason: "typo", suggestion: `${local}@${suggestion}` };
-  if (isDisposableDomain(domain)) return { ok: false, reason: "disposable" };
+  if (isDisposableEmailDomain(domain)) return { ok: false, reason: "disposable" };
 
   return { ok: true, email };
 };

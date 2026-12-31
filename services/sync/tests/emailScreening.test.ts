@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 import { verifyWithDebounce } from "../src/auth/debounce";
-import { isDisposableDomain, screenEmail } from "../src/auth/emailPolicy";
+import { screenEmail } from "../src/auth/emailPolicy";
 
 describe("screenEmail", () => {
   test("accepts ordinary addresses and normalizes them", () => {
@@ -18,8 +18,7 @@ describe("screenEmail", () => {
 
   test("rejects disposable domains and their subdomains", () => {
     expect(screenEmail("x@mailinator.com")).toEqual({ ok: false, reason: "disposable" });
-    expect(isDisposableDomain("inbox.mailinator.com")).toBe(true);
-    expect(isDisposableDomain("gmail.com")).toBe(false);
+    expect(screenEmail("someone@inbox.mailinator.com")).toEqual({ ok: false, reason: "disposable" });
   });
 
   test("suggests the intended provider for common typos", () => {

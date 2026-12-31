@@ -10,20 +10,21 @@
     "sync": "svelte-kit sync",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "postinstall": "svelte-kit sync || true",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun run build && cf deploy --prebuilt"
   },
   "devDependencies": {
-    "@sveltejs/adapter-cloudflare": "^8.0.2",
-    "@sveltejs/kit": "^3.2.0",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/adapter-cloudflare": "^10.1.0",
+    "@sveltejs/kit": "^3.7.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
+    "@types/node": "^26.6.12",
+    "cf": "^1.4.0",
+    "svelte": "^5.64.0",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "vite": "^8.3.8",
-    "wrangler": "^4.162.0"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "dependencies": {
     "@raffi/app": "workspace:*"

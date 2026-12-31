@@ -1,9 +1,9 @@
 [versions]
-agp = "9.5.1"
-kotlin = "2.4.21"
-activity = "1.13.0"
-core = "1.19.1"
-media3 = "1.11.1"
+agp = "9.5.3"
+kotlin = "2.5.0"
+activity = "1.13.1"
+core = "1.20.0"
+media3 = "1.11.2"
 media3-ffmpeg = "1.9.0+1"
 webkit = "1.18.0"
 

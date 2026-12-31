@@ -15,6 +15,7 @@ release
 .svelte-kit
 .svelte-check
 .wrangler
+.cloudflare
 .next
 .nuxt
 .vite
