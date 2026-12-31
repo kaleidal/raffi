@@ -320,6 +320,7 @@
 </script>
 
 <div
+    data-tv-pinned={portalSearchDock ? "" : undefined}
     class="{absolute
         ? 'absolute'
         : 'relative'} {homeOverlayMode ? 'scheme-dark' : ''} top-0 left-0 w-full p-[clamp(24px,2.7vw,50px)] flex flex-row justify-between items-center z-50"
@@ -336,7 +337,7 @@
 
     <div
         use:portalToBody={portalSearchDock}
-        data-tv-pinned={homeOverlayMode || portraitLayout ? "" : undefined}
+        data-tv-pinned={portalSearchDock ? "" : undefined}
         style={homeOverlayMode || portraitLayout
             ? `top: ${portraitLayout || searchDockBottom
                 ? "calc(100dvh - clamp(20px, 3vh, 32px) - clamp(56px, 4vw, 80px))"

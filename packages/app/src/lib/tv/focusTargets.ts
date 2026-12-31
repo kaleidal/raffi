@@ -89,10 +89,14 @@ const firstShown = (scored: Scored) => scored.find(([, candidate]) => isShown(ca
 const PINNED = "[data-tv-pinned]";
 const isPinned = (element: HTMLElement) => element.closest(PINNED) !== null;
 
-/** Bars pinned over the page are reached once nothing in the page lies that way, so they never interrupt browsing the rows. */
-function contentFirst(scored: Scored, from: HTMLElement): Scored {
-	if (isPinned(from)) return scored;
-	return [...scored.filter(([, candidate]) => !isPinned(candidate)), ...scored.filter(([, candidate]) => isPinned(candidate))];
+/**
+ * Bars pinned over the page are reached once nothing in the page lies that way, so they never interrupt browsing the rows.
+ * Moving sideways along a bar stays on it.
+ */
+function pinnedOrder(scored: Scored, from: HTMLElement, direction: Direction): Scored {
+	const pinned = scored.filter(([, candidate]) => isPinned(candidate));
+	if (isPinned(from)) return direction === "left" || direction === "right" ? pinned : scored;
+	return [...scored.filter(([, candidate]) => !isPinned(candidate)), ...pinned];
 }
 
 /**
@@ -101,7 +105,7 @@ function contentFirst(scored: Scored, from: HTMLElement): Scored {
  */
 function closestInLayer(layer: HTMLElement, from: HTMLElement, origin: DOMRect, direction: Direction) {
 	const candidates = [...layer.querySelectorAll<HTMLElement>(OUTSIDE_ROWS), ...layer.querySelectorAll<HTMLElement>(ROW)];
-	for (const [, candidate] of contentFirst(rank(candidates, from, origin, direction), from)) {
+	for (const [, candidate] of pinnedOrder(rank(candidates, from, origin, direction), from, direction)) {
 		const match = candidate.matches(ROW)
 			? firstShown(rank(focusables(candidate), from, origin, direction))
 			: isShown(candidate) && candidate;
