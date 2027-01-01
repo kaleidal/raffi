@@ -17,6 +17,7 @@ android {
         targetSdk = 37
         versionCode = releaseVersion.split(".").fold(0) { code, part -> code * 100 + part.toInt() }
         versionName = releaseVersion
+        buildConfigField("boolean", "RELEASE_SIGNED", "${releaseKeystore != null}")
     }
 
     signingConfigs {

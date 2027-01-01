@@ -36,27 +36,9 @@ import {
 } from "../db/raffiSync";
 import { writable } from "svelte/store";
 
-export type UpdateStatus = {
-    available: boolean;
-    downloaded: boolean;
-    downloadProgress: number | null;
-    version: string | null;
-    notes: string;
-    releaseDate: string | null;
-};
-
-
 export const currentUser = writable<AppUser | null>(null);
 export const localMode = writable(false);
 export const authInitializing = writable(false);
-export const updateStatus = writable<UpdateStatus>({
-    available: false,
-    downloaded: false,
-    downloadProgress: null,
-    version: null,
-    notes: "",
-    releaseDate: null,
-});
 
 const LOCAL_MODE_KEY = "local_mode_enabled";
 const HOME_REFRESH_EVENT = "raffi:home-refresh";

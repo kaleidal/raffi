@@ -13,6 +13,7 @@ The app is a small Kotlin host around the shared `@raffi/app` interface. The int
 - **Control from other devices** (TV): while Raffi is open, other devices can play titles on the TV, control playback and type into its search. See [Controlling the TV](#controlling-the-tv).
 - **Trailers**: trailers open in the YouTube app, and play inside Raffi only on devices without it. The home and list previews show the title's backdrop instead of playing a trailer.
 - **Playback**: streams play through Media3 (ExoPlayer) on a surface beneath the transparent page, while the page draws the controls. MKV and MP4 play directly with hardware decoding, including HEVC and HDR where the device supports them, and Dolby audio passes through to the TV or receiver over HDMI. Audio the device can't play itself, such as DTS and Dolby TrueHD, is decoded in software, so every track in a release can be picked. Raffi starts with the track in the device's language, falling back to English. Embedded subtitles show up alongside addon subtitles, which are fetched only when picked.
+- **Updates**: a released build checks Schelf for a new version when it opens and every six hours after that, downloads it in the background and installs it once you've left Raffi. See [Updates](#updates).
 - **Bridge**: the page and the host talk over `window.raffiAndroid`, a JSON message channel. The host also makes requests on the page's behalf, for the few services that don't allow browser origins and for Limbo on your network.
 
 Debrid, direct HTTP, and torrent streams play. Provider web players and local files aren't supported on Android yet.
@@ -39,6 +40,14 @@ While Raffi is open on the TV, **Play on TV** appears on every title in Raffi on
 - **Without one**: Raffi on desktop finds TVs on the same network. The first time, type the six-digit code the TV shows into Raffi on the computer.
 
 The TV announces itself over mDNS (`_raffi._tcp`) and listens on a port the system picks. A device has to prove it holds the right key before the TV listens to anything it says, whether that key came from pairing or through the account. To turn all of this off and forget paired devices, turn off **Control from other devices** in Settings on the TV.
+
+## Updates
+
+The first time a new version is out, Raffi asks for permission to install apps, which Android needs before an app can update itself. After that, updates install when you exit Raffi, or ten minutes after you switch to something else. Nothing installs while you're watching.
+
+Android 11 and earlier confirm every install, and Play Protect can stop one on any version. Raffi then shows that the new version is ready and installs it when you choose **Update now**.
+
+Only builds signed with Raffi's release key update themselves. One you build yourself doesn't, because Android refuses an update signed with a different key.
 
 ## Requirements
 

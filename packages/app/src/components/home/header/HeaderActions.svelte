@@ -6,7 +6,8 @@
     import { toggleTvPanel } from "../../../lib/tvLink/remote/playOnTv";
     import { tvs } from "../../../lib/tvLink/remote/tvs";
     import { openSettings } from "../../../lib/stores/settings";
-    import { currentUser, authInitializing, updateStatus } from "../../../lib/stores/authStore";
+    import { currentUser, authInitializing } from "../../../lib/stores/authStore";
+    import { updateStatus } from "../../../lib/updates/status";
 
     type NavItem = { label: string; icon: typeof Library; page?: Route; onSelect: () => void };
 

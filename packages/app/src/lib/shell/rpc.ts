@@ -1,3 +1,5 @@
+import type { ReleaseInfo } from "../updates/status";
+
 export interface ActivityDetails {
     type?: 0 | 2 | 3 | 5;
     statusDisplayType?: 0 | 1 | 2;
@@ -34,6 +36,9 @@ declare global {
             resolveStream?: (url: string) => Promise<string>;
             /** The window's pixels in `rect`, scaled down and in BGRA order. */
             sampleRegion?: (rect: { x: number; y: number; width: number; height: number }) => Promise<{ width: number; height: number; pixels: Uint8Array } | null>;
+            onUpdateAvailable?: (callback: (info: ReleaseInfo) => void) => () => void;
+            onUpdateDownloadProgress?: (callback: (progress: { percent: number | null }) => void) => () => void;
+            onUpdateDownloaded?: (callback: (info: ReleaseInfo) => void) => () => void;
             installUpdate?: () => Promise<void>;
             /** Reports the TVs announcing Raffi on the local network, now and whenever that changes, until stopped. */
             findNearbyTvs?: (onChange: (tvs: { id: string; name: string; address: string }[]) => void) => () => void;

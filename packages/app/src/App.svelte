@@ -2,19 +2,13 @@
     import Home from "./pages/Home.svelte";
     import { router } from "./lib/stores/router";
     import { onDestroy, onMount, tick } from "svelte";
-    import { get } from "svelte/store";
     import { enableRPC, disableRPC } from "./lib/shell/rpc";
-    import Button from "./components/common/controls/Button.svelte";
-    import Dialog from "./components/common/dialog/Dialog.svelte";
     import ShapeLoader from "./components/common/loading/ShapeLoader.svelte";
     import SettingsModal from "./components/settings/SettingsModal.svelte";
     import TvPairingCode from "./components/tv/TvPairingCode.svelte";
     import TvRemote from "./components/tv/TvRemote.svelte";
-    import {
-        initAuth,
-        updateStatus,
-    } from "./lib/stores/authStore";
-    import { formatReleaseNotes } from "./lib/shell/updateNotes";
+    import UpdatePrompt from "./components/updates/UpdatePrompt.svelte";
+    import { initAuth } from "./lib/stores/authStore";
     import { warmTraktClientAuth } from "./lib/db/db";
     import { isAndroidPlatform, isDesktopPlatform, isTvPlatform } from "./lib/shell/platform";
     import { acceptDroppedVideos, playLocalVideo } from "./lib/shell/localFile";
@@ -114,16 +108,9 @@
     });
 
     let showTitleBar = $state(false);
-    let showUpdatePrompt = $state(false);
-    let updateLaterTimeout: ReturnType<typeof setTimeout> | null = null;
-    let updateTestArmed = false;
-    let updateTestTimeout: ReturnType<typeof setTimeout> | null = null;
     let scrollContainerElem: HTMLDivElement | null = null;
 
     const routeKey = $derived(`${$router.page}:${JSON.stringify($router.params)}`);
-
-    const UPDATE_REMIND_DELAY = 30 * 60 * 1000;
-    const UPDATE_TEST_ARM_DELAY = 1500;
 
     function handlePointerButtons(event: PointerEvent) {
         if (event.pointerType !== "mouse") return;
@@ -134,59 +121,6 @@
             }
         }
     }
-
-    const triggerUpdateTest = () => {
-        updateStatus.set({
-            available: true,
-            downloaded: true,
-            downloadProgress: 100,
-            version: "test-build",
-            releaseDate: new Date().toISOString(),
-            notes: "# Test update\n\n- In-app update modal\n- Settings update banner\n- Update badge on settings",
-        });
-        showUpdatePrompt = true;
-    };
-
-    const handleUpdateTestKey = (event: KeyboardEvent) => {
-        if (!event.ctrlKey || !event.shiftKey) return;
-        const key = event.key.toLowerCase();
-        if (key === "t") {
-            updateTestArmed = true;
-            if (updateTestTimeout) clearTimeout(updateTestTimeout);
-            updateTestTimeout = setTimeout(() => {
-                updateTestArmed = false;
-            }, UPDATE_TEST_ARM_DELAY);
-            return;
-        }
-        if (key === "u" && updateTestArmed) {
-            updateTestArmed = false;
-            if (updateTestTimeout) {
-                clearTimeout(updateTestTimeout);
-            }
-            triggerUpdateTest();
-        }
-    };
-
-    const scheduleUpdatePrompt = () => {
-        if (updateLaterTimeout) {
-            clearTimeout(updateLaterTimeout);
-        }
-        updateLaterTimeout = setTimeout(() => {
-            if (get(updateStatus).downloaded) {
-                showUpdatePrompt = true;
-            }
-        }, UPDATE_REMIND_DELAY);
-    };
-
-    const handleUpdateLater = () => {
-        showUpdatePrompt = false;
-        scheduleUpdatePrompt();
-    };
-
-    const handleUpdateRestart = () => {
-        showUpdatePrompt = false;
-        (window as any).electronAPI?.installUpdate?.();
-    };
 
     const resetRouteScroll = async () => {
         await tick();
@@ -233,83 +167,13 @@
 
         init();
         window.addEventListener("pointerup", handlePointerButtons);
-        window.addEventListener("keydown", handleUpdateTestKey);
 
         (window as any).electronAPI?.onOpenFile?.(playLocalVideo);
         const stopAcceptingDrops = isDesktopPlatform ? acceptDroppedVideos() : null;
 
-        const handleUpdateTestEvent = () => {
-            triggerUpdateTest();
-        };
-        window.addEventListener("raffi-test-update", handleUpdateTestEvent as EventListener);
-
-        const normalizeUpdateInfo = (info: any) => ({
-            version: info?.version ?? null,
-            notes: info?.notes ?? "",
-            releaseDate: info?.releaseDate ?? null,
-        });
-
-        const removeUpdateAvailable =
-            (window as any).electronAPI?.onUpdateAvailable?.((info: any) => {
-                updateStatus.update((state) => ({
-                    ...state,
-                    available: true,
-                    downloaded: false,
-                    downloadProgress: 0,
-                    ...normalizeUpdateInfo(info),
-                }));
-            }) ?? null;
-
-        const removeUpdateDownloaded =
-            (window as any).electronAPI?.onUpdateDownloaded?.((info: any) => {
-                updateStatus.update((state) => ({
-                    ...state,
-                    available: true,
-                    downloaded: true,
-                    downloadProgress: 100,
-                    ...normalizeUpdateInfo(info),
-                }));
-                showUpdatePrompt = true;
-            }) ?? null;
-
-        const removeUpdateDownloadProgress =
-            (window as any).electronAPI?.onUpdateDownloadProgress?.((info: any) => {
-                const rawPercent = Number(info?.percent);
-                const percent = Number.isFinite(rawPercent)
-                    ? Math.max(0, Math.min(100, rawPercent))
-                    : null;
-
-                updateStatus.update((state) => ({
-                    ...state,
-                    available: true,
-                    downloadProgress: percent,
-                    downloaded: percent != null && percent >= 100 ? true : state.downloaded,
-                }));
-            }) ?? null;
-
         return () => {
             window.removeEventListener("pointerup", handlePointerButtons);
             stopAcceptingDrops?.();
-            if (typeof removeUpdateAvailable === "function") {
-                removeUpdateAvailable();
-            }
-            if (typeof removeUpdateDownloaded === "function") {
-                removeUpdateDownloaded();
-            }
-            if (typeof removeUpdateDownloadProgress === "function") {
-                removeUpdateDownloadProgress();
-            }
-            if (updateLaterTimeout) {
-                clearTimeout(updateLaterTimeout);
-            }
-            if (updateTestTimeout) {
-                clearTimeout(updateTestTimeout);
-            }
-            window.removeEventListener("keydown", handleUpdateTestKey);
-            window.removeEventListener(
-                "raffi-test-update",
-                handleUpdateTestEvent as EventListener,
-            );
         };
     });
 
@@ -356,21 +220,6 @@
         <TvRemote />
     {/if}
 
-    {#if showUpdatePrompt}
-        <Dialog
-            title={$updateStatus.version ? `Raffi ${$updateStatus.version} is ready` : "Update ready"}
-            onClose={handleUpdateLater}
-            class="max-w-lg"
-        >
-            <div class="release-notes-content min-h-0 overflow-y-auto text-sm text-ink/70">
-                {@html formatReleaseNotes($updateStatus.notes || "Release notes unavailable.")}
-            </div>
-
-            {#snippet actions()}
-                <Button onclick={handleUpdateLater}>Later</Button>
-                <Button variant="primary" onclick={handleUpdateRestart}>Restart now</Button>
-            {/snippet}
-        </Dialog>
-    {/if}
+    <UpdatePrompt />
 
 </div>

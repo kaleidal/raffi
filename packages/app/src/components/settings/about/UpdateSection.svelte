@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { primaryButton } from "../buttons";
 	import { formatReleaseNotes } from "../../../lib/shell/updateNotes";
-	import { updateStatus } from "../../../lib/stores/authStore";
+	import { updateStatus } from "../../../lib/updates/status";
+	import { allowUpdates, installLabel, installUpdate } from "../../../lib/updates/updates";
 
 	let showNotes = $state(false);
 </script>
@@ -20,13 +21,10 @@
 					{showNotes ? "Hide changes" : "See what's new"}
 				</button>
 			</div>
-			{#if $updateStatus.downloaded}
-				<button
-					class={primaryButton}
-					onclick={() => window.electronAPI?.installUpdate?.()}
-				>
-					Restart to update
-				</button>
+			{#if $updateStatus.downloaded && $updateStatus.needsPermission}
+				<button class={primaryButton} onclick={allowUpdates}>Allow updates</button>
+			{:else if $updateStatus.downloaded}
+				<button class={primaryButton} onclick={installUpdate}>{installLabel}</button>
 			{:else}
 				<span class="text-sm text-ink/50">Downloading…</span>
 			{/if}

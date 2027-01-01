@@ -51,7 +51,7 @@ The player, trailers and the big artwork at the top of pages always use the dark
 | Windows | `.exe` installer or `.msi` | Automatic |
 | macOS (Apple silicon) | `.dmg` or `.zip` | Built unsigned, so macOS may block automatic updates |
 | Linux | AppImage, `.deb` or `.rpm` | Automatic |
-| Android, phones and TVs | `.apk` | Manual |
+| Android, phones and TVs | `.apk` | Automatic |
 
 Windows and macOS builds aren't code-signed, so your system may warn you before opening them. Intel Macs can stay on 0.16.0, the last version built for them.
 

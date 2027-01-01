@@ -21,6 +21,7 @@ import al.kaleid.raffi.lan.LocalNetworkAccess
 import al.kaleid.raffi.lan.RemoteServer
 import al.kaleid.raffi.player.NativePlayer
 import al.kaleid.raffi.screen.DeviceScreen
+import al.kaleid.raffi.update.AppUpdater
 import al.kaleid.raffi.web.AppWebView
 import al.kaleid.raffi.web.HostHttp
 import al.kaleid.raffi.web.WebBridge
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var remoteServer: RemoteServer
     private lateinit var voice: VoiceInput
     private lateinit var screen: DeviceScreen
+    private lateinit var updater: AppUpdater
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +62,7 @@ class MainActivity : ComponentActivity() {
         limboDiscovery = LimboDiscovery(this, bridge::send)
         remoteServer = RemoteServer(this, localNetwork, bridge::send)
         voice = VoiceInput(this, bridge::send)
+        updater = AppUpdater(this, bridge::send)
 
         AppWebView.configure(webView, onRendererGone = ::recreate)
         bridge.install()
@@ -87,6 +90,7 @@ class MainActivity : ComponentActivity() {
                 JSONObject().put("type", "response").put("id", message.getInt("id")).put("name", deviceName()),
             )
             type.startsWith("tv.") -> remoteServer.handle(type, message)
+            type.startsWith("update.") -> updater.handle(type)
             type.startsWith("player.") -> player.handle(type, message)
         }
     }
@@ -109,13 +113,27 @@ class MainActivity : ComponentActivity() {
     private fun deviceName() =
         Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
 
+    /** Every way of opening another app, results and plain links alike, ends up here. */
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        super.startActivityForResult(intent, requestCode, options)
+        updater.onOpenedAnotherApp()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updater.onResume()
+    }
+
     override fun onStop() {
         super.onStop()
         player.pause()
+        updater.onStop()
     }
 
     override fun onDestroy() {
         remoteServer.stop()
+        updater.stop()
         player.release()
         webView.destroy()
         super.onDestroy()
