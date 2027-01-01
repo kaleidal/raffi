@@ -19,10 +19,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     fetchCommunityAddons: () => ipcRenderer.invoke('FETCH_COMMUNITY_ADDONS'),
     preflightStream: (url, timeoutMs) =>
         ipcRenderer.invoke('PREFLIGHT_STREAM', { url, timeoutMs }),
-    showConfirmDialog: (message, title) =>
-        ipcRenderer.invoke('SHOW_CONFIRM_DIALOG', { message, title }),
-    showAlertDialog: (message, title) =>
-        ipcRenderer.invoke('SHOW_ALERT_DIALOG', { message, title }),
     fetchIntroDbSegments: (imdbId, season, episode) =>
         ipcRenderer.invoke('INTRODB_FETCH_SEGMENTS', { imdbId, season, episode }),
     localLibrary: {

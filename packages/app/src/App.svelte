@@ -11,6 +11,7 @@
     import TvMenu from "./components/tv/menu/TvMenu.svelte";
     import PlayerLoadingScreen from "./pages/player/components/loading/PlayerLoadingScreen.svelte";
     import { loadingScreen } from "./pages/player/components/loading/loadingScreen.svelte";
+    import ConfirmDialog from "./components/common/dialog/ConfirmDialog.svelte";
     import UpdatePrompt from "./components/updates/UpdatePrompt.svelte";
     import { initAuth } from "./lib/stores/authStore";
     import { warmTraktClientAuth } from "./lib/db/db";
@@ -253,5 +254,6 @@
     <PlayerLoadingScreen {...loadingScreen.current} />
 
     <UpdatePrompt />
+    <ConfirmDialog />
 
 </div>

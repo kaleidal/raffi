@@ -2,7 +2,7 @@
     import type { Snippet } from "svelte";
     import type { HTMLButtonAttributes } from "svelte/elements";
 
-    type Variant = "primary" | "secondary" | "ghost";
+    type Variant = "primary" | "secondary" | "ghost" | "danger";
 
     let {
         variant = "secondary",
@@ -15,6 +15,7 @@
         primary: "bg-accent text-on-accent hover:bg-accent/88",
         secondary: "bg-ink/10 text-ink hover:bg-ink/16",
         ghost: "text-ink/70 hover:bg-ink/8 hover:text-ink",
+        danger: "bg-danger/16 text-danger hover:bg-danger/24",
     };
 </script>
 

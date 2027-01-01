@@ -75,7 +75,6 @@ declare global {
                 season: number,
                 episode: number,
             ) => Promise<{ status: number; data: unknown | null }>;
-            showConfirmDialog?: (message: string, title?: string) => Promise<boolean>;
         };
     }
 }

@@ -98,7 +98,7 @@
             <button class="{action} hover:text-ink" aria-label="Rename list" title="Rename list" onclick={() => startEditing(current)}>
                 <Pencil size={19} strokeWidth={2} />
             </button>
-            <button class="{action} hover:text-danger" aria-label="Delete list" title="Delete list" onclick={() => handleDeleteList(current.list_id)}>
+            <button class="{action} hover:text-danger" aria-label="Delete list" title="Delete list" onclick={() => handleDeleteList(current)}>
                 <Trash2 size={19} strokeWidth={2} />
             </button>
         </div>

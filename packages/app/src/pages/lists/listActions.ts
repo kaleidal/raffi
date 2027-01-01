@@ -3,7 +3,7 @@ import { loadLists, loadListItems, selectItem, selectList } from "./dataLoader";
 import { lists, selectedListId, selectedItem, editingState, listItemsMap } from "./listsState";
 import { get } from "svelte/store";
 import type { List } from "./types";
-import { confirmDialog } from "../../lib/shell/systemDialogs";
+import { confirm } from "../../lib/shell/confirm";
 
 export async function createNewList(name: string) {
     const list = await createList(name);
@@ -11,8 +11,8 @@ export async function createNewList(name: string) {
     selectList(list.list_id);
 }
 
-export async function handleDeleteList(listId: string) {
-    if (!(await confirmDialog("Are you sure you want to delete this list?", "Delete list"))) return;
+export async function handleDeleteList({ list_id: listId, name }: List) {
+    if (!(await confirm(`Delete ${name}?`, "Delete"))) return;
     await deleteList(listId);
     await loadLists();
 
@@ -36,7 +36,7 @@ export async function handleRemoveFromList() {
     const currentSelectedListId = get(selectedListId);
 
     if (!currentSelectedItem || !currentSelectedListId) return;
-    if (!(await confirmDialog("Remove this item from the list?", "Remove item"))) return;
+    if (!(await confirm(`Remove ${currentSelectedItem.name ?? "this title"} from this list?`, "Remove"))) return;
 
     await removeItem(currentSelectedListId, currentSelectedItem.imdb_id);
 

@@ -2,7 +2,7 @@
 	import { onDestroy, onMount } from "svelte";
 	import { ArrowDown, ArrowUp, Trash } from "@lucide/svelte";
 	import { addAddon, getAddons, removeAddon, reorderAddons, type Addon } from "../../../lib/db/db";
-	import { alertDialog, confirmDialog } from "../../../lib/shell/systemDialogs";
+	import { confirm } from "../../../lib/shell/confirm";
 	import ShapeLoader from "../../common/loading/ShapeLoader.svelte";
 	import AddonLogo from "./AddonLogo.svelte";
 	import {
@@ -16,6 +16,7 @@
 
 	let addonsList = $state.raw<Addon[]>([]);
 	let newAddonUrl = $state("");
+	let addError = $state("");
 	let loadingAddons = $state(false);
 
 	onMount(() => {
@@ -56,7 +57,7 @@
 			if (newAddonUrl.startsWith("stremio://")) {
 				newAddonUrl = newAddonUrl.replace("stremio://", "https://");
 			} else {
-				await alertDialog("Invalid URL");
+				addError = "That doesn't look like an addon link.";
 				return;
 			}
 		}
@@ -69,7 +70,7 @@
 			.then((response) => (response.ok ? response.json() : null))
 			.catch(() => null);
 		if (!manifest) {
-			await alertDialog("Couldn't load an addon from that address");
+			addError = "Couldn't load an addon from that link.";
 			return;
 		}
 
@@ -84,9 +85,9 @@
 		emitAddonsChanged();
 	}
 
-	async function handleRemoveAddon(url: string) {
-		if (!(await confirmDialog("Are you sure?", "Remove addon"))) return;
-		await removeAddon(url);
+	async function handleRemoveAddon(addon: Addon) {
+		if (!(await confirm(`Remove ${addon.manifest.name}?`, "Remove"))) return;
+		await removeAddon(addon.transport_url);
 		await loadAddons();
 		emitAddonsChanged();
 	}
@@ -161,7 +162,7 @@
 						{/if}
 						<button
 							class="text-danger hover:text-danger p-2"
-							onclick={() => handleRemoveAddon(addon.transport_url)}
+							onclick={() => handleRemoveAddon(addon)}
 							aria-label="Remove addon"
 						>
 							<Trash size={20} strokeWidth={2} />
@@ -179,6 +180,7 @@
 				placeholder="Paste an addon link"
 				class="min-w-0 flex-1 rounded-full bg-ink/8 px-5 py-3 text-ink outline-none placeholder:text-ink/40 focus:bg-ink/12"
 				bind:value={newAddonUrl}
+				oninput={() => (addError = "")}
 			/>
 			<button
 				class="bg-accent text-on-accent px-6 py-3 rounded-full font-semibold hover:bg-accent/85 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -188,5 +190,8 @@
 				Add
 			</button>
 		</div>
+		{#if addError}
+			<p class="px-5 pt-2 text-sm text-danger">{addError}</p>
+		{/if}
 	</div>
 </section>

@@ -421,37 +421,6 @@ function registerMainIpcHandlers({
     }
   });
 
-  async function showMessage(options) {
-    const mainWindow = getMainWindow();
-    const { response } = await dialog.showMessageBox(mainWindow, {
-      noLink: true,
-      normalizeAccessKeys: true,
-      ...options,
-    });
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.focus();
-      mainWindow.webContents.focus();
-    }
-    return response;
-  }
-
-  ipcMain.handle("SHOW_CONFIRM_DIALOG", async (_event, { message, title }) => {
-    const response = await showMessage({
-      type: "question",
-      title,
-      message,
-      buttons: ["Cancel", "OK"],
-      defaultId: 1,
-      cancelId: 0,
-    });
-    return response === 1;
-  });
-
-  ipcMain.handle("SHOW_ALERT_DIALOG", async (_event, { message, title }) => {
-    await showMessage({ type: "info", title, message, buttons: ["OK"], defaultId: 0 });
-  });
-
   ipcMain.handle("LOCAL_MEDIA_AUTHORIZE_SELECTED", async (event, filePath) => {
     requireMainFrame(event);
     return localMediaAccess.authorizeTrustedFile(filePath);

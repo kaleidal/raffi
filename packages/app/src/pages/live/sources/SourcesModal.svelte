@@ -4,7 +4,7 @@
     import Button from "../../../components/common/controls/Button.svelte";
     import Dialog from "../../../components/common/dialog/Dialog.svelte";
     import SourceForm from "./SourceForm.svelte";
-    import { confirmDialog } from "../../../lib/shell/systemDialogs";
+    import { confirm } from "../../../lib/shell/confirm";
     import { liveSettings, removeSource } from "../../../lib/live/sources";
     import type { LiveSource } from "../../../lib/live/types";
 
@@ -34,7 +34,7 @@
     }
 
     async function remove(source: LiveSource) {
-        if (!(await confirmDialog(`Remove ${source.name} from Live TV?`, "Remove source"))) return;
+        if (!(await confirm(`Remove ${source.name} from Live TV?`, "Remove"))) return;
         await removeSource(source.id);
         onRemoved(source.id);
     }

@@ -2,7 +2,6 @@
 	import { onDestroy, onMount } from "svelte";
 	import { addAddon, getAddons } from "../../../lib/db/db";
 	import { hostFetch } from "../../../lib/shell/hostFetch";
-	import { alertDialog } from "../../../lib/shell/systemDialogs";
 	import ShapeLoader from "../../common/loading/ShapeLoader.svelte";
 	import AddonLogo from "./AddonLogo.svelte";
 	import {
@@ -24,6 +23,7 @@
 			.map(formatResourceName)
 			.join(" · ");
 
+	let failedAddon = $state.raw<unknown>(null);
 	let loadingCommunity = $state(false);
 	let communityAddons = $state.raw<any[]>([]);
 	let communitySearch = $state("");
@@ -118,6 +118,7 @@
 	}
 
 	async function installCommunityAddon(addon: any) {
+		failedAddon = null;
 		try {
 			await addAddon({
 				transport_url: normalizeTransportUrl(addon.transportUrl ?? addon.transport_url),
@@ -129,7 +130,7 @@
 			await loadInstalledAddons();
 		} catch (e) {
 			console.error("Failed to install community addon", e);
-			await alertDialog("Failed to install addon");
+			failedAddon = addon;
 		}
 	}
 
@@ -208,6 +209,9 @@
 								<p class="text-ink/60 text-sm line-clamp-2">{addon.manifest.description}</p>
 							{/if}
 							<p class="mt-1 text-xs text-ink/45">{resourceSummary(addon.manifest)}</p>
+							{#if addon === failedAddon}
+								<p class="mt-1 text-xs text-danger">Couldn't install this one. Try again.</p>
+							{/if}
 						</div>
 					</div>
 

@@ -26,15 +26,18 @@
         class?: string;
         leading?: Snippet;
         actions?: Snippet;
-        children: Snippet;
+        /** Left out when the title is a question the actions answer, which needs no close button either. */
+        children?: Snippet;
     } = $props();
 
     const titleId = $props.id();
-    const hasCloseButton = $derived(onClose && !isTvPlatform);
+    const hasCloseButton = $derived(onClose && children && !isTvPlatform);
     let surface = $state<HTMLDivElement>();
 
     $effect(() => {
-        if (surface && !surface.contains(document.activeElement)) surface.focus({ preventScroll: true });
+        if (!surface || surface.contains(document.activeElement)) return;
+        const preferred = surface.querySelector<HTMLElement>("[data-autofocus]") ?? surface;
+        preferred.focus({ preventScroll: true });
     });
 
     const attach = (node: HTMLElement) => (fullscreen ? fullscreenPortal : portal)(node);
@@ -71,7 +74,7 @@
             <div class="flex shrink-0 items-center gap-3">
                 {@render leading?.()}
                 {#if title}
-                    <h2 id={titleId} class="min-w-0 flex-1 text-2xl font-semibold">{title}</h2>
+                    <h2 id={titleId} class="min-w-0 flex-1 text-2xl font-semibold text-pretty break-words">{title}</h2>
                 {/if}
                 {#if hasCloseButton}
                     <button
@@ -85,7 +88,7 @@
             </div>
         {/if}
 
-        {@render children()}
+        {@render children?.()}
 
         {#if actions}
             <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">

@@ -94,7 +94,7 @@
                 : []),
             { label: "Rename", icon: Pencil, run: () => (naming = list) },
             ...(index > 0 ? [{ label: "Move up", icon: ArrowUp, run: () => void reorderLists(index, index - 1) }] : []),
-            { label: "Delete list", icon: Trash, run: () => void handleDeleteList(list.list_id) },
+            { label: "Delete list", icon: Trash, run: () => void handleDeleteList(list) },
         ];
     }
 
