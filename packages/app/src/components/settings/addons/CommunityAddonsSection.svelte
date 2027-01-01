@@ -13,7 +13,7 @@
 		RESOURCE_LABELS,
 		formatResourceName,
 	} from "./addonsShared";
-	import { addonIdFor, offersResource, offersSupportedResource, resourceNames, SUPPORTED_RESOURCES } from "../../../lib/library/addonManifest";
+	import { addonIdFor, offersResource, offersSupportedResource, resourceNames, SUPPORTED_RESOURCES } from "../../../lib/library/addons/addonManifest";
 	import type { AddonResourceFilter } from "../../../lib/stores/settings";
 
 	let { initialResourceFilter }: { initialResourceFilter: AddonResourceFilter } = $props();

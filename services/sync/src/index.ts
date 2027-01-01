@@ -9,8 +9,8 @@ import {
   removeFromList,
   updateLibraryPoster,
   updateLibraryProgress,
-} from "./dataMutations";
-import { applySyncState, ensureDefaultAddon, getState } from "./db";
+} from "./data/dataMutations";
+import { applySyncState, ensureDefaultAddon, getState } from "./data/db";
 import { empty, getPathParts, handleError, HttpError, json, readJson, withCors } from "./http";
 import { serveAvatar, uploadAvatar } from "./profile/avatars";
 import {
@@ -20,13 +20,13 @@ import {
   getTraktStatus,
   refreshTraktToken,
   traktScrobble,
-} from "./trakt";
+} from "./trakt/trakt";
 import { resolveStreamUrl } from "./streamResolve";
-import { pollTraktDeviceSignIn, startTraktDeviceSignIn } from "./traktDevice";
+import { pollTraktDeviceSignIn, startTraktDeviceSignIn } from "./trakt/traktDevice";
 import { TvRelayObject } from "./tv/relay";
 import { connectTvSocket, isTvSocket } from "./tv/routes";
 import type { Addon, SyncPayload } from "./types";
-import { getSyncDatabase } from "./d1Session";
+import { getSyncDatabase } from "./data/d1Session";
 
 export { TvRelayObject };
 

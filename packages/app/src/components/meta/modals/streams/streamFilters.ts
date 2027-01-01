@@ -1,5 +1,5 @@
 import type { Addon } from "../../../../lib/db/db";
-import { offersResource } from "../../../../lib/library/addonManifest";
+import { offersResource } from "../../../../lib/library/addons/addonManifest";
 import { getStreamFailureKey } from "../../../../pages/meta/streamFailures";
 import { parseStreamMetadata } from "../../../../lib/streams/ranking/streamParsing";
 import { compareRecommended, type RankingContext } from "../../../../lib/streams/ranking/streamRanking";

@@ -1,5 +1,5 @@
-import { getSyncDatabase } from "./d1Session";
-import { HttpError, optionalString } from "./http";
+import { getSyncDatabase } from "../data/d1Session";
+import { HttpError, optionalString } from "../http";
 import {
   buildTraktHeaders,
   connectTraktTokens,

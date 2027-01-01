@@ -4,11 +4,11 @@
     import { oneClickPlay } from "../../lib/stores/playbackPreferences";
     import { router } from "../../lib/stores/router";
 
-    import EpisodeContextMenu from "../../components/meta/context_menus/EpisodeContextMenu.svelte";
     import PageLoading from "../../components/common/loading/PageLoading.svelte";
     import UnsupportedTitleModal from "../../components/meta/modals/UnsupportedTitleModal.svelte";
     import { ADDONS_CHANGED_EVENT } from "../../components/settings/addons/addonsShared";
 
+    import EpisodeMenu from "./components/EpisodeMenu.svelte";
     import MetaModals from "./components/MetaModals.svelte";
     import TitlePage from "./components/TitlePage.svelte";
     import TvTitle from "./tv/TvTitle.svelte";
@@ -23,15 +23,11 @@
         startingPlayback,
         streamsPopupVisible,
         streamsToReopen,
-        showEpisodeContextMenu,
-        contextMenuPos,
         resetMetaState,
-        contextEpisode,
     } from "./metaState";
 
     import * as DataLoader from "./dataLoader";
     import * as StreamLogic from "./streamLogic";
-    import * as ProgressLogic from "./progressLogic";
     import { hydrateStreamFailures } from "./streamFailures";
     import type { EpisodeRef } from "./types";
     import { isTvPlatform } from "../../lib/shell/platform";
@@ -168,21 +164,7 @@
 
     <MetaModals />
 
-    {#if $showEpisodeContextMenu}
-        <EpisodeContextMenu
-            x={$contextMenuPos.x}
-            y={$contextMenuPos.y}
-            onClose={() => showEpisodeContextMenu.set(false)}
-            onWatch={() => $contextEpisode && playEpisode($contextEpisode)}
-            onChooseSource={() => $contextEpisode && chooseSource($contextEpisode)}
-            onPlayOnTv={() => $contextEpisode && sendToTv($contextEpisode)}
-            onMarkWatched={() => ProgressLogic.handleContextMarkWatched(imdbID)}
-            onMarkUnwatched={() => ProgressLogic.handleContextMarkUnwatched(imdbID)}
-            onResetProgress={() => ProgressLogic.handleContextResetProgress(imdbID)}
-            onMarkSeasonWatched={() => ProgressLogic.handleContextMarkSeasonWatched(imdbID)}
-            onMarkSeasonUnwatched={() => ProgressLogic.handleContextMarkSeasonUnwatched(imdbID)}
-        />
-    {/if}
+    <EpisodeMenu imdbId={imdbID} onPlay={playEpisode} onPlayOnTv={sendToTv} onChooseSource={chooseSource} />
 {:else if unsupportedReason}
     <UnsupportedTitleModal
         message={unsupportedReason}

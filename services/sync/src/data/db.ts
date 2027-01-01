@@ -1,68 +1,21 @@
-import { HttpError, optionalString } from "./http";
-import type {
-  Addon,
-  JsonValue,
-  LibraryItem,
-  List,
-  ListItem,
-  RemoteState,
-  SyncPayload,
-  UserMeta,
-} from "./types";
+import { HttpError, optionalString } from "../http";
+import type { JsonValue, RemoteState, SyncPayload } from "../types";
 import type { SyncD1Database } from "./d1Session";
-
-type AddonRow = {
-  user_id: string;
-  added_at: string;
-  transport_url: string;
-  manifest: string;
-  flags: string | null;
-  addon_id: string;
-  position: number | null;
-  updated_at: string;
-};
-
-type LibraryRow = {
-  user_id: string;
-  imdb_id: string;
-  progress: string;
-  last_watched: string;
-  completed_at: string | null;
-  type: string;
-  shown: number;
-  poster: string | null;
-  updated_at: string;
-};
-
-type ListRow = {
-  user_id: string;
-  list_id: string;
-  created_at: string;
-  name: string;
-  position: number;
-  updated_at: string;
-};
-
-type ListItemRow = {
-  list_id: string;
-  imdb_id: string;
-  position: number;
-  type: string;
-  poster: string | null;
-  updated_at: string;
-};
-
-type UserMetaRow = {
-  user_id: string;
-  settings: string;
-  updated_at: string;
-};
-
-type TombstoneRow = {
-  section: RemoteState["tombstones"][number]["section"];
-  item_key: string;
-  updated_at: string;
-};
+import {
+  nowIso,
+  toAddon,
+  toInteger,
+  toLibraryItem,
+  toList,
+  toListItem,
+  toUserMeta,
+  type AddonRow,
+  type LibraryRow,
+  type ListItemRow,
+  type ListRow,
+  type TombstoneRow,
+  type UserMetaRow,
+} from "./rows";
 
 const MAX_IMPORT_COUNTS = {
   addons: 500,
@@ -71,30 +24,10 @@ const MAX_IMPORT_COUNTS = {
   listItems: 20_000,
 } as const;
 
-const nowIso = () => new Date().toISOString();
 const EPOCH = "1970-01-01T00:00:00.000Z";
-
-const parseStoredJson = (value: string | null | undefined, fallback: JsonValue): JsonValue => {
-  if (typeof value !== "string" || value.length === 0) return fallback;
-  try {
-    return JSON.parse(value) as JsonValue;
-  } catch {
-    return fallback;
-  }
-};
 
 const storedJson = (value: unknown, fallback: JsonValue = null) =>
   JSON.stringify(value === undefined ? fallback : value);
-
-const toInteger = (value: unknown, fallback = 0) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? Math.trunc(parsed) : fallback;
-};
-
-const toNumberOrNull = (value: unknown) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-};
 
 const assertCount = (section: keyof typeof MAX_IMPORT_COUNTS, count: number) => {
   const max = MAX_IMPORT_COUNTS[section];
@@ -110,56 +43,6 @@ const uniqueBy = <T>(items: T[], keyFn: (item: T) => string) => {
     if (key) map.set(key, item);
   }
   return Array.from(map.values());
-};
-
-const toAddon = (row: AddonRow): Addon => ({
-  user_id: row.user_id,
-  added_at: row.added_at,
-  transport_url: row.transport_url,
-  manifest: parseStoredJson(row.manifest, {}),
-  flags: parseStoredJson(row.flags, null),
-  addon_id: row.addon_id,
-  position: row.position ?? undefined,
-  updated_at: row.updated_at,
-});
-
-const toLibraryItem = (row: LibraryRow): LibraryItem => ({
-  user_id: row.user_id,
-  imdb_id: row.imdb_id,
-  progress: parseStoredJson(row.progress, null),
-  last_watched: row.last_watched,
-  completed_at: row.completed_at,
-  type: row.type,
-  shown: row.shown !== 0,
-  poster: row.poster ?? undefined,
-  updated_at: row.updated_at,
-});
-
-const toList = (row: ListRow): List => ({
-  user_id: row.user_id,
-  list_id: row.list_id,
-  created_at: row.created_at,
-  name: row.name,
-  position: row.position,
-  updated_at: row.updated_at,
-});
-
-const toListItem = (row: ListItemRow): ListItem => ({
-  list_id: row.list_id,
-  imdb_id: row.imdb_id,
-  position: row.position,
-  type: row.type,
-  poster: row.poster ?? undefined,
-  updated_at: row.updated_at,
-});
-
-const toUserMeta = (row: UserMetaRow | null): UserMeta | null => {
-  if (!row) return null;
-  return {
-    user_id: row.user_id,
-    settings: parseStoredJson(row.settings, {}),
-    updated_at: row.updated_at,
-  };
 };
 
 export const getState = async (db: SyncD1Database, userId: string): Promise<RemoteState> => {
@@ -581,70 +464,4 @@ export const applySyncState = async (
   };
   if (includeState) result.state = await getState(db, userId);
   return result;
-};
-
-export const getTraktIntegration = async (db: SyncD1Database, userId: string) => {
-  return db.prepare(`
-    SELECT user_id, username, slug, access_token, refresh_token, scope, token_type, expires_at, created_at, updated_at
-    FROM trakt_integrations
-    WHERE user_id = ?
-  `).bind(userId).first<{
-    user_id: string;
-    username: string | null;
-    slug: string | null;
-    access_token: string;
-    refresh_token: string;
-    scope: string | null;
-    token_type: string | null;
-    expires_at: number | null;
-    created_at: string;
-    updated_at: string;
-  }>();
-};
-
-export const saveTraktIntegration = async (
-  db: SyncD1Database,
-  userId: string,
-  values: {
-    accessToken: string;
-    refreshToken: string;
-    scope?: string;
-    tokenType?: string;
-    expiresAt?: number | null;
-    username?: string;
-    slug?: string;
-  },
-) => {
-  const now = nowIso();
-  await db.prepare(`
-    INSERT INTO trakt_integrations (
-      user_id, username, slug, access_token, refresh_token, scope, token_type, expires_at, created_at, updated_at
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(user_id) DO UPDATE SET
-      username = excluded.username,
-      slug = excluded.slug,
-      access_token = excluded.access_token,
-      refresh_token = excluded.refresh_token,
-      scope = excluded.scope,
-      token_type = excluded.token_type,
-      expires_at = excluded.expires_at,
-      updated_at = excluded.updated_at
-  `).bind(
-    userId,
-    values.username ?? null,
-    values.slug ?? null,
-    values.accessToken,
-    values.refreshToken,
-    values.scope ?? null,
-    values.tokenType ?? null,
-    toNumberOrNull(values.expiresAt),
-    now,
-    now,
-  ).run();
-};
-
-export const deleteTraktIntegration = async (db: SyncD1Database, userId: string) => {
-  await db.prepare("DELETE FROM trakt_integrations WHERE user_id = ?").bind(userId).run();
-  return { ok: true };
 };

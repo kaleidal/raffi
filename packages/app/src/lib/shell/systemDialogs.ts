@@ -2,7 +2,7 @@ const getElectronApi = () =>
     (window as any).electronAPI as
         | {
               showConfirmDialog?: (message: string, title?: string) => Promise<boolean>;
-              showAlertDialog?: (message: string, title?: string) => Promise<boolean>;
+              showAlertDialog?: (message: string, title?: string) => Promise<void>;
           }
         | undefined;
 

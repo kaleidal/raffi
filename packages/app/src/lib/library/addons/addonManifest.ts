@@ -1,4 +1,4 @@
-import type { Addon } from "../db/db";
+import type { Addon } from "../../db/db";
 
 export type CatalogType = "movie" | "series";
 

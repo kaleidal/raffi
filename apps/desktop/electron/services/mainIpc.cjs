@@ -421,122 +421,35 @@ function registerMainIpcHandlers({
     }
   });
 
-  ipcMain.handle("SHOW_CONFIRM_DIALOG", async (_event, payload) => {
-    try {
-      const mainWindow = getMainWindow();
-      const message =
-        payload && typeof payload.message === "string" && payload.message.trim().length > 0
-          ? payload.message
-          : "Are you sure?";
-      const title =
-        payload && typeof payload.title === "string" && payload.title.trim().length > 0
-          ? payload.title
-          : "Confirm";
-
-      const result = await dialog.showMessageBox(mainWindow, {
-        type: "question",
-        title,
-        message,
-        buttons: ["Cancel", "OK"],
-        defaultId: 1,
-        cancelId: 0,
-        noLink: true,
-        normalizeAccessKeys: true,
-      });
-
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        if (mainWindow.isMinimized()) mainWindow.restore();
-        mainWindow.focus();
-        mainWindow.webContents.focus();
-      }
-
-      return result.response === 1;
-    } catch (error) {
-      logToFile("SHOW_CONFIRM_DIALOG failed", error);
-      return false;
+  async function showMessage(options) {
+    const mainWindow = getMainWindow();
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      noLink: true,
+      normalizeAccessKeys: true,
+      ...options,
+    });
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+      mainWindow.webContents.focus();
     }
+    return response;
+  }
+
+  ipcMain.handle("SHOW_CONFIRM_DIALOG", async (_event, { message, title }) => {
+    const response = await showMessage({
+      type: "question",
+      title,
+      message,
+      buttons: ["Cancel", "OK"],
+      defaultId: 1,
+      cancelId: 0,
+    });
+    return response === 1;
   });
 
-  ipcMain.handle("SHOW_ALERT_DIALOG", async (_event, payload) => {
-    try {
-      const mainWindow = getMainWindow();
-      const message =
-        payload && typeof payload.message === "string" && payload.message.trim().length > 0
-          ? payload.message
-          : "";
-      const title =
-        payload && typeof payload.title === "string" && payload.title.trim().length > 0
-          ? payload.title
-          : "Raffi";
-
-      await dialog.showMessageBox(mainWindow, {
-        type: "info",
-        title,
-        message,
-        buttons: ["OK"],
-        defaultId: 0,
-        noLink: true,
-        normalizeAccessKeys: true,
-      });
-
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        if (mainWindow.isMinimized()) mainWindow.restore();
-        mainWindow.focus();
-        mainWindow.webContents.focus();
-      }
-
-      return true;
-    } catch (error) {
-      logToFile("SHOW_ALERT_DIALOG failed", error);
-      return false;
-    }
-  });
-
-  ipcMain.handle("SHOW_SELECT_DIALOG", async (_event, payload) => {
-    try {
-      const mainWindow = getMainWindow();
-      const title =
-        payload && typeof payload.title === "string" && payload.title.trim().length > 0
-          ? payload.title
-          : "Select";
-      const message =
-        payload && typeof payload.message === "string" && payload.message.trim().length > 0
-          ? payload.message
-          : "Choose an option";
-      const options = Array.isArray(payload?.options)
-        ? payload.options.filter((item) => typeof item === "string" && item.trim().length > 0)
-        : [];
-
-      if (options.length === 0) {
-        return { canceled: true, selectedIndex: -1 };
-      }
-
-      const result = await dialog.showMessageBox(mainWindow, {
-        type: "question",
-        title,
-        message,
-        detail: "",
-        buttons: ["Cancel", ...options],
-        defaultId: 1,
-        cancelId: 0,
-        noLink: true,
-        normalizeAccessKeys: true,
-      });
-
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        if (mainWindow.isMinimized()) mainWindow.restore();
-        mainWindow.focus();
-        mainWindow.webContents.focus();
-      }
-
-      if (result.response === 0) {
-        return { canceled: true, selectedIndex: -1 };
-      }
-      return { canceled: false, selectedIndex: result.response - 1 };
-    } catch (error) {
-      logToFile("SHOW_SELECT_DIALOG failed", error);
-      return { canceled: true, selectedIndex: -1 };
-    }
+  ipcMain.handle("SHOW_ALERT_DIALOG", async (_event, { message, title }) => {
+    await showMessage({ type: "info", title, message, buttons: ["OK"], defaultId: 0 });
   });
 
   ipcMain.handle("LOCAL_MEDIA_AUTHORIZE_SELECTED", async (event, filePath) => {

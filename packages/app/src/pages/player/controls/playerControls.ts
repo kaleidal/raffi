@@ -88,7 +88,6 @@ export function createControlsManager(
     function handleKeydown(
         event: KeyboardEvent,
         currentTime: number,
-        duration: number,
         volume: number,
         performSeek: (time: number) => void,
         setVolume: (vol: number) => void,

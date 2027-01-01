@@ -18,7 +18,7 @@ import {
     DEFAULT_ADDON,
 } from "./state";
 import { syncGet, syncPost } from "./raffiSync";
-import { normalizeRemoteState } from "./reconciliation";
+import { cloneSyncState, normalizeRemoteState } from "./reconciliation";
 import { getCachedUser } from "../stores/authStore";
 
 const CACHE_TTL_MS = 15_000;
@@ -256,24 +256,7 @@ const toMutationPayload = (payload: ReturnType<typeof buildDirtySyncPayload> | R
 const clearSyncedSnapshot = (snapshot: CloudSyncState) => {
     const sections: SyncSection[] = ["addons", "library", "lists", "listItems", "userMeta"];
     updateSyncState((state) => {
-        const next = {
-            ...state,
-            dirty: {
-                addons: { ...state.dirty.addons },
-                library: { ...state.dirty.library },
-                lists: { ...state.dirty.lists },
-                listItems: { ...state.dirty.listItems },
-                userMeta: { ...state.dirty.userMeta },
-            },
-            tombstones: {
-                addons: { ...state.tombstones.addons },
-                library: { ...state.tombstones.library },
-                lists: { ...state.tombstones.lists },
-                listItems: { ...state.tombstones.listItems },
-                userMeta: { ...state.tombstones.userMeta },
-            },
-        };
-
+        const next = cloneSyncState(state);
         for (const section of sections) {
             for (const [key, timestamp] of Object.entries(snapshot.dirty[section])) {
                 if (next.dirty[section][key] === timestamp) {

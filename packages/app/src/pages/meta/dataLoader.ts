@@ -1,10 +1,10 @@
 import { getCachedMetaData } from "../../lib/library/metaCache";
-import { offersResource } from "../../lib/library/addonManifest";
+import { offersResource } from "../../lib/library/addons/addonManifest";
 import { getAddons, getLibraryItem } from "../../lib/db/db";
 import {
     loadedMeta, metaData, seasons, seasonsArray,
     progressMap, lastWatched, currentSeason, addons, selectedAddon,
-    backgroundFailed, logoFailed, metaLoadError,
+    metaLoadError, resetTitle,
 } from "./metaState";
 import { get } from "svelte/store";
 import type { ProgressMap, SeriesProgress } from "../../lib/library/types/progress";
@@ -27,16 +27,7 @@ export async function loadMetaData(imdbID: string, titleType: string, expectedNa
     if (!imdbID) return;
     const generation = ++metaLoadGeneration;
     const isStale = () => generation !== metaLoadGeneration;
-    loadedMeta.set(false);
-    metaData.set(null);
-    metaLoadError.set(null);
-    backgroundFailed.set(false);
-    logoFailed.set(false);
-    progressMap.set({});
-    lastWatched.set({ season: 1, episode: 0 });
-    seasons.set(0);
-    seasonsArray.set([]);
-    currentSeason.set(1);
+    resetTitle();
 
     let data: ShowResponse | null = null;
 

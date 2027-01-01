@@ -3,7 +3,7 @@ import {
     fetchAddonHomeSections,
     fetchHeroTitlesFromCatalogSource,
     getHeroCatalogSourceOptions,
-} from "../library/addonCatalogs";
+} from "../library/addons/addonCatalogs";
 import { sanitizeCatalogTitles } from "../library/catalogQuality";
 import { getPopularTitles } from "../library/library";
 import type { PopularTitleMeta } from "../library/types/popular_types";

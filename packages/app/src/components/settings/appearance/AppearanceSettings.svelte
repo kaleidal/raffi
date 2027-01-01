@@ -9,7 +9,7 @@
 	import { isTvPlatform } from "../../../lib/shell/platform";
 	import { getAddons, getTraktStatus } from "../../../lib/db/db";
 	import { currentUser, localMode } from "../../../lib/stores/authStore";
-	import { getHeroCatalogSourceOptions, type HeroCatalogSourceOption } from "../../../lib/library/addonCatalogs";
+	import { getHeroCatalogSourceOptions, type HeroCatalogSourceOption } from "../../../lib/library/addons/addonCatalogs";
 	import {
 		HOME_HERO_SOURCE_CINEMETA,
 		HOME_HERO_SOURCE_TRAKT_RECOMMENDATIONS,

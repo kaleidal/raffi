@@ -436,7 +436,7 @@
     onmessage={embedPlayback.handleMessage}
     onmousemove={(event) => controlsManager.handleMouseMove(controlsVisible.set, Boolean(controlsPanel?.contains(event.target as Node)))}
     onkeydown={(e) =>
-        controlsManager.handleKeydown(e, $currentTime, $duration, $volume, seekToTime, volume.set, seekFeedback.set, togglePlayWithFeedback)}
+        controlsManager.handleKeydown(e, $currentTime, $volume, seekToTime, volume.set, seekFeedback.set, togglePlayWithFeedback)}
 />
 
 <div

@@ -1,5 +1,6 @@
 import { isBrokenTitleId } from "./catalogQuality";
-import { addonHasCatalogResource, normalizeAddonBaseUrl, normalizeCatalogType, type CatalogType } from "./addonManifest";
+import { addonHasCatalogResource, normalizeAddonBaseUrl, normalizeCatalogType, type CatalogType } from "./addons/addonManifest";
+import { catalogExtras, extrasPath, requiredExtras, type ManifestCatalog } from "./addons/catalogExtras";
 import { CINEMETA_BASE_URL, fetchJson } from "./library";
 import { getAddons, type Addon } from "../db/db";
 
@@ -76,20 +77,6 @@ async function searchCinemetaByType(type: CatalogType, query: string): Promise<S
     }
 }
 
-type ManifestExtraProp = {
-    name?: string;
-    isRequired?: boolean;
-    options?: string[];
-};
-
-type ManifestCatalog = {
-    id?: string;
-    type?: string;
-    extra?: ManifestExtraProp[];
-    extraRequired?: string[];
-    extraSupported?: string[];
-};
-
 type AddonSearchCatalog = {
     baseUrl: string;
     catalogId: string;
@@ -115,75 +102,10 @@ function setAddonSearchCache(key: string, value: CachedAddonSearch) {
     }
 }
 
-function getCatalogExtraProps(catalog: ManifestCatalog): ManifestExtraProp[] {
-    if (Array.isArray(catalog.extra)) {
-        return catalog.extra.filter((item) => Boolean(item?.name));
-    }
-
-    const supported = Array.isArray(catalog.extraSupported)
-        ? catalog.extraSupported.filter(Boolean)
-        : [];
-    const required = new Set(
-        Array.isArray(catalog.extraRequired)
-            ? catalog.extraRequired.filter(Boolean)
-            : [],
-    );
-
-    return supported.map((name) => ({
-        name: String(name),
-        isRequired: required.has(name),
-        options: [],
-    }));
-}
-
 function resolveSearchExtra(catalog: ManifestCatalog) {
-    const extras = getCatalogExtraProps(catalog);
-    if (extras.length === 0) return null;
-
-    const supportsSearch = extras.some(
-        (extra) => String(extra.name ?? "").trim().toLowerCase() === "search",
-    );
-    if (!supportsSearch) return null;
-
-    const resolved: Record<string, string> = {};
-    for (const extra of extras) {
-        const name = String(extra.name ?? "").trim();
-        if (!name || !extra.isRequired) continue;
-        if (name === "search") continue;
-
-        const firstOption =
-            Array.isArray(extra.options) && extra.options.length > 0
-                ? String(extra.options[0] ?? "").trim()
-                : "";
-        if (firstOption) {
-            resolved[name] = firstOption;
-            continue;
-        }
-        if (name === "skip") {
-            resolved[name] = "0";
-            continue;
-        }
-        return null;
-    }
-
-    return resolved;
-}
-
-function buildCatalogExtraPath(extra: Record<string, string>) {
-    const entries = Object.entries(extra)
-        .filter(
-            ([key, value]) =>
-                String(key).trim().length > 0 &&
-                String(value).trim().length > 0,
-        )
-        .sort((a, b) => a[0].localeCompare(b[0]));
-    if (entries.length === 0) return "";
-    return entries
-        .map(
-            ([key, value]) =>
-                `/${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
-        )
-        .join("");
+    const extras = catalogExtras(catalog);
+    const others = extras.filter(({ name }) => name.toLowerCase() !== "search");
+    return others.length < extras.length ? requiredExtras(others) : null;
 }
 
 function discoverAddonSearchCatalogs(
@@ -232,7 +154,7 @@ async function fetchAddonCatalogSearch(
     catalog: AddonSearchCatalog,
     query: string,
 ): Promise<SearchTitleResult[]> {
-    const extraPath = buildCatalogExtraPath({
+    const extraPath = extrasPath({
         search: query,
         ...catalog.extra,
     });
@@ -362,17 +284,3 @@ export const rankResults = ({ movies, series }: SplitSearchResults, query: strin
         .flat()
         .filter(Boolean)
         .sort((a, b) => matchScore(b, query) - matchScore(a, query));
-
-export const searchTitles = async (query: string): Promise<any[]> => {
-    const { movies, series } = await searchTitlesSplit(query);
-    const combined = [...movies, ...series];
-
-    // Backward-compatible shape for existing callers (local library matcher).
-    return combined.map((result) => ({
-        "#IMDB_ID": result.imdbId,
-        "#TITLE": result.name,
-        "#YEAR": result.year ?? "",
-        "#IMG_POSTER": result.poster ?? "",
-        "#TYPE": result.type,
-    }));
-}

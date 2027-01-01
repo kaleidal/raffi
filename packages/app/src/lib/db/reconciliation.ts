@@ -111,7 +111,7 @@ export const normalizeRemoteState = (state: Partial<RemoteState>): RemoteState =
     tombstones: Array.isArray(state.tombstones) ? state.tombstones : [],
 });
 
-const cloneSyncState = (state: CloudSyncState): CloudSyncState => ({
+export const cloneSyncState = (state: CloudSyncState): CloudSyncState => ({
     ...state,
     dirty: {
         addons: { ...state.dirty.addons },

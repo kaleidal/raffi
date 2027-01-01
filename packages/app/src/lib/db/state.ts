@@ -13,7 +13,7 @@ import type {
     TraktStatus,
     UserMeta,
 } from "./types";
-import { reconcileRemoteState } from "./reconciliation";
+import { cloneSyncState, reconcileRemoteState } from "./reconciliation";
 
 export { mergeProgressEntry } from "./reconciliation";
 
@@ -124,12 +124,17 @@ export const removeLocal = (key: string) => {
     }
 };
 
-export const hasPersistedLocalState = () => {
-    const addons = readLocal<Addon[]>(LOCAL_ADDONS_KEY, []);
-    const library = readLocal<LibraryItem[]>(LOCAL_LIBRARY_KEY, []);
-    const lists = readLocal<List[]>(LOCAL_LISTS_KEY, []);
-    const listItems = readLocal<ListItem[]>(LOCAL_LIST_ITEMS_KEY, []);
-    const userMeta = readLocal<UserMeta | null>(LOCAL_USER_META_KEY, null);
+export const readLocalState = (): RemoteState => ({
+    addons: readLocal<Addon[]>(LOCAL_ADDONS_KEY, []),
+    library: readLocal<LibraryItem[]>(LOCAL_LIBRARY_KEY, []),
+    lists: readLocal<List[]>(LOCAL_LISTS_KEY, []),
+    listItems: readLocal<ListItem[]>(LOCAL_LIST_ITEMS_KEY, []),
+    userMeta: readLocal<UserMeta | null>(LOCAL_USER_META_KEY, null),
+    tombstones: [],
+});
+
+export const hasLocalState = () => {
+    const { addons, library, lists, listItems, userMeta } = readLocalState();
     return addons.length > 0 || library.length > 0 || lists.length > 0 || listItems.length > 0 || Boolean(userMeta);
 };
 
@@ -141,37 +146,15 @@ const createEmptySyncSectionMap = (): SyncStateSectionMap => ({
     userMeta: {},
 });
 
-const createDefaultSyncState = (): CloudSyncState => ({
-    dirty: createEmptySyncSectionMap(),
-    tombstones: createEmptySyncSectionMap(),
-    lastAttemptAt: null,
-    lastSuccessAt: null,
-    lastError: null,
-    reachability: "unknown",
-});
-
 export const readSyncState = (): CloudSyncState => {
     const raw = readLocal<Partial<CloudSyncState>>(LOCAL_CLOUD_SYNC_STATE_KEY, {});
-    const base = createDefaultSyncState();
     return {
-        dirty: {
-            addons: { ...(raw.dirty?.addons || {}) },
-            library: { ...(raw.dirty?.library || {}) },
-            lists: { ...(raw.dirty?.lists || {}) },
-            listItems: { ...(raw.dirty?.listItems || {}) },
-            userMeta: { ...(raw.dirty?.userMeta || {}) },
-        },
-        tombstones: {
-            addons: { ...(raw.tombstones?.addons || {}) },
-            library: { ...(raw.tombstones?.library || {}) },
-            lists: { ...(raw.tombstones?.lists || {}) },
-            listItems: { ...(raw.tombstones?.listItems || {}) },
-            userMeta: { ...(raw.tombstones?.userMeta || {}) },
-        },
-        lastAttemptAt: raw.lastAttemptAt ?? base.lastAttemptAt,
-        lastSuccessAt: raw.lastSuccessAt ?? base.lastSuccessAt,
-        lastError: raw.lastError ?? base.lastError,
-        reachability: raw.reachability ?? base.reachability,
+        dirty: { ...createEmptySyncSectionMap(), ...raw.dirty },
+        tombstones: { ...createEmptySyncSectionMap(), ...raw.tombstones },
+        lastAttemptAt: raw.lastAttemptAt ?? null,
+        lastSuccessAt: raw.lastSuccessAt ?? null,
+        lastError: raw.lastError ?? null,
+        reachability: raw.reachability ?? "unknown",
     };
 };
 
@@ -195,7 +178,7 @@ const createCloudSyncStatusSnapshot = (): CloudSyncStatus => {
         lastAttemptAt: syncState.lastAttemptAt ?? null,
         lastSuccessAt: syncState.lastSuccessAt ?? null,
         lastError: syncState.lastError ?? null,
-        localBackupReady: hasPersistedLocalState(),
+        localBackupReady: hasLocalState(),
     };
 };
 
@@ -216,95 +199,18 @@ export const updateSyncState = (updater: (state: CloudSyncState) => CloudSyncSta
     return next;
 };
 
-export const markDirty = (section: SyncSection, key: string) => {
+const moveMarker = (from: "dirty" | "tombstones", to: "dirty" | "tombstones", section: SyncSection, key: string) => {
     if (!key) return;
-    const now = Date.now();
-    updateSyncState((state) => ({
-        ...createDefaultSyncState(),
-        dirty: {
-            addons: { ...state.dirty.addons, ...(section === "addons" ? { [key]: now } : {}) },
-            library: { ...state.dirty.library, ...(section === "library" ? { [key]: now } : {}) },
-            lists: { ...state.dirty.lists, ...(section === "lists" ? { [key]: now } : {}) },
-            listItems: { ...state.dirty.listItems, ...(section === "listItems" ? { [key]: now } : {}) },
-            userMeta: { ...state.dirty.userMeta, ...(section === "userMeta" ? { [key]: now } : {}) },
-        },
-        tombstones: {
-            addons: { ...state.tombstones.addons },
-            library: { ...state.tombstones.library },
-            lists: { ...state.tombstones.lists },
-            listItems: { ...state.tombstones.listItems },
-            userMeta: { ...state.tombstones.userMeta },
-        },
-        lastAttemptAt: state.lastAttemptAt,
-        lastSuccessAt: state.lastSuccessAt,
-        lastError: state.lastError,
-        reachability: state.reachability,
-    }));
     updateSyncState((state) => {
-        const next = { ...state };
-        delete next.tombstones[section][key];
+        const next = cloneSyncState(state);
+        delete next[from][section][key];
+        next[to][section][key] = Date.now();
         return next;
     });
 };
 
-export const markDeleted = (section: SyncSection, key: string) => {
-    if (!key) return;
-    const now = Date.now();
-    updateSyncState((state) => {
-        const next = createDefaultSyncState();
-        next.dirty = {
-            addons: { ...state.dirty.addons },
-            library: { ...state.dirty.library },
-            lists: { ...state.dirty.lists },
-            listItems: { ...state.dirty.listItems },
-            userMeta: { ...state.dirty.userMeta },
-        };
-        next.tombstones = {
-            addons: { ...state.tombstones.addons },
-            library: { ...state.tombstones.library },
-            lists: { ...state.tombstones.lists },
-            listItems: { ...state.tombstones.listItems },
-            userMeta: { ...state.tombstones.userMeta },
-        };
-        next.lastAttemptAt = state.lastAttemptAt;
-        next.lastSuccessAt = state.lastSuccessAt;
-        next.lastError = state.lastError;
-        next.reachability = state.reachability;
-        delete next.dirty[section][key];
-        next.tombstones[section][key] = now;
-        return next;
-    });
-};
-
-export const clearDirtyMarker = (section: SyncSection, key: string) => {
-    updateSyncState((state) => {
-        const next = { ...state };
-        next.dirty = {
-            addons: { ...state.dirty.addons },
-            library: { ...state.dirty.library },
-            lists: { ...state.dirty.lists },
-            listItems: { ...state.dirty.listItems },
-            userMeta: { ...state.dirty.userMeta },
-        };
-        delete next.dirty[section][key];
-        return next;
-    });
-};
-
-export const clearTombstone = (section: SyncSection, key: string) => {
-    updateSyncState((state) => {
-        const next = { ...state };
-        next.tombstones = {
-            addons: { ...state.tombstones.addons },
-            library: { ...state.tombstones.library },
-            lists: { ...state.tombstones.lists },
-            listItems: { ...state.tombstones.listItems },
-            userMeta: { ...state.tombstones.userMeta },
-        };
-        delete next.tombstones[section][key];
-        return next;
-    });
-};
+export const markDirty = (section: SyncSection, key: string) => moveMarker("tombstones", "dirty", section, key);
+export const markDeleted = (section: SyncSection, key: string) => moveMarker("dirty", "tombstones", section, key);
 
 export const setSyncResult = (error: unknown | null) => {
     updateSyncState((state) => ({
@@ -326,15 +232,6 @@ export const setCloudSyncTimer = (value: ReturnType<typeof setTimeout> | null) =
     cloudSyncTimer = value;
 };
 
-export const readLocalState = (): RemoteState => ({
-    addons: readLocal<Addon[]>(LOCAL_ADDONS_KEY, []),
-    library: readLocal<LibraryItem[]>(LOCAL_LIBRARY_KEY, []),
-    lists: readLocal<List[]>(LOCAL_LISTS_KEY, []),
-    listItems: readLocal<ListItem[]>(LOCAL_LIST_ITEMS_KEY, []),
-    userMeta: readLocal<UserMeta | null>(LOCAL_USER_META_KEY, null),
-    tombstones: [],
-});
-
 export const writeLocalState = (state: RemoteState) => {
     writeLocal(LOCAL_ADDONS_KEY, state.addons);
     writeLocal(LOCAL_LIBRARY_KEY, state.library);
@@ -346,11 +243,6 @@ export const writeLocalState = (state: RemoteState) => {
         removeLocal(LOCAL_USER_META_KEY);
     }
     publishCloudSyncStatus();
-};
-
-export const hasLocalState = () => {
-    const { addons, library, lists, listItems, userMeta } = readLocalState();
-    return addons.length > 0 || library.length > 0 || lists.length > 0 || listItems.length > 0 || Boolean(userMeta);
 };
 
 export const clearLocalState = () => {
@@ -386,7 +278,6 @@ export const upsertLibraryItem = (
         poster: poster ?? existing?.poster,
         updated_at: nowIso,
     };
-    if (completed === false) next.completed_at = null;
     const updated = [...items];
     if (existingIndex >= 0) updated[existingIndex] = { ...items[existingIndex], ...next };
     else updated.push(next);

@@ -1,4 +1,4 @@
-import { searchTitles } from "./titleSearch";
+import { searchTitlesSplit } from "./titleSearch";
 
 export type LocalParsed =
     | {
@@ -114,24 +114,17 @@ async function resolveImdbId(
     const key = getMappingKey(type, title);
     if (mapping[key]) return mapping[key];
 
-    const results = await searchTitles(title);
-    if (!Array.isArray(results) || results.length === 0) return null;
-
-    let best: any = null;
+    const { movies, series } = await searchTitlesSplit(title);
+    let imdbId: string | null = null;
     let bestScore = -1;
-    for (const r of results) {
-        const candidateTitle = r?.["#TITLE"];
-        const candidateType = String(r?.["#TYPE"] ?? "").toLowerCase();
-        const typeBonus = candidateType === type ? 2 : 0;
-        const score = scoreTitleMatch(candidateTitle, title) + typeBonus;
+    for (const result of [...movies, ...series]) {
+        const score = scoreTitleMatch(result.name, title) + (result.type === type ? 2 : 0);
         if (score > bestScore) {
             bestScore = score;
-            best = r;
+            imdbId = result.imdbId;
         }
     }
-
-    const imdbId = best?.["#IMDB_ID"];
-    if (typeof imdbId !== "string" || !imdbId) return null;
+    if (!imdbId) return null;
 
     mapping[key] = imdbId;
     setTitleMapping(mapping);

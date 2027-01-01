@@ -75,6 +75,12 @@ const mergeMovieProgress = (
     return { merged, changed };
 };
 
+const seriesCompletedAt = (progress: Record<string, ProgressItem>, current: LibraryItem) =>
+    Object.values(progress).every((entry) => entry.watched) ? current.completed_at : null;
+
+const movieCompletedAt = (progress: ProgressItem, current: LibraryItem, preview: StremioImportPreviewItem) =>
+    progress.watched ? current.completed_at || preview.lastWatched || new Date().toISOString() : null;
+
 export const mergeStremioImportIntoLibrary = (
     existing: LibraryItem[],
     previews: StremioImportPreviewItem[],
@@ -134,53 +140,10 @@ export const mergeStremioImportIntoLibrary = (
 
         const existingLastWatched = current.last_watched || "";
         const nextLastWatched = pickLatestTimestamp(existingLastWatched, preview.lastWatched);
-        const localProgress = current.progress;
 
-        if (isSeries) {
-            const incomingMap = incomingProgress as Record<string, ProgressItem>;
-            const { merged: mergedProgress, changed: progressChanged } = mergeSeriesProgress(localProgress, incomingMap);
-            if (!progressChanged && nextLastWatched === existingLastWatched) {
-                skipped += 1;
-                items.push({
-                    ...preview,
-                    progressChanged: false,
-                    mergedProgress,
-                    newLastWatched: existingLastWatched,
-                    completedAt: current.completed_at,
-                    action: "skipped",
-                });
-                continue;
-            }
-            const updated: LibraryItem = {
-                ...current,
-                type: preview.type,
-                last_watched: nextLastWatched || existingLastWatched,
-                progress: mergedProgress,
-                poster: current.poster || preview.poster,
-                completed_at: Object.values(mergedProgress).some((entry) => !entry.watched)
-                    ? null
-                    : current.completed_at,
-                updated_at: new Date().toISOString(),
-            };
-            libraryById.set(preview.imdbId, updated);
-            merged += 1;
-            if (!lastWatched || (updated.last_watched && updated.last_watched > lastWatched)) {
-                lastWatched = updated.last_watched;
-            }
-            if (!poster && updated.poster) poster = updated.poster;
-            items.push({
-                ...preview,
-                progressChanged,
-                mergedProgress,
-                newLastWatched: updated.last_watched,
-                completedAt: updated.completed_at,
-                action: "merged",
-            });
-            continue;
-        }
-
-        const incomingEntry = incomingProgress as ProgressItem;
-        const { merged: mergedProgress, changed: progressChanged } = mergeMovieProgress(localProgress, incomingEntry);
+        const { merged: mergedProgress, changed: progressChanged } = isSeries
+            ? mergeSeriesProgress(current.progress, incomingProgress as Record<string, ProgressItem>)
+            : mergeMovieProgress(current.progress, incomingProgress as ProgressItem);
         if (!progressChanged && nextLastWatched === existingLastWatched) {
             skipped += 1;
             items.push({
@@ -193,16 +156,15 @@ export const mergeStremioImportIntoLibrary = (
             });
             continue;
         }
-        const completedAt = mergedProgress.watched
-            ? (current.completed_at || preview.lastWatched || new Date().toISOString())
-            : (mergedProgress.watched ? null : null);
         const updated: LibraryItem = {
             ...current,
             type: preview.type,
             last_watched: nextLastWatched || existingLastWatched,
             progress: mergedProgress,
             poster: current.poster || preview.poster,
-            completed_at: completedAt,
+            completed_at: isSeries
+                ? seriesCompletedAt(mergedProgress as Record<string, ProgressItem>, current)
+                : movieCompletedAt(mergedProgress as ProgressItem, current, preview),
             updated_at: new Date().toISOString(),
         };
         libraryById.set(preview.imdbId, updated);

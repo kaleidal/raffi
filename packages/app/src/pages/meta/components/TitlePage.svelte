@@ -9,13 +9,13 @@
     import {
         backgroundFailed,
         currentSeason,
+        episodeMenu,
         lastWatched,
         logoFailed,
         progressMap,
         seasons,
         seasonsArray,
     } from "../metaState";
-    import * as ProgressLogic from "../progressLogic";
     import type { EpisodeRef } from "../types";
     import MetaBackground from "./MetaBackground.svelte";
     import MetaHero from "./MetaHero.svelte";
@@ -80,7 +80,7 @@
                 currentSeason={$currentSeason}
                 progressMap={$progressMap}
                 onEpisodeClick={onPlay}
-                onEpisodeContextMenu={(detail) => ProgressLogic.handleEpisodeContextMenu(detail.event, detail.episode)}
+                onEpisodeContextMenu={({ event, episode }) => episodeMenu.set({ x: event.clientX, y: event.clientY, episode })}
             />
         </div>
     {/if}

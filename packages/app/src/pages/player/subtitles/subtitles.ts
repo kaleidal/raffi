@@ -1,6 +1,6 @@
 // Subtitle handling and parsing
 import { getAddons } from "../../../lib/db/db";
-import { offersResource } from "../../../lib/library/addonManifest";
+import { offersResource } from "../../../lib/library/addons/addonManifest";
 import type { ShowResponse } from "../../../lib/library/types/meta_types";
 import { embeddedSubtitlesFor } from "../../../lib/media/probe/streamInput";
 import type { Track } from "../types";
@@ -64,7 +64,6 @@ export async function createUploadedSubtitleTrack(file: File): Promise<Track> {
         lang: "und",
         url,
         isLocal: true,
-        format: extension,
     };
 }
 
@@ -77,37 +76,11 @@ export function releaseUploadedSubtitleUrls() {
     uploadedSubtitleUrls.clear();
 }
 
-export function parseVTTTime(timeStr: string): number | null {
-    const parts = timeStr.split(":");
-    let seconds = 0;
-
-    if (parts.length === 3) {
-        // HH:MM:SS.mmm
-        seconds += parseFloat(parts[0]) * 3600;
-        seconds += parseFloat(parts[1]) * 60;
-        seconds += parseFloat(parts[2]);
-    } else if (parts.length === 2) {
-        // MM:SS.mmm
-        seconds += parseFloat(parts[0]) * 60;
-        seconds += parseFloat(parts[1]);
-    } else {
-        return null;
-    }
-    return seconds;
-}
-
-export function parseSRTTime(timeStr: string): number | null {
-    const parts = timeStr.replace(",", ".").split(":");
-    let seconds = 0;
-
-    if (parts.length === 3) {
-        seconds += parseFloat(parts[0]) * 3600;
-        seconds += parseFloat(parts[1]) * 60;
-        seconds += parseFloat(parts[2]);
-    } else {
-        return null;
-    }
-    return seconds;
+/** "HH:MM:SS.mmm" or "MM:SS.mmm", with the comma SRT files have before the milliseconds. */
+function parseCueTime(text: string): number | null {
+    const parts = text.replace(",", ".").split(":").map(parseFloat);
+    if (parts.length < 2 || parts.length > 3) return null;
+    return parts.reduce((seconds, part) => seconds * 60 + part, 0);
 }
 
 function toPlainCueText(text: string): string {
@@ -138,72 +111,17 @@ function addTimedCue(track: TextTrack, start: number, end: number, text: string)
     }
 }
 
-export function parseAndAddCue(track: TextTrack, block: string) {
+function addCueBlock(track: TextTrack, block: string) {
     const lines = block
         .split("\n")
-        .map((l) => l.trim())
-        .filter((l) => l);
-    if (lines.length < 2) return;
+        .map((line) => line.trim())
+        .filter(Boolean);
+    const timingLine = lines.findIndex((line) => line.includes("-->"));
+    if (timingLine === -1) return;
 
-    let timingLineIdx = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (lines[i].includes("-->")) {
-            timingLineIdx = i;
-            break;
-        }
-    }
-
-    if (timingLineIdx === -1) return;
-
-    const timing = lines[timingLineIdx];
-    const text = lines.slice(timingLineIdx + 1).join("\n");
-
-    const [startStr, endStr] = timing.split("-->").map((s) => s.trim());
-    if (!startStr || !endStr) return;
-
-    const start = parseVTTTime(startStr);
-    const end = parseVTTTime(endStr);
-
-    if (start !== null && end !== null) {
-        addTimedCue(track, start, end, text);
-    }
-}
-
-export function parseAndAddSRTCue(track: TextTrack, block: string) {
-    const lines = block
-        .split("\n")
-        .map((l) => l.trim())
-        .filter((l) => l);
-
-    if (lines.length < 2) return;
-
-    let timingLineIdx = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (lines[i].includes("-->")) {
-            timingLineIdx = i;
-            break;
-        }
-    }
-
-    if (timingLineIdx === -1) {
-        return;
-    }
-
-    const timing = lines[timingLineIdx];
-    const textLines = lines.slice(timingLineIdx + 1);
-    const text = textLines.join("\n");
-
-    const [startStr, endStr] = timing.split("-->").map((s) => s.trim());
-    if (!startStr || !endStr) return;
-
-    const start = parseSRTTime(startStr);
-    const end = parseSRTTime(endStr);
-
-    if (start !== null && end !== null) {
-        addTimedCue(track, start, end, text);
-    } else {
-        console.warn("Failed to parse SRT timing:", timing);
-    }
+    const [start, end] = lines[timingLine].split("-->").map((time) => parseCueTime(time.trim().split(/\s/)[0]));
+    if (start === null || end === null) return;
+    addTimedCue(track, start, end, lines.slice(timingLine + 1).join("\n"));
 }
 
 export async function handleSubtitleSelect(track: Track, videoElem: HTMLVideoElement | null) {
@@ -234,21 +152,7 @@ export async function handleSubtitleSelect(track: Track, videoElem: HTMLVideoEle
         textTrack.mode = "hidden";
 
         try {
-            let response;
-            let isSrt = false;
-
-            if (track.format === "srt") {
-                isSrt = true;
-            }
-
-            if (track.isAddon || track.isLocal || track.url.startsWith("blob:")) {
-                response = await fetch(track.url, {
-                    signal: currentSubtitleAbort.signal,
-                });
-                isSrt =
-                    track.url.endsWith(".srt") ||
-                    track.url.includes("subencoding");
-            } else if (track.isEmbedded) {
+            if (track.isEmbedded) {
                 const subtitles = embeddedSubtitlesFor(track.url);
                 const number = track.embeddedTrack;
                 if (!subtitles || number == null) return;
@@ -261,13 +165,9 @@ export async function handleSubtitleSelect(track: Track, videoElem: HTMLVideoEle
                     { once: true },
                 );
                 return;
-            } else {
-                response = await fetch(track.url, {
-                    signal: currentSubtitleAbort.signal,
-                });
-                isSrt = false;
             }
 
+            const response = await fetch(track.url, { signal: currentSubtitleAbort.signal });
             if (!response.body) throw new Error("No response body");
 
             const reader = response.body.getReader();
@@ -295,19 +195,11 @@ export async function handleSubtitleSelect(track: Track, videoElem: HTMLVideoEle
                 }
 
                 for (const part of parts) {
-                    if (isSrt) {
-                        parseAndAddSRTCue(textTrack, part);
-                    } else {
-                        parseAndAddCue(textTrack, part);
-                    }
+                    addCueBlock(textTrack, part);
                 }
             }
             if (buffer.trim()) {
-                if (isSrt) {
-                    parseAndAddSRTCue(textTrack, buffer);
-                } else {
-                    parseAndAddCue(textTrack, buffer);
-                }
+                addCueBlock(textTrack, buffer);
             }
         } catch (err: any) {
             if (err.name !== "AbortError") {

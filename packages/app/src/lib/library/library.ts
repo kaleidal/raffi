@@ -1,6 +1,6 @@
 import type { ShowResponse } from "./types/meta_types";
 import type { PopularTitleMeta } from "./types/popular_types";
-import { addonSupportsMeta, normalizeAddonBaseUrl, type CatalogType } from "./addonManifest";
+import { addonSupportsMeta, normalizeAddonBaseUrl, type CatalogType } from "./addons/addonManifest";
 import { getAddons, type Addon } from "../db/db";
 
 export const CINEMETA_BASE_URL = "https://v3-cinemeta.strem.io";

@@ -1,27 +1,12 @@
-import type { Addon } from "../db/db";
-import { sanitizeCatalogTitles } from "./catalogQuality";
-import type { PopularTitleMeta } from "./types/popular_types";
+import type { Addon } from "../../db/db";
+import { sanitizeCatalogTitles } from "../catalogQuality";
+import { normalizeAddonBaseUrl, type CatalogType } from "./addonManifest";
+import { catalogExtras, extrasPath, requiredExtras, sortedExtras, type ManifestCatalog } from "./catalogExtras";
+import type { PopularTitleMeta } from "../types/popular_types";
 
 const DEFAULT_SECTION_LIMIT = 12;
 const DEFAULT_ITEMS_PER_SECTION = 20;
 const REQUEST_TIMEOUT_MS = 9000;
-
-type ManifestExtraProp = {
-    name?: string;
-    isRequired?: boolean;
-    options?: string[];
-};
-
-type ManifestCatalog = {
-    id?: string;
-    type?: string;
-    name?: string;
-    extra?: ManifestExtraProp[];
-    extraRequired?: string[];
-    extraSupported?: string[];
-};
-
-type CatalogType = "movie" | "series";
 
 type PlannedCatalog = {
     key: string;
@@ -58,83 +43,16 @@ export type HeroCatalogSourceOption = {
     }[];
 };
 
-function normalizeAddonBaseUrl(transportUrl: string) {
-    return (transportUrl || "")
-        .trim()
-        .replace(/\/?manifest\.json$/i, "")
-        .replace(/\/+$/, "");
-}
-
 function isSupportedCatalogType(type: string): type is CatalogType {
     return type === "movie" || type === "series";
 }
 
-function getCatalogExtraProps(catalog: ManifestCatalog): ManifestExtraProp[] {
-    if (Array.isArray(catalog.extra)) {
-        return catalog.extra.filter((item) => Boolean(item?.name));
-    }
-
-    const supported = Array.isArray(catalog.extraSupported)
-        ? catalog.extraSupported.filter(Boolean)
-        : [];
-    const required = new Set(
-        Array.isArray(catalog.extraRequired)
-            ? catalog.extraRequired.filter(Boolean)
-            : [],
-    );
-
-    return supported.map((name) => ({
-        name,
-        isRequired: required.has(name),
-        options: [],
-    }));
-}
-
-function sortExtraEntries(entries: Array<[string, string]>) {
-    return entries.sort((a, b) => a[0].localeCompare(b[0]));
-}
-
-function resolveCatalogDefaultExtra(
-    catalog: ManifestCatalog,
-): { extra: Record<string, string>; extraKey: string } | null {
-    const extras = getCatalogExtraProps(catalog);
-    if (extras.length === 0) {
-        return { extra: {}, extraKey: "" };
-    }
-
-    const resolved: Record<string, string> = {};
-
-    for (const extra of extras) {
-        const name = String(extra.name ?? "").trim();
-        if (!name || !extra.isRequired) continue;
-
-        if (name === "search") {
-            return null;
-        }
-
-        const firstOption =
-            Array.isArray(extra.options) && extra.options.length > 0
-                ? String(extra.options[0] ?? "").trim()
-                : "";
-
-        if (firstOption) {
-            resolved[name] = firstOption;
-            continue;
-        }
-
-        if (name === "skip") {
-            resolved[name] = "0";
-            continue;
-        }
-
-        return null;
-    }
-
-    const entries = sortExtraEntries(Object.entries(resolved));
-    return {
-        extra: Object.fromEntries(entries),
-        extraKey: entries.map(([key, value]) => `${key}=${value}`).join("&"),
-    };
+/** A catalog that has to be searched isn't one to browse. */
+function resolveCatalogDefaultExtra(catalog: ManifestCatalog) {
+    const extras = catalogExtras(catalog);
+    if (extras.some(({ name, isRequired }) => name === "search" && isRequired)) return null;
+    const extra = requiredExtras(extras);
+    return extra && { extra, extraKey: sortedExtras(extra).map(([key, value]) => `${key}=${value}`).join("&") };
 }
 
 function buildCatalogTitle(catalog: ManifestCatalog) {
@@ -186,24 +104,6 @@ function toPopularMeta(item: any, fallbackType: string): PopularTitleMeta | null
     };
 }
 
-function buildCatalogExtraPath(extra: Record<string, string>) {
-    const entries = sortExtraEntries(
-        Object.entries(extra).filter(
-            ([key, value]) =>
-                String(key).trim().length > 0 &&
-                String(value).trim().length > 0,
-        ),
-    );
-
-    if (entries.length === 0) return "";
-    return entries
-        .map(
-            ([key, value]) =>
-                `/${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
-        )
-        .join("");
-}
-
 async function fetchCatalog(
     baseUrl: string,
     type: string,
@@ -214,7 +114,7 @@ async function fetchCatalog(
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-        const extraPath = buildCatalogExtraPath(extra);
+        const extraPath = extrasPath(extra);
         const url = `${baseUrl}/catalog/${encodeURIComponent(type)}/${encodeURIComponent(catalogId)}${extraPath}.json`;
         const response = await fetch(url, {
             signal: controller.signal,

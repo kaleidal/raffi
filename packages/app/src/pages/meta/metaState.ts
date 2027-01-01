@@ -1,5 +1,5 @@
 import { writable } from "svelte/store";
-import type { Episode, ShowResponse } from "../../lib/library/types/meta_types";
+import type { ShowResponse } from "../../lib/library/types/meta_types";
 import type { Addon } from "../../lib/db/db";
 import type { Stream } from "../../lib/streams/types";
 import type { ProgressMap } from "../../lib/library/types/progress";
@@ -39,14 +39,11 @@ export const streamsToReopen = writable<{ imdbId: string; episode: EpisodeRef } 
 
 export const showTorrentWarning = writable<boolean>(false);
 export const pendingTorrentStream = writable<Stream | null>(null);
-export const showEpisodeContextMenu = writable<boolean>(false);
-export const contextMenuPos = writable<{ x: number; y: number }>({ x: 0, y: 0 });
+/** The episode whose right-click menu is open, and where. */
+export const episodeMenu = writable<{ x: number; y: number; episode: EpisodeRef } | null>(null);
 
-export const contextEpisode = writable<Episode | null>(null);
-
-
-// Reset function
-export function resetMetaState() {
+/** Clears what belongs to the title itself, before another one loads. */
+export function resetTitle() {
     loadedMeta.set(false);
     metaData.set(null);
     metaLoadError.set(null);
@@ -57,6 +54,10 @@ export function resetMetaState() {
     seasons.set(0);
     seasonsArray.set([]);
     currentSeason.set(1);
+}
+
+export function resetMetaState() {
+    resetTitle();
     selectedEpisode.set(null);
     streams.set([]);
     loadingStreams.set(false);
@@ -70,7 +71,5 @@ export function resetMetaState() {
 
     showTorrentWarning.set(false);
     pendingTorrentStream.set(null);
-    showEpisodeContextMenu.set(false);
-    contextMenuPos.set({ x: 0, y: 0 });
-    contextEpisode.set(null);
+    episodeMenu.set(null);
 }

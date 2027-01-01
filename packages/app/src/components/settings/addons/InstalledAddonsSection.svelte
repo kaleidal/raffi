@@ -12,7 +12,7 @@
 		formatResourceName,
 		normalizeTransportUrl,
 	} from "./addonsShared";
-	import { offersResource, resourceNames } from "../../../lib/library/addonManifest";
+	import { offersResource, resourceNames } from "../../../lib/library/addons/addonManifest";
 
 	let addonsList = $state.raw<Addon[]>([]);
 	let newAddonUrl = $state("");

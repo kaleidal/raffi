@@ -138,4 +138,4 @@ function createLiveProxyHandler({ protocol, session, logToFile }) {
   });
 }
 
-module.exports = { LIVE_SCHEME, livePrivilegedScheme, createLiveProxyHandler };
+module.exports = { livePrivilegedScheme, createLiveProxyHandler };

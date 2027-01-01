@@ -1,6 +1,6 @@
-import { deleteTraktIntegration, getTraktIntegration, saveTraktIntegration } from "./db";
-import { HttpError, optionalString } from "./http";
-import { getSyncDatabase } from "./d1Session";
+import { deleteTraktIntegration, getTraktIntegration, saveTraktIntegration } from "./integration";
+import { HttpError, optionalString } from "../http";
+import { getSyncDatabase } from "../data/d1Session";
 
 export const TRAKT_API_BASE_URL = "https://api.trakt.tv";
 const TRAKT_AUTHORIZE_URL = "https://trakt.tv/oauth/authorize";

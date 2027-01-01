@@ -1,9 +1,7 @@
 import { get } from "svelte/store";
 import { updateLibraryProgress } from "../../lib/db/db";
-import {
-    progressMap, selectedEpisode, metaData, showEpisodeContextMenu,
-    contextMenuPos, contextEpisode
-} from "./metaState";
+import { metaData, progressMap, selectedEpisode } from "./metaState";
+import type { EpisodeRef } from "./types";
 
 import type { ProgressMap, ProgressItem, SeriesProgress } from "../../lib/library/types/progress";
 import type { Episode } from "../../lib/library/types/meta_types";
@@ -125,213 +123,22 @@ export const handleProgress = async (time: number, duration: number, imdbID: str
     }
 };
 
-export const handleEpisodeContextMenu = (e: MouseEvent, episode: Episode) => {
-    const target = e.currentTarget as HTMLElement | null;
-    const container = document.querySelector(
-        "[data-scroll-container]",
-    ) as HTMLElement | null;
-    if (target && container) {
-        const menuWidth = 200;
-        const menuHeight = 260;
-        const minX = 16;
-        const maxX = window.innerWidth - menuWidth - 16;
-        const minY = 16;
-        const maxY = window.innerHeight - menuHeight - 16;
-        const desiredX = e.clientX + 8;
-        const desiredY = e.clientY;
-        const fitsRight = desiredX <= maxX;
-
-        if (!fitsRight) {
-            const leftOffset = Math.max(minX, e.clientX - menuWidth - 8);
-            contextMenuPos.set({
-                x: leftOffset,
-                y: Math.max(minY, Math.min(desiredY, maxY)),
-            });
-        } else {
-            contextMenuPos.set({
-                x: Math.max(minX, Math.min(desiredX, maxX)),
-                y: Math.max(minY, Math.min(desiredY, maxY)),
-            });
-        }
-    } else {
-        contextMenuPos.set({ x: e.clientX, y: e.clientY });
-    }
-
-    contextEpisode.set(episode);
-    showEpisodeContextMenu.set(true);
-};
-
-
-export const handleContextMarkWatched = async (imdbID: string) => {
-    const episode = get(contextEpisode);
-    if (!episode || !imdbID) return;
-
-    const key = `${episode.season}:${episode.episode}`;
-    const currentMap = get(progressMap) as SeriesProgress;
-    const duration = currentMap[key]?.duration || 0;
-
-    currentMap[key] = {
-        time: duration,
-        duration: duration,
-        watched: true,
-        updatedAt: Date.now(),
-    };
-
-    progressMap.set(currentMap);
-
+async function saveEpisodes(imdbId: string, episodes: EpisodeRef[], watched: boolean) {
     const data = get(metaData);
-    if (data) {
-        const completed = determineCompletion(
-            data.meta.type,
-            currentMap,
-            data.meta.videos,
-        );
-        await updateLibraryProgress(
-            imdbID,
-            currentMap,
-            data.meta.type,
-            completed,
-        );
+    if (!data) return;
+    const progress = { ...(get(progressMap) as SeriesProgress) };
+    const updatedAt = Date.now();
+    for (const { season, episode } of episodes) {
+        const key = `${season}:${episode}`;
+        const duration = progress[key]?.duration ?? 0;
+        progress[key] = { time: watched ? duration : 0, duration, watched, updatedAt };
     }
-};
+    progressMap.set(progress);
+    const { type, videos } = data.meta;
+    await updateLibraryProgress(imdbId, progress, type, determineCompletion(type, progress, videos));
+}
 
-export const handleContextMarkUnwatched = async (imdbID: string) => {
-    const episode = get(contextEpisode);
-    if (!episode || !imdbID) return;
+export const markEpisode = (imdbId: string, episode: EpisodeRef, watched: boolean) => saveEpisodes(imdbId, [episode], watched);
 
-    const key = `${episode.season}:${episode.episode}`;
-    const currentMap = get(progressMap) as SeriesProgress;
-
-    currentMap[key] = {
-        ...currentMap[key],
-        time: 0,
-        watched: false,
-        updatedAt: Date.now(),
-    };
-
-    progressMap.set(currentMap);
-
-    const data = get(metaData);
-    if (data) {
-        const completed = determineCompletion(
-            data.meta.type,
-            currentMap,
-            data.meta.videos,
-        );
-        await updateLibraryProgress(
-            imdbID,
-            currentMap,
-            data.meta.type,
-            completed ? true : false,
-        );
-    }
-};
-
-export const handleContextResetProgress = async (imdbID: string) => {
-    const episode = get(contextEpisode);
-    if (!episode || !imdbID) return;
-
-    const key = `${episode.season}:${episode.episode}`;
-    const currentMap = { ...(get(progressMap) as SeriesProgress) };
-
-    const existing = currentMap[key];
-    if (existing) {
-        currentMap[key] = {
-            ...existing,
-            time: 0,
-            watched: false,
-            updatedAt: Date.now(),
-        };
-        progressMap.set(currentMap);
-
-        const data = get(metaData);
-        if (data) {
-            const completed = determineCompletion(
-                data.meta.type,
-                currentMap,
-                data.meta.videos,
-            );
-            await updateLibraryProgress(
-                imdbID,
-                currentMap,
-                data.meta.type,
-                completed,
-            );
-        }
-    }
-};
-
-export const handleContextMarkSeasonWatched = async (imdbID: string) => {
-    const episode = get(contextEpisode);
-    const data = get(metaData);
-    if (!episode || !imdbID || !data) return;
-
-    const season = episode.season;
-    const episodesInSeason = data.meta.videos.filter(
-        (v) => v.season === season,
-    );
-
-    const currentMap = get(progressMap) as SeriesProgress;
-
-    for (const ep of episodesInSeason) {
-        const key = `${ep.season}:${ep.episode}`;
-        const duration = currentMap[key]?.duration || 0;
-
-        currentMap[key] = {
-            time: duration,
-            duration: duration,
-            watched: true,
-            updatedAt: Date.now(),
-        };
-    }
-
-    progressMap.set(currentMap);
-    const completed = determineCompletion(
-        data.meta.type,
-        currentMap,
-        data.meta.videos,
-    );
-    await updateLibraryProgress(
-        imdbID,
-        currentMap,
-        data.meta.type,
-        completed,
-    );
-};
-
-export const handleContextMarkSeasonUnwatched = async (imdbID: string) => {
-    const episode = get(contextEpisode);
-    const data = get(metaData);
-    if (!episode || !imdbID || !data) return;
-
-    const season = episode.season;
-    const episodesInSeason = data.meta.videos.filter(
-        (v) => v.season === season,
-    );
-
-    const currentMap = get(progressMap) as SeriesProgress;
-
-    for (const ep of episodesInSeason) {
-        const key = `${ep.season}:${ep.episode}`;
-
-        currentMap[key] = {
-            ...currentMap[key],
-            time: 0,
-            watched: false,
-            updatedAt: Date.now(),
-        };
-    }
-
-    progressMap.set(currentMap);
-    const completed = determineCompletion(
-        data.meta.type,
-        currentMap,
-        data.meta.videos,
-    );
-    await updateLibraryProgress(
-        imdbID,
-        currentMap,
-        data.meta.type,
-        completed,
-    );
-};
+export const markSeason = (imdbId: string, season: number, watched: boolean) =>
+    saveEpisodes(imdbId, get(metaData)?.meta.videos.filter((video) => video.season === season) ?? [], watched);

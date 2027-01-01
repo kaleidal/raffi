@@ -1,81 +1,11 @@
-import { HttpError, optionalString } from "./http";
-import type { Addon, JsonValue, LibraryItem, List, ListItem, SyncPayload, SyncSection } from "./types";
+import { HttpError, optionalString } from "../http";
+import type { Addon, JsonValue, LibraryItem, List, ListItem, SyncPayload, SyncSection } from "../types";
 import type { SyncD1Database } from "./d1Session";
 import { applySyncState } from "./db";
-
-type AddonRow = {
-  user_id: string;
-  added_at: string;
-  transport_url: string;
-  manifest: string;
-  flags: string | null;
-  addon_id: string;
-  position: number | null;
-  updated_at: string;
-};
-
-type LibraryRow = {
-  user_id: string;
-  imdb_id: string;
-  progress: string;
-  last_watched: string;
-  completed_at: string | null;
-  type: string;
-  shown: number;
-  poster: string | null;
-  updated_at: string;
-};
-
-type ListRow = {
-  user_id: string;
-  list_id: string;
-  created_at: string;
-  name: string;
-  position: number;
-  updated_at: string;
-};
-
-const nowIso = () => new Date().toISOString();
-
-const parseStoredJson = (value: string | null | undefined, fallback: JsonValue): JsonValue => {
-  if (typeof value !== "string" || value.length === 0) return fallback;
-  try {
-    return JSON.parse(value) as JsonValue;
-  } catch {
-    return fallback;
-  }
-};
+import { nowIso, toAddon, toInteger, toLibraryItem, type AddonRow, type LibraryRow, type ListRow } from "./rows";
 
 const toJsonValue = (value: unknown, fallback: JsonValue = null): JsonValue =>
   value === undefined ? fallback : value as JsonValue;
-
-const toInteger = (value: unknown, fallback = 0) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? Math.trunc(parsed) : fallback;
-};
-
-const toAddon = (row: AddonRow): Addon => ({
-  user_id: row.user_id,
-  added_at: row.added_at,
-  transport_url: row.transport_url,
-  manifest: parseStoredJson(row.manifest, {}),
-  flags: parseStoredJson(row.flags, null),
-  addon_id: row.addon_id,
-  position: row.position ?? undefined,
-  updated_at: row.updated_at,
-});
-
-const toLibraryItem = (row: LibraryRow): LibraryItem => ({
-  user_id: row.user_id,
-  imdb_id: row.imdb_id,
-  progress: parseStoredJson(row.progress, null),
-  last_watched: row.last_watched,
-  completed_at: row.completed_at,
-  type: row.type,
-  shown: row.shown !== 0,
-  poster: row.poster ?? undefined,
-  updated_at: row.updated_at,
-});
 
 const emptySyncPayload = (): SyncPayload => ({
   addons: [],

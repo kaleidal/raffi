@@ -63,8 +63,6 @@
    */
   font-size: 16px;
   --raffi-page-gutter: clamp(16px, 2.6vw, 50px);
-  --raffi-control: clamp(44px, 3.4vw, 60px);
-  --raffi-icon: clamp(20px, 1.55vw, 28px);
   --raffi-modal-gutter: clamp(12px, 3vw, 48px);
 }
 
@@ -95,26 +93,22 @@ body {
   overflow-x: hidden;
 }
 
-button:not(:disabled),
-.pressable {
+button:not(:disabled) {
   transition-property: background-color, border-color, color, opacity, box-shadow, transform, translate, scale, rotate;
   transition-duration: 140ms;
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-button:not(:disabled):active,
-.pressable:active {
+button:not(:disabled):active {
   scale: 0.96;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button:not(:disabled),
-  .pressable {
+  button:not(:disabled) {
     transition-duration: 0ms;
   }
 
-  button:not(:disabled):active,
-  .pressable:active {
+  button:not(:disabled):active {
     scale: 1;
   }
 }
@@ -206,11 +200,6 @@ textarea:focus-visible,
 
 .tv-ring.rounded-full:focus::after {
   border-radius: 9999px;
-}
-
-/* Blur can't see the native video beneath the page, so the player panel needs real contrast. */
-:root[data-platform="tv"] .player-controls-surface {
-  background-color: rgb(0 0 0 / 0.55);
 }
 
 /* Rows follow the remote's focus, so the mouse arrows at their edges would only get in the way. */

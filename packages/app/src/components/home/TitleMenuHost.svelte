@@ -1,5 +1,6 @@
 <script lang="ts">
-    import TitleContextMenu from "./context_menus/TitleContextMenu.svelte";
+    import { Film, Plus } from "@lucide/svelte";
+    import ContextMenu from "../common/menu/ContextMenu.svelte";
     import ListsPopup from "../meta/modals/ListsPopup.svelte";
     import TrailerModal from "../meta/modals/TrailerModal.svelte";
     import { titleMenu, type TitleMenuTarget } from "../../lib/titles/menu";
@@ -14,13 +15,14 @@
 </script>
 
 {#if $titleMenu}
-    <TitleContextMenu
+    <ContextMenu
         x={$titleMenu.x}
         y={$titleMenu.y}
-        showTrailer={Boolean($titleMenu.trailerId)}
+        items={[
+            ...($titleMenu.trailerId ? [{ label: "View Trailer", icon: Film, run: () => (showTrailer = true) }] : []),
+            { label: "Add to List", icon: Plus, run: () => (showLists = true) },
+        ]}
         onClose={() => titleMenu.set(null)}
-        onAddToList={() => (showLists = true)}
-        onViewTrailer={() => (showTrailer = true)}
     />
 {/if}
 

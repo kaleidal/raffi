@@ -23,8 +23,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
         ipcRenderer.invoke('SHOW_CONFIRM_DIALOG', { message, title }),
     showAlertDialog: (message, title) =>
         ipcRenderer.invoke('SHOW_ALERT_DIALOG', { message, title }),
-    showSelectDialog: (message, title, options) =>
-        ipcRenderer.invoke('SHOW_SELECT_DIALOG', { message, title, options }),
     fetchIntroDbSegments: (imdbId, season, episode) =>
         ipcRenderer.invoke('INTRODB_FETCH_SEGMENTS', { imdbId, season, episode }),
     localLibrary: {

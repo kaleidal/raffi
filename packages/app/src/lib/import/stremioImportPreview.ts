@@ -1,6 +1,6 @@
 import type { Addon } from "../db/types";
 import type { StremioAddonDescriptor } from "./stremioAddons";
-import { offersSupportedResource, resourceNames } from "../library/addonManifest";
+import { offersSupportedResource, resourceNames } from "../library/addons/addonManifest";
 import { normalizeStremioTransportUrl } from "./stremioAddons";
 import type { StremioImportPreviewItem } from "./stremioLibrary/types";
 

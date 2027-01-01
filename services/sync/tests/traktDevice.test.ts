@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { deviceSignInState } from "../src/traktDevice";
+import { deviceSignInState } from "../src/trakt/traktDevice";
 
 describe("Trakt device sign-in", () => {
   test("keeps waiting until Trakt says the code is finished", () => {

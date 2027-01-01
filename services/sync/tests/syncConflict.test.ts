@@ -1,6 +1,6 @@
 import { Database, type SQLQueryBindings } from "bun:sqlite";
 import { beforeEach, describe, expect, test } from "bun:test";
-import { applySyncState, getState } from "../src/db";
+import { applySyncState, getState } from "../src/data/db";
 import type { JsonValue, LibraryItem, SyncPayload } from "../src/types";
 
 class TestPreparedStatement {

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { fade } from "svelte/transition";
-    import WatchingContextMenu from "../context_menus/WatchingContextMenu.svelte";
+    import ContextMenu, { type MenuItem } from "../../common/menu/ContextMenu.svelte";
     import {
         hideFromContinueWatching,
         forgetProgress,
@@ -10,7 +10,7 @@
     import { getPrimaryTrailerId } from "../../../lib/home/trailers";
 
     import { onDestroy, tick } from "svelte";
-    import { ChevronDown, ChevronLeft, ChevronRight } from "@lucide/svelte";
+    import { ChevronDown, ChevronLeft, ChevronRight, Film, Info, ListVideo, Plus, Trash, X } from "@lucide/svelte";
     import PosterImage from "./PosterImage.svelte";
     import { resumePoint, type WatchingItem } from "../../../lib/home/continueWatching";
     import { chooseSource, openTitlePage, playTitle, type TitleRef } from "../../../lib/titles/actions";
@@ -68,6 +68,18 @@
     async function drop(remove: (imdbId: string) => Promise<void>, imdbId: string) {
         await remove(imdbId);
         continueWatchingMeta = continueWatchingMeta.filter((item) => item.meta.imdb_id !== imdbId);
+    }
+
+    function menuFor(item: WatchingItem): MenuItem[] {
+        const { imdb_id: imdbId } = item.meta;
+        return [
+            { label: "Details", icon: Info, run: () => openTitlePage(titleOf(item)) },
+            { label: "Choose Source", icon: ListVideo, run: () => chooseSource(titleOf(item), resumePoint(item).episode) },
+            { label: "Remove", icon: X, run: () => void drop(hideFromContinueWatching, imdbId) },
+            ...(trailerId ? [{ label: "View Trailer", icon: Film, run: () => (showTrailerModal = true) }] : []),
+            { label: "Add to List", icon: Plus, run: () => (showListsPopup = true) },
+            { label: "Forget", icon: Trash, danger: true, run: () => void drop(forgetProgress, imdbId) },
+        ];
     }
 
     function updateScrollButtons() {
@@ -131,19 +143,7 @@
 <svelte:window onresize={scheduleLayoutUpdate} />
 
 {#if showContextMenu && selected}
-    {@const item = selected}
-    <WatchingContextMenu
-        x={contextMenuX}
-        y={contextMenuY}
-        showTrailer={Boolean(trailerId)}
-        onClose={() => (showContextMenu = false)}
-        onDetails={() => openTitlePage(titleOf(item))}
-        onChooseSource={() => chooseSource(titleOf(item), resumePoint(item).episode)}
-        onRemove={() => void drop(hideFromContinueWatching, item.meta.imdb_id)}
-        onForget={() => void drop(forgetProgress, item.meta.imdb_id)}
-        onAddToList={() => (showListsPopup = true)}
-        onViewTrailer={() => (showTrailerModal = true)}
-    />
+    <ContextMenu x={contextMenuX} y={contextMenuY} items={menuFor(selected)} onClose={() => (showContextMenu = false)} />
 {/if}
 
 {#if selected}

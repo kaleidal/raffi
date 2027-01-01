@@ -1,5 +1,5 @@
 import type { Addon, AddonManifest } from "../db/types";
-import { addonIdFor, offersSupportedResource } from "../library/addonManifest";
+import { addonIdFor, offersSupportedResource } from "../library/addons/addonManifest";
 
 
 export interface StremioAddonDescriptor {

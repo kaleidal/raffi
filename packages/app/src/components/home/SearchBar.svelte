@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, untrack, type Snippet } from "svelte";
-    import { Search, Mic } from "@lucide/svelte";
+    import { Search, Mic, Plus } from "@lucide/svelte";
     import type { SearchTitleResult } from "../../lib/library/titleSearch";
     import { TitleSearch } from "../../lib/library/titleSearchSession.svelte";
     import { findCorrectedTitleType } from "../../lib/library/titleType";
@@ -10,7 +10,7 @@
     import { channelQuery } from "../../lib/live/library";
     import { fade } from "svelte/transition";
     import { portalToBody } from "../common/portal";
-    import TitleContextMenu from "./context_menus/TitleContextMenu.svelte";
+    import ContextMenu from "../common/menu/ContextMenu.svelte";
     import ListsPopup from "../meta/modals/ListsPopup.svelte";
     import HeaderActions from "./header/HeaderActions.svelte";
     import RaffiMark from "../common/RaffiMark.svelte";
@@ -225,8 +225,6 @@
     });
 
     async function handleAddToList() {
-        showContextMenu = false;
-
         const correctedType = await findCorrectedTitleType(
             selectedImdbId,
             selectedType,
@@ -363,11 +361,11 @@
     </div>
 
     {#if showContextMenu}
-        <TitleContextMenu
+        <ContextMenu
             x={contextMenuX}
             y={contextMenuY}
+            items={[{ label: "Add to List", icon: Plus, run: () => void handleAddToList() }]}
             onClose={() => (showContextMenu = false)}
-            onAddToList={handleAddToList}
         />
     {/if}
 

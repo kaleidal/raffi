@@ -17,8 +17,8 @@ describe("uploaded subtitles", () => {
             "English.vtt",
         );
 
-        expect((await createUploadedSubtitleTrack(srt)).format).toBe("srt");
-        expect((await createUploadedSubtitleTrack(vtt)).format).toBe("vtt");
+        expect((await createUploadedSubtitleTrack(srt)).label).toBe("English.SRT");
+        expect((await createUploadedSubtitleTrack(vtt)).label).toBe("English.vtt");
     });
 
     test("rejects unsupported or cue-less files", async () => {

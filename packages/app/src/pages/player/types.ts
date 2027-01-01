@@ -27,7 +27,6 @@ export interface Track {
     isEmbedded?: boolean;
     /** Matroska track number of an embedded subtitle track. */
     embeddedTrack?: number;
-    format?: "vtt" | "srt";
 }
 
 export interface SessionData {
