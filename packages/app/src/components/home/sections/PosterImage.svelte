@@ -5,7 +5,8 @@
         src = null,
         title = null,
         alt = "Poster",
-    }: { src?: string | null; title?: string | null; alt?: string } = $props();
+        loading = "lazy",
+    }: { src?: string | null; title?: string | null; alt?: string; loading?: "lazy" | "eager" } = $props();
 
     let loadedSrc = $state<string | null>(null);
     let failedSrc = $state<string | null>(null);
@@ -27,7 +28,7 @@
             alt={alt}
             width="300"
             height="450"
-            loading="lazy"
+            {loading}
             decoding="async"
             draggable="false"
             class="block h-full w-full object-cover opacity-0 transition-opacity duration-300 ease-out {loaded ? 'opacity-100' : ''}"

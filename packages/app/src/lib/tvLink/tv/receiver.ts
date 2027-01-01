@@ -42,10 +42,15 @@ function listen(name: string) {
 		shareNowPlaying(),
 		shareTextField(),
 		onStateChange(tell),
-		openLocalServer(name, accountKey, (address) => {
-			directOffer = { type: "direct", address, key: accountKey };
-			tell(directOffer);
-		}),
+		openLocalServer(
+			name,
+			accountKey,
+			(address) => {
+				directOffer = { type: "direct", address, key: accountKey };
+				tell(directOffer);
+			},
+			runCommand,
+		),
 		relay.stop,
 	];
 	return () => closers.forEach((close) => close());

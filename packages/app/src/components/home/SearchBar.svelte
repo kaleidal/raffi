@@ -1,13 +1,8 @@
 <script lang="ts">
     import { onMount, untrack, type Snippet } from "svelte";
     import { Search, Mic } from "@lucide/svelte";
-    import {
-        mergeSearchRows,
-        searchAddonTitlesSplit,
-        searchTitlesSplit,
-        type SearchTitleResult,
-        type SplitSearchResults,
-    } from "../../lib/library/titleSearch";
+    import type { SearchTitleResult } from "../../lib/library/titleSearch";
+    import { TitleSearch } from "../../lib/library/titleSearchSession.svelte";
     import { findCorrectedTitleType } from "../../lib/library/titleType";
     import { router } from "../../lib/stores/router";
     import { isTvPlatform } from "../../lib/shell/platform";
@@ -36,12 +31,9 @@
         leading,
     }: { absolute?: boolean; onLogoClick?: () => void; leading?: Snippet } = $props();
 
-    let searchQuery = $state("");
-    let searchResults = $state.raw<SplitSearchResults>({ movies: [], series: [] });
-    let searchTimeout: any;
+    const search = new TitleSearch();
     let searchArea: HTMLDivElement | null = null;
     let showSearchResults = $state(false);
-    let loading = $state(false);
     let commandHint = $state("");
     let linkResult = $state.raw<LinkResult>();
     let searchBarPositionPreference = $state<HomeSearchBarPosition>(HOME_SEARCH_BAR_POSITION_AUTO);
@@ -110,13 +102,11 @@
     };
 
     const handleCommandEnter = () => {
-        const trimmed = searchQuery.trim();
+        const trimmed = search.query.trim();
         if (!trimmed.startsWith("/")) return false;
         const handled = runCommand(trimmed);
-        searchQuery = "";
-        searchResults = { movies: [], series: [] };
+        search.search("");
         showSearchResults = false;
-        loading = false;
         return handled;
     };
 
@@ -132,79 +122,10 @@
     }
 
     function runSearch(query: string) {
-        searchQuery = query;
         commandHint = "";
-
-        clearTimeout(searchTimeout);
-        if (!query.trim()) {
-            searchResults = { movies: [], series: [] };
-            showSearchResults = false;
-            loading = false;
-            return;
-        }
-
-        if (query.trim().startsWith("/")) {
-            showSearchResults = false;
-            loading = false;
-            return;
-        }
-
-        if (parsePlayableLink(query)) {
-            showSearchResults = true;
-            loading = false;
-            return;
-        }
-
-        loading = true;
-        showSearchResults = true;
-
-        searchTimeout = setTimeout(async () => {
-            const trimmed = query.trim();
-            try {
-                const nextResults = await searchTitlesSplit(trimmed);
-                if (searchQuery.trim() !== trimmed) return;
-                searchResults = nextResults;
-                // Non-blocking addon search enrichment.
-                void searchAddonTitlesSplit(trimmed)
-                    .then((addonResults) => {
-                        if (searchQuery.trim() !== trimmed) return;
-                        if (
-                            addonResults.movies.length === 0 &&
-                            addonResults.series.length === 0
-                        ) {
-                            return;
-                        }
-                        const merged: SplitSearchResults = {
-                            movies: mergeSearchRows(
-                                searchResults.movies,
-                                addonResults.movies,
-                            ),
-                            series: mergeSearchRows(
-                                searchResults.series,
-                                addonResults.series,
-                            ),
-                        };
-                        if (
-                            merged.movies.length === searchResults.movies.length &&
-                            merged.series.length === searchResults.series.length
-                        ) {
-                            return;
-                        }
-                        searchResults = merged;
-                    })
-                    .catch((error) => {
-                        console.error("Addon search enrichment failed", error);
-                    });
-            } catch (e) {
-                console.error("Search failed", e);
-                if (searchQuery.trim() !== trimmed) return;
-                searchResults = { movies: [], series: [] };
-            } finally {
-                if (searchQuery.trim() === trimmed) {
-                    loading = false;
-                }
-            }
-        }, 500);
+        search.search(query);
+        const trimmed = query.trim();
+        showSearchResults = Boolean(trimmed) && !trimmed.startsWith("/");
     }
 
     const handleSearchKeydown = (event: KeyboardEvent) => {
@@ -214,7 +135,7 @@
             linkResult?.activate();
             return;
         }
-        if (searchQuery.trim().startsWith("/")) {
+        if (search.query.trim().startsWith("/")) {
             event.preventDefault();
             handleCommandEnter();
         }
@@ -254,9 +175,9 @@
         "bg-transparent text-ink/85 text-center px-[clamp(20px,2vw,40px)] w-full min-w-0 text-[clamp(18px,1.5vw,28px)] font-normal outline-none focus:outline-none focus:ring-0 transition-[font-size,padding] duration-300";
 
     const channelMode = $derived($router.page === "live");
-    const link = $derived(channelMode ? null : parsePlayableLink(searchQuery));
-    const totalSearchResults = $derived(searchResults.movies.length + searchResults.series.length);
-    /** On TV the bar stays in the header, where it neither covers the rows nor catches the remote's Down key. */
+    const link = $derived(channelMode ? null : parsePlayableLink(search.query));
+    const totalSearchResults = $derived(search.results.movies.length + search.results.series.length);
+    /** On TV the bar is only part of Live, and stays in its header. */
     const searchDockBottom = $derived(
         !isTvPlatform &&
             (portraitLayout ||
@@ -287,9 +208,7 @@
         ) as HTMLElement | null;
         updateAutoDockPosition();
         const scrollTarget = scrollContainer ?? window;
-        if (!isTvPlatform) {
-            scrollTarget.addEventListener("scroll", updateAutoDockPosition, { passive: true });
-        }
+        scrollTarget.addEventListener("scroll", updateAutoDockPosition, { passive: true });
         window.addEventListener(
             HOME_SEARCH_BAR_POSITION_CHANGED_EVENT,
             refreshSearchBarPositionPreference,
@@ -320,24 +239,26 @@
 </script>
 
 <div
-    data-tv-pinned={portalSearchDock ? "" : undefined}
     class="{absolute
         ? 'absolute'
         : 'relative'} {homeOverlayMode ? 'scheme-dark' : ''} top-0 left-0 w-full p-[clamp(24px,2.7vw,50px)] flex flex-row justify-between items-center z-50"
 >
-    <button
-        class="hover:opacity-80 transition-opacity"
-        onclick={() => {
-            router.navigate("home");
-            onLogoClick?.();
-        }}
-    >
-        <RaffiMark class="header-logo h-[clamp(56px,4vw,80px)] w-auto text-ink/85" />
-    </button>
+    {#if isTvPlatform}
+        <div class="h-[clamp(56px,4vw,80px)]"></div>
+    {:else}
+        <button
+            class="hover:opacity-80 transition-opacity"
+            onclick={() => {
+                router.navigate("home");
+                onLogoClick?.();
+            }}
+        >
+            <RaffiMark class="header-logo h-[clamp(56px,4vw,80px)] w-auto text-ink/85" />
+        </button>
+    {/if}
 
     <div
         use:portalToBody={portalSearchDock}
-        data-tv-pinned={portalSearchDock ? "" : undefined}
         style={homeOverlayMode || portraitLayout
             ? `top: ${portraitLayout || searchDockBottom
                 ? "calc(100dvh - clamp(20px, 3vh, 32px) - clamp(56px, 4vw, 80px))"
@@ -387,17 +308,16 @@
                     />
                 {:else}
                     <input
-                        data-title-search
                         type="text"
                         placeholder="search for anything"
                         class={inputClass}
                         oninput={handleSearch}
                         onkeydown={handleSearchKeydown}
                         onfocus={() => {
-                            if (searchQuery) showSearchResults = true;
+                            if (search.query) showSearchResults = true;
                         }}
                         onblur={closeSearch}
-                        value={searchQuery}
+                        value={search.query}
                     />
                 {/if}
 
@@ -423,12 +343,17 @@
                     {commandHint}
                 </div>
             {:else if link && showSearchResults}
-                <LinkResult bind:this={linkResult} {link} above={portraitLayout || searchDockBottom} />
-            {:else if showSearchResults && (totalSearchResults > 0 || loading)}
+                <div
+                    class="absolute left-1/2 z-100 w-[min(780px,76vw)] -translate-x-1/2 {portraitLayout || searchDockBottom ? 'bottom-[90px]' : 'top-[90px]'}"
+                    transition:fade={{ duration: 200 }}
+                >
+                    <LinkResult bind:this={linkResult} {link} />
+                </div>
+            {:else if showSearchResults && (totalSearchResults > 0 || search.loading)}
                 <SearchResults
-                    query={searchQuery}
-                    results={searchResults}
-                    {loading}
+                    query={search.query}
+                    results={search.results}
+                    loading={search.loading}
                     above={portraitLayout || searchDockBottom}
                     onOpen={(result) => navigateToMeta(result.imdbId, result.type, result.name)}
                     onContextMenu={handleContextMenu}
@@ -452,7 +377,9 @@
         type={selectedType}
     />
 
-    <HeaderActions />
+    {#if !isTvPlatform}
+        <HeaderActions />
+    {/if}
 </div>
 
 <style>

@@ -185,6 +185,36 @@ textarea:focus-visible,
   backdrop-filter: none !important;
 }
 
+/* Pages step aside for the side menu. */
+:root[data-platform="tv"] [data-scroll-container] {
+  transition:
+    opacity 220ms,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-platform="tv"] [data-scroll-container].behind-menu {
+  opacity: 0.32;
+  transform: translateX(132px);
+}
+
+:root[data-platform="tv"] .page-body {
+  padding-left: 116px;
+}
+
+/* For things that slide around with a transform, which the shared focus ring can't follow. */
+.tv-ring:focus::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 3px solid var(--raffi-accent);
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.tv-ring.rounded-full:focus::after {
+  border-radius: 9999px;
+}
+
 /* Blur can't see the native video beneath the page, so the player panel needs real contrast. */
 :root[data-platform="tv"] .player-controls-surface {
   background-color: rgb(0 0 0 / 0.55);

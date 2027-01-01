@@ -1,7 +1,7 @@
-import { tick } from "svelte";
 import { router } from "../../stores/router";
-import { moveFocusTo } from "../../tv/spatialNavigation";
-import { isTextField } from "../../tv/textFields";
+import { moveFocusTo } from "../../tv/navigation/spatialNavigation";
+import { isTextField } from "../../tv/navigation/textFields";
+import { tvSearch } from "../../tv/search.svelte";
 import { setShared } from "./broadcast";
 
 const focusedField = () => {
@@ -36,14 +36,13 @@ export function shareTextField() {
 }
 
 /** Types into the field the TV is on, or searches when it isn't on one. */
-export async function typeText(value: string) {
-	let field = focusedField() ?? searchField();
+export function typeText(value: string) {
+	const field = focusedField() ?? searchField();
 	if (!field) {
-		router.navigate("home");
-		await tick();
-		field = searchField();
+		tvSearch.search(value);
+		router.navigate("search");
+		return;
 	}
-	if (!field) return;
 	if (field !== document.activeElement) moveFocusTo(field);
 	field.value = value;
 	field.dispatchEvent(new InputEvent("input", { bubbles: true }));

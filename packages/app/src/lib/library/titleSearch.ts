@@ -348,6 +348,21 @@ export function mergeSearchRows(
     return Array.from(merged.values());
 }
 
+/** How closely a result's name matches what was typed; higher is closer. */
+export function matchScore(result: SearchTitleResult | undefined, query: string) {
+    if (!result) return 0;
+    const name = result.name.toLowerCase();
+    const wanted = query.trim().toLowerCase();
+    return name === wanted ? 3 : name.startsWith(wanted) ? 2 : name.includes(wanted) ? 1 : 0;
+}
+
+/** Movies and shows in one list, closest matches first. */
+export const rankResults = ({ movies, series }: SplitSearchResults, query: string) =>
+    Array.from({ length: Math.max(movies.length, series.length) }, (_, index) => [movies[index], series[index]])
+        .flat()
+        .filter(Boolean)
+        .sort((a, b) => matchScore(b, query) - matchScore(a, query));
+
 export const searchTitles = async (query: string): Promise<any[]> => {
     const { movies, series } = await searchTitlesSplit(query);
     const combined = [...movies, ...series];

@@ -1,6 +1,6 @@
 import { AUTOFOCUS, firstCandidate, isNavigable, nearest, type Direction } from "./focusTargets";
 import { isClaimed } from "./keyClaims";
-import { activeLayer, isModalLayer } from "../android/layers";
+import { activeLayer, isModalLayer } from "../../android/layers";
 import { focusWithoutKeyboard, isQuiet, isTextField, raiseKeyboard } from "./textFields";
 
 const DIRECTIONS: Record<string, Direction> = {
@@ -59,7 +59,7 @@ function activate(element: HTMLElement) {
 }
 
 /** Runs in the capture phase, so dialogs that stop key propagation still navigate. */
-function handleKeydown(event: KeyboardEvent) {
+function handleKeydown(event: KeyboardEvent, onLeftEdge: () => void) {
 	if (isClaimed(event)) {
 		event.preventDefault();
 		event.stopPropagation();
@@ -75,6 +75,7 @@ function handleKeydown(event: KeyboardEvent) {
 		event.preventDefault();
 		const next = current ? nearest(current, direction, layer) : firstCandidate(layer);
 		if (next) moveFocusTo(next);
+		else if (direction === "left" && layer === document.body && !event.repeat) onLeftEdge();
 		return;
 	}
 
@@ -132,7 +133,8 @@ function trackModals() {
 	}).observe(document.body, { childList: true });
 }
 
-export function startSpatialNavigation() {
-	window.addEventListener("keydown", handleKeydown, true);
+/** `onLeftEdge` runs when Left is pressed on a page with nothing further left. */
+export function startSpatialNavigation(onLeftEdge: () => void) {
+	window.addEventListener("keydown", (event) => handleKeydown(event, onLeftEdge), true);
 	trackModals();
 }

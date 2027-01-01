@@ -1,6 +1,5 @@
 <script lang="ts">
     import { Link, Magnet } from "@lucide/svelte";
-    import { fade } from "svelte/transition";
     import TorrentWarningModal from "../../meta/modals/TorrentWarningModal.svelte";
     import { playLink, type PlayableLink } from "../../../lib/streams/playableLink";
     import { openSettings } from "../../../lib/stores/settings";
@@ -10,7 +9,7 @@
         hasAcknowledgedTorrentWarning,
     } from "../../../lib/stores/torrenting";
 
-    let { link, above }: { link: PlayableLink; above: boolean } = $props();
+    let { link }: { link: PlayableLink } = $props();
 
     let confirmingTorrent = $state(false);
 
@@ -30,10 +29,7 @@
 </script>
 
 <button
-    class="absolute left-1/2 z-100 flex w-[min(780px,76vw)] -translate-x-1/2 items-center gap-4 rounded-[24px] bg-surface/90 p-4 text-left backdrop-blur-xl transition-colors hover:bg-surface {above
-        ? 'bottom-[90px]'
-        : 'top-[90px]'}"
-    transition:fade={{ duration: 200 }}
+    class="flex w-full items-center gap-4 rounded-[24px] bg-surface/90 p-4 text-left backdrop-blur-xl transition-colors hover:bg-surface"
     onmousedown={(event) => event.preventDefault()}
     onclick={activate}
 >

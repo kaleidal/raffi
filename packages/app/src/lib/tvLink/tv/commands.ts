@@ -23,7 +23,7 @@ export function runCommand(command: TvCommand) {
 		case "subtitle":
 			return selectSubtitle(command.id);
 		case "text":
-			return void typeText(command.value);
+			return typeText(command.value);
 		case "submit":
 			return submitField();
 	}

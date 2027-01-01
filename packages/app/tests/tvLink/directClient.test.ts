@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { get } from "svelte/store";
+import type { TvCommand } from "../../src/lib/tvLink/protocol";
 import { deviceKey, forgetAllDevices } from "../../src/lib/tvLink/deviceKeys";
 import { prove, randomKey, startKeyExchange } from "../../src/lib/tvLink/secrets";
 import { greetDirectClient } from "../../src/lib/tvLink/tv/directClient";
@@ -17,6 +18,7 @@ const accountKey = randomKey();
 /** A device on the network talking to the TV, collecting what it hears back. */
 function connect() {
 	const heard: any[] = [];
+	const commands: TvCommand[] = [];
 	let closed = false;
 	let wake = () => {};
 	const tv = greetDirectClient(
@@ -28,6 +30,7 @@ function connect() {
 			close: () => (closed = true),
 		},
 		accountKey,
+		(command) => commands.push(command),
 	);
 	const next = async (type: string) => {
 		for (;;) {
@@ -36,7 +39,7 @@ function connect() {
 			await new Promise<void>((resolve) => (wake = resolve));
 		}
 	};
-	return { tv, heard, next, isClosed: () => closed };
+	return { tv, commands, next, isClosed: () => closed };
 }
 
 async function pair(remote: string) {
@@ -57,11 +60,13 @@ describe("direct connections to a TV", () => {
 	});
 
 	test("lets in a device holding the key offered through the account", async () => {
-		const { tv, next } = connect();
+		const { tv, commands, next } = connect();
 		const { nonce } = await next("challenge");
 		tv.receive({ type: "hello", remote: null, proof: await prove(accountKey, nonce) });
 		await next("welcome");
 		expect((await next("state")).state).toHaveProperty("playback");
+		tv.receive({ type: "pause" });
+		expect(commands).toEqual([{ type: "pause" }]);
 	});
 
 	test("turns away a key it never handed out", async () => {

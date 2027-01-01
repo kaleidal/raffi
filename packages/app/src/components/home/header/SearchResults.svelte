@@ -3,7 +3,7 @@
     import Segmented from "../../common/controls/Segmented.svelte";
     import Skeleton from "../../common/loading/Skeleton.svelte";
     import PosterImage from "../sections/PosterImage.svelte";
-    import type { SearchTitleResult, SplitSearchResults } from "../../../lib/library/titleSearch";
+    import { matchScore, type SearchTitleResult, type SplitSearchResults } from "../../../lib/library/titleSearch";
 
     type Kind = "movies" | "series";
 
@@ -25,15 +25,8 @@
 
     let picked = $state<Kind | null>(null);
 
-    const matchScore = (result: SearchTitleResult | undefined) => {
-        if (!result) return 0;
-        const name = result.name.toLowerCase();
-        const wanted = query.trim().toLowerCase();
-        return name === wanted ? 3 : name.startsWith(wanted) ? 2 : name.includes(wanted) ? 1 : 0;
-    };
-
     const bestKind = $derived<Kind>(
-        results.movies.length === 0 || matchScore(results.series[0]) > matchScore(results.movies[0]) ? "series" : "movies",
+        results.movies.length === 0 || matchScore(results.series[0], query) > matchScore(results.movies[0], query) ? "series" : "movies",
     );
     const kind = $derived(picked && results[picked].length > 0 ? picked : bestKind);
     const options = [

@@ -46,8 +46,8 @@
     import * as StreamLogic from "./streamLogic";
     import * as ProgressLogic from "./progressLogic";
     import { hydrateStreamFailures } from "./streamFailures";
-    import { remotePlay } from "../../lib/tvLink/tv/nowPlaying";
-    import { playForRemote, playOnTvFromHere } from "./remotePlayback";
+    import { playRequest } from "../../lib/tvLink/tv/nowPlaying";
+    import { startPlayRequest, playOnTvFromHere } from "./remotePlayback";
 
     const imdbID = $derived($router.params.imdbId);
     const titleType = $derived($router.params.type || "movie");
@@ -67,7 +67,7 @@
 
     onDestroy(() => {
         streamsToReopen.set(null);
-        remotePlay.set(null);
+        playRequest.set(null);
         StreamLogic.closeStreamsPopup();
         DataLoader.cancelMetaDataLoad();
         window.removeEventListener(ADDONS_CHANGED_EVENT, handleAddonsChanged);
@@ -108,11 +108,11 @@
     });
 
     $effect(() => {
-        const play = $remotePlay;
+        const play = $playRequest;
         if (play && addonsLoaded && $loadedMeta && $metaData && play.title.imdbId === imdbID) {
             untrack(() => {
-                remotePlay.set(null);
-                playForRemote(play);
+                playRequest.set(null);
+                startPlayRequest(play);
             });
         }
     });

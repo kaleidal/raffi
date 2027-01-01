@@ -9,6 +9,11 @@ export type WatchingItem = ShowResponse & { libraryItem: { progress: unknown; po
 
 export type ResumePoint = {
     episode: { season: number; episode: number };
+    /** "S1E4" for shows. */
+    code: string;
+    episodeName: string;
+    timeLeft: string;
+    /** The most useful of the above, short enough for a card. */
     detail: string;
     image: string | null;
     progress: number | null;
@@ -33,6 +38,9 @@ function movieResume(item: WatchingItem): ResumePoint {
     const partly = isPartlyWatched(progress);
     return {
         episode: { season: 0, episode: 0 },
+        code: "",
+        episodeName: "",
+        timeLeft: partly ? minutesLeft(progress) : "",
         detail: partly ? minutesLeft(progress) : (item.meta.year ?? ""),
         image: item.meta.background,
         progress: partly ? progress.time / progress.duration : null,
@@ -51,6 +59,9 @@ function seriesResume(item: WatchingItem): ResumePoint {
 
     return {
         episode: { season: target.season, episode: target.episode },
+        code,
+        episodeName: target.name ?? "",
+        timeLeft: partly ? minutesLeft(targetProgress) : "",
         detail: partly ? `${code} · ${minutesLeft(targetProgress)}` : target.name ? `${code} · ${target.name}` : code,
         image: target.thumbnail || item.meta.background,
         progress: partly ? targetProgress.time / targetProgress.duration : null,

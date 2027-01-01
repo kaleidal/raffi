@@ -3,7 +3,7 @@
     import SeekBar from "../../../components/player/seek/SeekBar.svelte";
     import type { TimeRange } from "../../../components/player/seek/seekTrack";
     import { isTvPlatform } from "../../../lib/shell/platform";
-    import { claimKeys } from "../../../lib/tv/keyClaims";
+    import { claimKeys } from "../../../lib/tv/navigation/keyClaims";
     import { formatTime } from "../../../lib/utils/time";
     import type { Chapter } from "../types";
 

@@ -11,8 +11,8 @@
     import { bindLiveMediaSession, clearLiveMediaSession } from "./liveMediaSession";
     import { router } from "../../../lib/stores/router";
     import { onBack } from "../../../lib/android/back";
-    import { claimKeys } from "../../../lib/tv/keyClaims";
-    import { moveFocusTo } from "../../../lib/tv/spatialNavigation";
+    import { claimKeys } from "../../../lib/tv/navigation/keyClaims";
+    import { moveFocusTo } from "../../../lib/tv/navigation/spatialNavigation";
     import { isAndroidPlatform, isTvPlatform } from "../../../lib/shell/platform";
     import { findChannel, programmesForChannel, zapOrder } from "../../../lib/live/library";
     import { nowAndNext } from "../../../lib/live/lineup";

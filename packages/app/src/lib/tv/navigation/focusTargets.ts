@@ -92,26 +92,13 @@ function rank(candidates: Iterable<HTMLElement>, from: HTMLElement, origin: DOMR
 
 const firstShown = (scored: Scored) => scored.find(([, candidate]) => isShown(candidate))?.[1] ?? null;
 
-const PINNED = "[data-tv-pinned]";
-const isPinned = (element: HTMLElement) => element.closest(PINNED) !== null;
-
-/**
- * Bars pinned over the page are reached once nothing in the page lies that way, so they never interrupt browsing the rows.
- * Moving sideways along a bar stays on it.
- */
-function pinnedOrder(scored: Scored, from: HTMLElement, direction: Direction): Scored {
-	const pinned = scored.filter(([, candidate]) => isPinned(candidate));
-	if (isPinned(from)) return isSideways(direction) ? pinned : scored;
-	return [...scored.filter(([, candidate]) => !isPinned(candidate)), ...pinned];
-}
-
 /**
  * Each row of cards competes as a single box, and only the winning row has its cards measured,
  * so a press measures a few dozen elements instead of every card on the page.
  */
 function closestInLayer(layer: HTMLElement, from: HTMLElement, origin: DOMRect, direction: Direction) {
 	const candidates = [...layer.querySelectorAll<HTMLElement>(OUTSIDE_ROWS), ...layer.querySelectorAll<HTMLElement>(ROW)];
-	for (const [, candidate] of pinnedOrder(rank(candidates, from, origin, direction), from, direction)) {
+	for (const [, candidate] of rank(candidates, from, origin, direction)) {
 		const match = candidate.matches(ROW)
 			? firstShown(rank(focusables(candidate), from, origin, direction))
 			: isShown(candidate) && candidate;

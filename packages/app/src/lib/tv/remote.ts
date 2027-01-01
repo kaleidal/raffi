@@ -1,17 +1,13 @@
 import { activeLayer } from "../android/layers";
-import { router } from "../stores/router";
-import { startFocusRing } from "./focusRing";
-import { focusWhenReady, startSpatialNavigation } from "./spatialNavigation";
+import { openMenu } from "./menu/menu";
+import { startFocusRing } from "./navigation/focusRing";
+import { focusWhenReady, startSpatialNavigation } from "./navigation/spatialNavigation";
 
-/** Arrow keys move focus between items, a ring shows where it is, and each new page starts with something focused. */
+/** Arrow keys move focus between items, and a ring shows where it is. */
 export function startRemoteNavigation() {
-	startSpatialNavigation();
+	startSpatialNavigation(openMenu);
 	startFocusRing();
-
-	let lastPage: string | null = null;
-	router.subscribe(({ page }) => {
-		if (page === lastPage) return;
-		lastPage = page;
-		focusWhenReady(activeLayer());
-	});
 }
+
+/** Gives a page that has just been shown something focused to start from. */
+export const focusPage = () => focusWhenReady(activeLayer());

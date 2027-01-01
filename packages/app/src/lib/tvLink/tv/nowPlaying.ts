@@ -17,10 +17,11 @@ export type TvPlayer = {
 	selectSubtitle: (track: Track) => void;
 };
 
-export type RemotePlay = { title: TvTitle; resume: ResumePoint | null };
+/** Without `resume`, playback starts from the progress saved on this TV. */
+export type PlayRequest = { title: TvTitle; resume: ResumePoint | null };
 
-/** What another device asked for, until the title page picks it up. */
-export const remotePlay = writable<RemotePlay | null>(null);
+/** What another device or Home asked to play, until the title page picks it up. */
+export const playRequest = writable<PlayRequest | null>(null);
 
 /** The title on its way to the player, from the request until the player opens. */
 const opening = writable<TvTitle | null>(null);
@@ -75,10 +76,10 @@ export function shareNowPlaying() {
 	};
 }
 
-export function openTitle(play: RemotePlay) {
+export function openTitle(play: PlayRequest) {
 	const { page } = get(router);
 	player?.finish();
-	remotePlay.set(play);
+	playRequest.set(play);
 	const { imdbId, mediaType, name } = play.title;
 	router.navigate("meta", { imdbId, type: mediaType, name }, { replace: page === "player" || page === "live-player" });
 	opening.set(play.title);
@@ -89,7 +90,7 @@ export function stopPlaying() {
 	if (player) return player.stop();
 	if (!get(opening)) return;
 	opening.set(null);
-	remotePlay.set(null);
+	playRequest.set(null);
 	if (!router.back()) router.navigate("home");
 }
 

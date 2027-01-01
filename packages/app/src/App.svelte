@@ -7,11 +7,15 @@
     import SettingsModal from "./components/settings/SettingsModal.svelte";
     import TvPairingCode from "./components/tv/TvPairingCode.svelte";
     import TvRemote from "./components/tv/TvRemote.svelte";
+    import TvMenu from "./components/tv/menu/TvMenu.svelte";
     import UpdatePrompt from "./components/updates/UpdatePrompt.svelte";
     import { initAuth } from "./lib/stores/authStore";
     import { warmTraktClientAuth } from "./lib/db/db";
     import { isAndroidPlatform, isDesktopPlatform, isTvPlatform } from "./lib/shell/platform";
     import { acceptDroppedVideos, playLocalVideo } from "./lib/shell/localFile";
+    import { hasMenu, menuOpen } from "./lib/tv/menu/menu";
+    import { focusPage } from "./lib/tv/remote";
+    import { isStagePage } from "./lib/tv/stage/cursor.svelte";
     import { nativeVideoVisible } from "./lib/android/nativeVideo";
     import { applyTheme } from "./lib/appearance/theme";
     import { loadCustomThemes } from "./lib/appearance/customThemes";
@@ -22,6 +26,10 @@
     type PageComponent = typeof Home | any;
 
     const pageLoaders: Record<string, () => Promise<{ default: PageComponent }>> = {
+        home: () => import("./pages/tv/TvHome.svelte") as Promise<{ default: PageComponent }>,
+        movies: () => import("./pages/tv/TvCatalog.svelte") as Promise<{ default: PageComponent }>,
+        shows: () => import("./pages/tv/TvCatalog.svelte") as Promise<{ default: PageComponent }>,
+        search: () => import("./pages/tv/TvSearch.svelte") as Promise<{ default: PageComponent }>,
         meta: () => import("./pages/meta/Meta.svelte") as Promise<{ default: PageComponent }>,
         player: () =>
             (isAndroidPlatform
@@ -32,9 +40,8 @@
         "live-player": () => import("./pages/live/player/LivePlayer.svelte") as Promise<{ default: PageComponent }>,
     };
 
-    const pageCache: Record<string, PageComponent> = {
-        home: Home,
-    };
+    /** TVs have a Home of their own, which the other platforms never load. */
+    const pageCache: Record<string, PageComponent> = isTvPlatform ? {} : { home: Home };
     const pendingPages: Record<string, Promise<PageComponent> | undefined> = {};
 
     const PREFETCH_AFTER: Record<string, string> = {
@@ -43,7 +50,7 @@
         live: "live-player",
     };
 
-    let ActivePage = $state.raw<PageComponent>(Home);
+    let ActivePage = $state.raw<PageComponent>(isTvPlatform ? null : Home);
     let routeLoading = $state(false);
     let pageLoadToken = 0;
 
@@ -100,6 +107,12 @@
 
     $effect.pre(() => {
         void ensurePageLoaded($router.page);
+    });
+
+    $effect(() => {
+        $router.page;
+        ActivePage;
+        if (isTvPlatform && !routeLoading) focusPage();
     });
 
     $effect(() => {
@@ -187,7 +200,12 @@
     });
 </script>
 
-<div class="w-screen h-screen overflow-hidden flex flex-col {$nativeVideoVisible ? '' : 'bg-canvas'}">
+<div
+    class={[
+        "w-screen h-screen overflow-hidden flex flex-col",
+        { "bg-canvas": !$nativeVideoVisible, "scheme-dark": isTvPlatform && isStagePage($router.page) },
+    ]}
+>
     {#if showTitleBar}
         <div
             class="fixed top-0 left-0 right-0 h-[32px] z-[1000]"
@@ -195,7 +213,11 @@
         ></div> 
     {/if}
 
-    <div bind:this={scrollContainerElem} class="relative flex-1 min-h-0 overflow-x-hidden overflow-y-auto" data-scroll-container>
+    <div
+        bind:this={scrollContainerElem}
+        class={["relative flex-1 min-h-0 overflow-x-hidden overflow-y-auto", { "behind-menu": $menuOpen }]}
+        data-scroll-container
+    >
         <div class="w-full min-h-full">
             <ActivePage {...$router.params as any} />
 
@@ -215,6 +237,9 @@
     <SettingsModal />
 
     {#if isTvPlatform}
+        {#if hasMenu($router.page)}
+            <TvMenu />
+        {/if}
         <TvPairingCode />
     {:else}
         <TvRemote />

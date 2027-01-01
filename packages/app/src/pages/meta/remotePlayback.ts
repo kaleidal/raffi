@@ -1,7 +1,7 @@
 import { get } from "svelte/store";
 import type { ProgressItem, SeriesProgress } from "../../lib/library/types/progress";
 import { playOnTv } from "../../lib/tvLink/remote/playOnTv";
-import type { RemotePlay } from "../../lib/tvLink/tv/nowPlaying";
+import type { PlayRequest } from "../../lib/tvLink/tv/nowPlaying";
 import { metaData, progressMap } from "./metaState";
 import { getProgress } from "./progressLogic";
 import { playBestStream } from "./streamLogic";
@@ -19,8 +19,8 @@ export function playOnTvFromHere(pick: EpisodePick, imdbId: string) {
     return playOnTv({ imdbId, mediaType, name, season: pick.season, episode: pick.episode }, resume);
 }
 
-/** Plays what another device sent to this TV, picking up where it was there rather than here. */
-export function playForRemote({ title, resume }: RemotePlay) {
+/** Plays what was asked for on this TV. When another device sent it, that picks up where it was there rather than here. */
+export function startPlayRequest({ title, resume }: PlayRequest) {
     const { imdbId, mediaType, season, episode } = title;
     if (resume) {
         const progress: ProgressItem = { ...resume, watched: false, updatedAt: Date.now() };

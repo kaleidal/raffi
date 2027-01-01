@@ -2,7 +2,6 @@ import { deviceKey, rememberDevice } from "../deviceKeys";
 import type { RemoteGreeting, StateMessage, TvCommand, TvGreeting } from "../protocol";
 import { isProof, randomKey, startKeyExchange } from "../secrets";
 import { onStateChange, wholeState } from "./broadcast";
-import { runCommand } from "./commands";
 import { showPairingCode } from "./pairing";
 
 type Connection = {
@@ -11,7 +10,7 @@ type Connection = {
 };
 
 /** Talks to one device on the local network, which has to prove it's allowed in before it can do anything. */
-export function greetDirectClient({ send, close }: Connection, accountKey: string) {
+export function greetDirectClient({ send, close }: Connection, accountKey: string, onCommand: (command: TvCommand) => void) {
 	const nonce = randomKey();
 	let stopSharing: (() => void) | null = null;
 	let pairing: { remote: string; key: string; screen: NonNullable<ReturnType<typeof showPairingCode>> } | null = null;
@@ -62,7 +61,7 @@ export function greetDirectClient({ send, close }: Connection, accountKey: strin
 
 	return {
 		receive(message: RemoteGreeting | TvCommand) {
-			if (stopSharing) return runCommand(message as TvCommand);
+			if (stopSharing) return onCommand(message as TvCommand);
 			if (message.type === "hello") void checkKey(message.remote, message.proof);
 			else if (message.type === "pair" && !pairing) void startPairing(message.remote, message.publicKey);
 			else if (message.type === "code") void checkCode(message.proof);

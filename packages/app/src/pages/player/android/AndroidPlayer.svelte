@@ -9,8 +9,8 @@
     import { router } from "../../../lib/stores/router";
     import { onBack } from "../../../lib/android/back";
     import { isTvPlatform } from "../../../lib/shell/platform";
-    import { claimKeys } from "../../../lib/tv/keyClaims";
-    import { moveFocusTo } from "../../../lib/tv/spatialNavigation";
+    import { claimKeys } from "../../../lib/tv/navigation/keyClaims";
+    import { moveFocusTo } from "../../../lib/tv/navigation/spatialNavigation";
     import { attachPlayer, reportPlayer, reportTracks } from "../../../lib/tvLink/tv/nowPlaying";
     import * as NavigationLogic from "../../meta/navigationLogic";
     import * as ProgressLogic from "../../meta/progressLogic";
