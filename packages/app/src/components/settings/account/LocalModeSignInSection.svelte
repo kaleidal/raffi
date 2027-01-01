@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from "svelte";
 	import CodeInput from "../../common/controls/CodeInput.svelte";
+	import EmailInput from "../../common/controls/EmailInput.svelte";
 	import { sendSignInCode, signInWithCode } from "../../../lib/stores/authStore";
 
 	let { onSignedIn }: { onSignedIn: () => void | Promise<void> } = $props();
@@ -86,11 +87,9 @@
 
 	{#if step === "email"}
 		<form class="flex flex-col gap-3 sm:flex-row" onsubmit={(event) => (event.preventDefault(), sendCode())}>
-			<input
-				type="email"
+			<EmailInput
 				autocomplete="email"
 				bind:value={email}
-				placeholder="you@example.com"
 				class="min-h-11 flex-1 min-w-0 rounded-full bg-ink/8 px-4 text-sm text-ink outline-none placeholder:text-ink/30 focus:bg-ink/12"
 				disabled={busy}
 			/>

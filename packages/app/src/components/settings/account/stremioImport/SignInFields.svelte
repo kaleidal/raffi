@@ -1,4 +1,5 @@
 <script lang="ts">
+    import EmailInput from "../../../common/controls/EmailInput.svelte";
     import CheckMark from "./CheckMark.svelte";
 
     let {
@@ -16,11 +17,9 @@
 
 <label class="flex flex-col gap-2">
     <span class="text-xs text-ink/45">Email</span>
-    <input
-        type="email"
+    <EmailInput
         autocomplete="username"
         bind:value={email}
-        placeholder="you@example.com"
         class="min-h-11 rounded-2xl bg-ink/8 px-4 text-sm text-ink outline-none placeholder:text-ink/30 focus:bg-ink/12"
         {disabled}
     />
