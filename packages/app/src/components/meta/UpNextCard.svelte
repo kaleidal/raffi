@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Play } from "@lucide/svelte";
     import BusyIcon from "../common/loading/BusyIcon.svelte";
+    import { episodeCode } from "../../lib/library/episodes";
     import type { Episode } from "../../lib/library/types/meta_types";
     import type { ProgressItem } from "../../lib/library/types/progress";
 
@@ -15,7 +16,7 @@
     const minutesLeft = $derived(
         started && progress ? Math.max(1, Math.round((progress.duration - progress.time) / 60)) : 0,
     );
-    const code = $derived(`S${episode.season}E${episode.episode}`);
+    const code = $derived(episodeCode(episode.season, episode.episode));
 </script>
 
 <button

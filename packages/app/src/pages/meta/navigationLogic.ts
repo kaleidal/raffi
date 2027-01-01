@@ -2,8 +2,10 @@ import { get } from "svelte/store";
 import {
     metaData, selectedEpisode, currentSeason, selectedStream,
     showTorrentWarning,
-    pendingTorrentStream
+    pendingTorrentStream,
+    streamsToReopen,
 } from "./metaState";
+import { oneClickPlay } from "../../lib/stores/playbackPreferences";
 import { router } from "../../lib/stores/router";
 import { fetchStreams, fetchStreamListForEpisodeOnly, playStream } from "./streamLogic";
 import type { ProgressMap } from "../../lib/library/types/progress";
@@ -90,6 +92,12 @@ export const playResolvedNextEpisode = (
     }
 };
 
+/** Leaves the player for the title page, open on the next episode's sources. */
+const chooseNextSource = (imdbId: string, episode: Episode) => {
+    streamsToReopen.set({ imdbId, episode });
+    router.back();
+};
+
 export const handleNextEpisode = async (imdbID: string, progressMap: ProgressMap) => {
     const episode = get(selectedEpisode);
     const data = get(metaData);
@@ -109,14 +117,18 @@ export const handleNextEpisode = async (imdbID: string, progressMap: ProgressMap
             currentSeason.set(nextEp.season);
         }
 
+        if (!get(oneClickPlay)) {
+            chooseNextSource(imdbID, nextEp);
+            return;
+        }
+
         const nextStreams = await fetchStreams(nextEp, true, false, imdbID);
         const match = findBingeMatch(get(selectedStream), nextStreams);
 
         if (match) {
             playResolvedNextEpisode({ stream: match, nextEpisode: nextEp }, progressMap);
         } else {
-            selectedEpisode.set(nextEp);
-            router.back();
+            chooseNextSource(imdbID, nextEp);
         }
     } else {
         router.back();

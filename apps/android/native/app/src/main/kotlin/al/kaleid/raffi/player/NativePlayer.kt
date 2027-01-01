@@ -53,12 +53,12 @@ class NativePlayer(
     }
 
     private val listener = object : Player.Listener {
-        override fun onEvents(player: Player, events: Player.Events) = emitState()
-
-        override fun onIsPlayingChanged(isPlaying: Boolean) {
-            view.keepScreenOn = isPlaying
+        override fun onEvents(player: Player, events: Player.Events) {
+            emitState()
+            if (!events.containsAny(Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED)) return
+            view.keepScreenOn = player.isPlaying
             ticker.removeCallbacks(tick)
-            if (isPlaying) ticker.post(tick)
+            if (player.isPlaying || player.playbackState == Player.STATE_BUFFERING) ticker.postDelayed(tick, STATE_INTERVAL_MS)
         }
 
         override fun onTracksChanged(tracks: Tracks) {
@@ -219,7 +219,12 @@ class NativePlayer(
                 .put("position", exo.currentPosition / 1000.0)
                 .put("duration", if (exo.duration == C.TIME_UNSET) 0.0 else exo.duration / 1000.0)
                 .put("buffered", exo.bufferedPosition / 1000.0)
+                .put("readiness", readiness(exo))
                 .put("live", exo.isCurrentMediaItemLive),
         )
     }
+
+    /** How much of what playback waits for has arrived, from 0 to 1. */
+    private fun readiness(exo: ExoPlayer) =
+        (exo.totalBufferedDuration.toDouble() / DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS).coerceIn(0.0, 1.0)
 }

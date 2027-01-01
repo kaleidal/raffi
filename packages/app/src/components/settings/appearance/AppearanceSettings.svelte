@@ -106,6 +106,7 @@
 
 <SettingRow title="Featured titles" description="Where the big title at the top of Home comes from.">
 	<CustomSelect
+		label="Featured titles"
 		value={heroSource}
 		options={heroOptions}
 		buttonClass={selectClass}

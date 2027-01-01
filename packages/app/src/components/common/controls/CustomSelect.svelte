@@ -2,11 +2,14 @@
     import { portal } from "../portal";
     import { onDestroy, tick } from "svelte";
     import { ChevronDown } from "@lucide/svelte";
+    import TvOptions from "../../tv/controls/TvOptions.svelte";
+    import { isTvPlatform } from "../../../lib/shell/platform";
 
     let {
         value = "",
         options = [],
         placeholder = "Select",
+        label,
         buttonClass = "",
         menuClass = "",
         align = "left",
@@ -16,6 +19,7 @@
         value?: string;
         options?: Array<{ label: string; value: string }>;
         placeholder?: string;
+        label?: string;
         buttonClass?: string;
         menuClass?: string;
         align?: "left" | "right";
@@ -73,6 +77,7 @@
     async function toggleOpen() {
         if (disabled) return;
         open = !open;
+        if (isTvPlatform) return;
         if (open) {
             menuReady = false;
             menuStyle = "position: fixed; top: 0; left: 0; visibility: hidden;";
@@ -138,6 +143,7 @@
             toggleOpen();
         }}
         disabled={disabled}
+        aria-label={label && `${label}: ${selectedOption?.label ?? placeholder}`}
         aria-haspopup="listbox"
         aria-expanded={open}
     >
@@ -145,7 +151,17 @@
         <ChevronDown size={16} strokeWidth={2} class={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
     </button>
 
-    {#if open}
+    {#if open && isTvPlatform}
+        <TvOptions
+            title={label}
+            options={options.map((option) => ({
+                label: option.label,
+                selected: option.value === value,
+                run: () => selectOption(option.value),
+            }))}
+            onClose={() => (open = false)}
+        />
+    {:else if open}
         <div
             use:portal
             bind:this={menuEl}

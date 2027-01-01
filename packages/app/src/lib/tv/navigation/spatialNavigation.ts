@@ -20,11 +20,13 @@ function focusElement(element: HTMLElement) {
 /**
  * Moving with the remote centres the new item; focus the app places by itself
  * (a page's default button, focus handed back after a dialog) only scrolls if
- * the item isn't already in view.
+ * the item isn't already in view. Something pinned to the side of its row is
+ * always in view sideways, so it's the row that gets centred.
  */
 export function moveFocusTo(element: HTMLElement, block: ScrollLogicalPosition = "center") {
 	focusElement(element);
-	element.scrollIntoView({ block, inline: "nearest", behavior: "smooth" });
+	const target = element.closest("[data-pinned]")?.parentElement ?? element;
+	target.scrollIntoView({ block, inline: "nearest", behavior: "smooth" });
 }
 
 /** Dialogs and menus focus their own surface when they open; the remote still has to pick something inside. */
@@ -113,12 +115,15 @@ export function focusWhenReady(layer: HTMLElement) {
 /** Remembers what was focused under each modal so closing it hands focus back. */
 function trackModals() {
 	const returnFocus = new Map<Node, HTMLElement | null>();
+	let before: EventTarget | null = null;
+	document.addEventListener("focusin", (event) => (before = event.relatedTarget));
 	new MutationObserver((mutations) => {
 		for (const mutation of mutations) {
 			mutation.addedNodes.forEach((node) => {
 				if (!isModalLayer(node)) return;
 				node.dataset.tvModal = "";
-				const previous = document.activeElement;
+				// Most dialogs have already focused themselves by now.
+				const previous = node.contains(document.activeElement) ? before : document.activeElement;
 				returnFocus.set(node, previous instanceof HTMLElement && previous !== document.body ? previous : null);
 				focusWhenReady(node);
 			});

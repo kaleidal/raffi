@@ -136,4 +136,22 @@
         padding: 0 8px 10px;
         scrollbar-width: thin;
     }
+
+    :global(:root[data-platform="tv"]) .track-panel {
+        width: 480px;
+        max-height: 560px;
+    }
+
+    :global(:root[data-platform="tv"]) .track-panel.with-audio {
+        width: 860px;
+    }
+
+    :global(:root[data-platform="tv"]) .heading {
+        padding: 24px 24px 10px;
+        font-size: 22px;
+    }
+
+    :global(:root[data-platform="tv"]) .list {
+        padding: 0 12px 16px;
+    }
 </style>

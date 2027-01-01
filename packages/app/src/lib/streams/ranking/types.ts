@@ -27,6 +27,7 @@ export interface ParsedStreamMetadata {
     isP2P: boolean;
     sourceType: "local" | "torrent" | "direct";
     sizeInMb: number | null;
+    sizeLabel: string | null;
     infoLine: string | null;
 }
 

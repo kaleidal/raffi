@@ -9,7 +9,6 @@
     import ListTabs from "./components/ListTabs.svelte";
     import ListFeature from "./components/ListFeature.svelte";
     import ListItemGrid from "./components/ListItemGrid.svelte";
-    import { isTvPlatform } from "../../lib/shell/platform";
     import { loadLists } from "./dataLoader";
     import { loaded, lists, selectedItem, selectedListId } from "./listsState";
 
@@ -40,20 +39,18 @@
 >
     <AmbientBackdrop src={$selectedItem?.background || $selectedItem?.poster} />
 
-    {#if !isTvPlatform}
-        <div bind:this={header} class="page-header relative z-20" class:collapsed={headerCollapsed}>
-            <div>
-                <SearchBar absolute={false} />
-            </div>
+    <div bind:this={header} class="page-header relative z-20" class:collapsed={headerCollapsed}>
+        <div>
+            <SearchBar absolute={false} />
         </div>
-    {/if}
+    </div>
 
     {#if $loaded}
         {#if $lists.length === 0}
             <ListsEmpty />
         {:else}
             <div
-                class="page-body relative z-10 mx-auto flex min-h-0 w-full max-w-[1680px] flex-1 flex-col gap-[clamp(16px,1.6vw,26px)] px-[var(--raffi-page-gutter)] {isTvPlatform ? 'pt-9' : ''}"
+                class="page-body relative z-10 mx-auto flex min-h-0 w-full max-w-[1680px] flex-1 flex-col gap-[clamp(16px,1.6vw,26px)] px-[var(--raffi-page-gutter)]"
                 in:fade={{ duration: 300 }}
             >
                 <ListTabs />

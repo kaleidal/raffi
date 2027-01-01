@@ -5,15 +5,16 @@
     import { menuOpen, openMenu } from "../../../lib/tv/menu/menu";
     import { watchHold } from "../../../lib/tv/navigation/holdOk";
     import { claimKeys } from "../../../lib/tv/navigation/keyClaims";
-    import { selectItem } from "../../../lib/tv/stage/actions";
+    import { selectCard } from "../../../lib/tv/stage/actions";
     import type { StageCursor } from "../../../lib/tv/stage/cursor.svelte";
     import { rowTops } from "../../../lib/tv/stage/layout";
-    import type { CardRow, StageItem, StageRow as Row } from "../../../lib/tv/stage/types";
+    import { isTile, type CardRow, type StageItem, type StageRow as Row } from "../../../lib/tv/stage/types";
     import StageArt from "./StageArt.svelte";
     import StageInfo from "./StageInfo.svelte";
     import StageRow from "./StageRow.svelte";
     import StageScrollbar from "./StageScrollbar.svelte";
     import TitleOptions from "./TitleOptions.svelte";
+    import type { TvOption } from "../controls/TvOptions.svelte";
 
     let {
         rows,
@@ -21,15 +22,20 @@
         cursor,
         onReach,
         onWatchingDropped,
+        onListsChanged,
+        moreOptions,
     }: {
         /** Never empty, and neither is any row in it. */
         rows: Row[];
         /** How many rows there will be, when some are still to load. */
         rowCount?: number;
         cursor: StageCursor;
-        /** Called with the row the selection is on, so the ones after it can load. */
-        onReach?: (rowId: string) => void;
+        /** Called with where the selection is, so what comes after it can load. */
+        onReach?: (rowId: string, column: number) => void;
         onWatchingDropped?: (imdbId: string) => void;
+        onListsChanged?: () => void;
+        /** What else can be done with a title in the given row. */
+        moreOptions?: (item: StageItem, rowId: string) => TvOption[];
     } = $props();
 
     const SETTLE_MS = 180;
@@ -68,7 +74,7 @@
         return () => clearTimeout(timer);
     });
 
-    $effect(() => onReach?.(row.id));
+    $effect(() => onReach?.(row.id, column));
 
     $effect(() => {
         if (row.shape !== "featured" && row.items.length - column < NEAR_END) row.onNearEnd?.();
@@ -102,8 +108,11 @@
 
     const hold = watchHold({
         canHold: () => hasFocus() && !featured,
-        onPress: () => selectItem(item),
-        onHold: () => (options = item),
+        onPress: () => selectCard(item),
+        onHold: () => {
+            if (isTile(item)) item.run();
+            else options = item;
+        },
     });
 
     function claim(event: KeyboardEvent) {
@@ -159,7 +168,7 @@
                     passed={index < activeCardRow}
                     onSelect={(at) => {
                         moveTo(entry, at);
-                        selectItem(entry.items[at]);
+                        selectCard(entry.items[at]);
                     }}
                 />
             {/if}
@@ -171,7 +180,7 @@
     {/if}
 </div>
 
-<TitleOptions bind:item={options} {onWatchingDropped} />
+<TitleOptions bind:item={options} more={options ? moreOptions?.(options, row.id) : undefined} {onWatchingDropped} {onListsChanged} />
 
 <style>
     .rows {

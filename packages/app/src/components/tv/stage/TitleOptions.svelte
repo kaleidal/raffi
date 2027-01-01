@@ -1,19 +1,23 @@
 <script lang="ts">
-    import type { Component } from "svelte";
     import { Film, Info, ListVideo, Plus, Trash, X } from "@lucide/svelte";
-    import Dialog from "../../common/dialog/Dialog.svelte";
+    import TvOptions, { type TvOption } from "../controls/TvOptions.svelte";
     import ListsPopup from "../../meta/modals/ListsPopup.svelte";
     import TrailerModal from "../../meta/modals/TrailerModal.svelte";
     import { forgetProgress, hideFromContinueWatching } from "../../../lib/db/db";
     import { chooseSource, openTitlePage } from "../../../lib/tv/stage/actions";
     import type { StageItem } from "../../../lib/tv/stage/types";
 
-    type Option = { label: string; icon: Component<{ size?: number }>; run: () => void };
-
     let {
         item = $bindable(),
+        more = [],
         onWatchingDropped,
-    }: { item: StageItem | null; onWatchingDropped?: (imdbId: string) => void } = $props();
+        onListsChanged,
+    }: {
+        item: StageItem | null;
+        more?: TvOption[];
+        onWatchingDropped?: (imdbId: string) => void;
+        onListsChanged?: () => void;
+    } = $props();
 
     /** Stays set after the menu closes, for the list and trailer dialogs it leads to. */
     let target = $state.raw<StageItem | null>(null);
@@ -29,7 +33,7 @@
         onWatchingDropped?.(imdbId);
     }
 
-    function optionsFor({ title, watching }: StageItem): Option[] {
+    function optionsFor({ title, watching }: StageItem): TvOption[] {
         return [
             { label: "Details", icon: Info, run: () => openTitlePage(title) },
             ...(watching ? [{ label: "Choose a source", icon: ListVideo, run: () => chooseSource(title, watching) }] : []),
@@ -41,34 +45,17 @@
                       { label: "Forget progress", icon: Trash, run: () => void dropWatching(forgetProgress, title.imdbId) },
                   ]
                 : []),
+            ...more,
         ];
-    }
-
-    function choose(option: Option) {
-        item = null;
-        option.run();
     }
 </script>
 
 {#if item}
-    <Dialog title={item.title.name} onClose={() => (item = null)} class="max-w-[420px]">
-        <div class="-mx-2 flex flex-col gap-1">
-            {#each optionsFor(item) as option, index (option.label)}
-                <button
-                    data-tv-autofocus={index === 0 || undefined}
-                    class="flex items-center gap-3.5 rounded-full px-4 py-3 text-left text-lg font-medium text-ink/80 hover:bg-ink/8 hover:text-ink"
-                    onclick={() => choose(option)}
-                >
-                    <option.icon size={20} />
-                    {option.label}
-                </button>
-            {/each}
-        </div>
-    </Dialog>
+    <TvOptions title={item.name} options={optionsFor(item)} onClose={() => (item = null)} />
 {/if}
 
 {#if target}
-    <ListsPopup bind:visible={showLists} imdbId={target.title.imdbId} type={target.title.type} />
+    <ListsPopup bind:visible={showLists} imdbId={target.title.imdbId} type={target.title.type} onClose={onListsChanged} />
     {#if target.title.trailerId}
         <TrailerModal bind:visible={showTrailer} ytId={target.title.trailerId} />
     {/if}

@@ -9,13 +9,15 @@
     import ShapeLoader from "../../components/common/loading/ShapeLoader.svelte";
     import PlayerVideo from "./components/PlayerVideo.svelte";
     import SubtitleCues from "./components/SubtitleCues.svelte";
-    import PlayerLoadingScreen from "./components/PlayerLoadingScreen.svelte";
+    import PlayerLoadingScreen from "./components/loading/PlayerLoadingScreen.svelte";
+    import type { Problem } from "./components/loading/PlayerProblem.svelte";
     import PlayerErrorModal from "../../components/player/modals/PlayerErrorModal.svelte";
     import { flushPendingLibraryProgress } from "../../lib/db/db";
     import { miniPlayerOnMinimize } from "../../lib/stores/playbackPreferences";
     import { playOnTv } from "../../lib/tvLink/remote/playOnTv";
     import { tvs } from "../../lib/tvLink/remote/tvs";
     import { openExternal } from "../../lib/shell/openExternal";
+    import { isWeb } from "../../lib/shell/platform";
     import { reopenStreamsOnReturn } from "../meta/streamLogic";
     import { selectedStream } from "../meta/metaState";
 
@@ -59,7 +61,7 @@
     import { createNextEpisodeFlow } from "./controls/nextEpisodeFlow";
     import { createPlayerActions } from "./controls/playerActions";
     import { isSamePlaybackSource } from "./session/prefetch/nextEpisodePrefetch";
-    import { captureBackdrop, episodeArtwork, type LoadingBackdrop } from "./session/loadingBackdrop";
+    import { captureResumeFrame } from "./session/resumeFrame";
     import { createCuePositioning } from "./subtitles/cuePositioning.svelte";
     import { PlayerMedia } from "./lifecycle/playerMedia.svelte";
     import { createMiniPlayer } from "./lifecycle/miniPlayer.svelte";
@@ -88,7 +90,7 @@
     let introDbChapters = $state.raw<Chapter[]>([]);
     let skipButtonLabel = $state("Skip Intro");
     let isTearingDown = false;
-    let loadingBackdrop = $state.raw<LoadingBackdrop>({ src: null, mode: "art" });
+    let resumeFrame = $state.raw<string | null>(null);
     let videoSize = $state.raw<{ width: number; height: number } | null>(null);
     let clipEditorOpen = $state(false);
     let tracksOpen = $state(false);
@@ -138,16 +140,14 @@
         if (sent) await handleClose();
     };
 
-    const captureLoadingBackdrop = () => {
-        loadingBackdrop = hasStarted
-            ? captureBackdrop(media.video, media.canvas, loadingBackdrop)
-            : episodeArtwork(metaData, season, episode);
+    const holdFrame = () => {
+        resumeFrame = hasStarted ? captureResumeFrame(media.video, media.canvas, resumeFrame) : null;
     };
 
     const seekToTime = (targetTime: number) => {
         const { video, canvas } = media;
         if (!video) return;
-        captureLoadingBackdrop();
+        holdFrame();
         Session.performSeek({
             targetTime,
             duration: $duration,
@@ -207,7 +207,7 @@
         hasStarted: () => hasStarted,
         setHasStarted: (value) => (hasStarted = value),
         setIntroDbChapters: (chapters) => (introDbChapters = chapters),
-        showArtwork: () => (loadingBackdrop = episodeArtwork(metaData, season, episode)),
+        dropFrame: () => (resumeFrame = null),
         resetForNewSource: () => {
             introDbChapters = [];
             skipButtonLabel = "Skip Intro";
@@ -243,7 +243,7 @@
         stopTorrentPolling: session.stopTorrentPolling,
         health: playbackHealth,
         guard: session.guard,
-        captureLoadingBackdrop,
+        holdFrame,
         reload: transitions.reload,
     });
 
@@ -276,6 +276,32 @@
             seekBy: (seconds) => seekWithMediaKeys($currentTime + seconds),
             nextEpisode: hasNextEpisode ? handleNextEpisodeClick : null,
         }),
+    });
+
+    const downloadDesktop = () => void openExternal(DESKTOP_DOWNLOAD_URL);
+
+    const problem = $derived.by((): Problem | null => {
+        if ($availabilityNoticeVisible) {
+            const dashboard = streamAvailability?.dashboardUrl;
+            return {
+                title: "Not available on demand",
+                details: `${streamAvailability?.providerLabel || "Your debrid provider"} is still preparing this source. Check your dashboard, then try again once it's cached.`,
+                actions: [
+                    { label: "Back to Streams", run: returnToStreams },
+                    ...(dashboard ? [{ label: "Open Dashboard", external: true, run: () => void openExternal(dashboard) }] : []),
+                ],
+            };
+        }
+        if (!$showError || hasStarted) return null;
+        return {
+            title: $errorMessage || "Playback stopped",
+            details: $errorDetails,
+            actions: [
+                { label: "Try Again", run: () => session.retry(actions.onErrorRetry) },
+                { label: "Back to Streams", run: actions.onErrorBack },
+            ],
+            onDownloadDesktop: isWeb ? downloadDesktop : undefined,
+        };
     });
 
     const chromeControls: PlayerControlsProps | null = $derived(
@@ -331,7 +357,7 @@
     });
 
     $effect(() => {
-        if ($loading && !hasStarted) loadingBackdrop = episodeArtwork(metaData, season, episode);
+        if ($loading && !hasStarted) resumeFrame = null;
     });
 
     $effect(() => {
@@ -455,24 +481,11 @@
         {metaData}
         {season}
         {episode}
-        backdropSrc={loadingBackdrop.src}
-        backdropMode={loadingBackdrop.mode}
+        frame={resumeFrame}
         stage={$loadingStage}
         details={$loadingDetails}
         progress={$loadingProgress}
-        showError={$showError && !hasStarted && !miniPlayer.active}
-        errorMessage={$errorMessage}
-        errorDetails={$errorDetails}
-        onRetry={() => session.retry(actions.onErrorRetry)}
-        onBack={actions.onErrorBack}
-        onDownloadDesktop={() => void openExternal(DESKTOP_DOWNLOAD_URL)}
-        showNotice={$availabilityNoticeVisible && !miniPlayer.active}
-        noticeTitle="Not available on demand"
-        noticeDetails="{streamAvailability?.providerLabel || 'Your debrid provider'} is still preparing this source. Check your dashboard, then try again once it's cached."
-        noticePrimaryLabel="Back to Streams"
-        noticeSecondaryLabel={streamAvailability?.dashboardUrl ? "Open Dashboard" : ""}
-        onNoticePrimary={returnToStreams}
-        onNoticeSecondary={() => streamAvailability?.dashboardUrl && void openExternal(streamAvailability.dashboardUrl)}
+        problem={miniPlayer.active ? null : problem}
     />
 
     {#if $playbackBuffering && !$loading && !miniPlayer.active && !embedSrc}
@@ -512,7 +525,7 @@
             errorDetails={$errorDetails}
             onRetry={actions.onErrorRetry}
             onBack={actions.onErrorBack}
-            onDownloadDesktop={() => void openExternal(DESKTOP_DOWNLOAD_URL)}
+            onDownloadDesktop={downloadDesktop}
         />
     {/if}
 </div>

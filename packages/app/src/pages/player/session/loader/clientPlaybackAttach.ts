@@ -205,8 +205,8 @@ export async function attachClientPlayback(context: ClientPlaybackAttachContext)
     const { videoElem, clientPlayback, session, deps } = context;
     loadingStage.set(
         clientPlayback.mode === "mediabunny"
-            ? "Remuxing in the app"
-            : "Loading stream directly",
+            ? "Converting the video"
+            : "",
     );
     loadingDetails.set(
         clientPlayback.mode === "mediabunny"

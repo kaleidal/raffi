@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { ShowResponse } from "../../../lib/library/types/meta_types";
-    import { episodeLine } from "./episodeLine";
+    import { episodeLine } from "../../../lib/library/episodes";
 
     let { metaData, season, episode }: { metaData: ShowResponse; season: number | null; episode: number | null } = $props();
 

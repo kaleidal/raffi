@@ -194,10 +194,6 @@ textarea:focus-visible,
   opacity: 0.4;
 }
 
-:root[data-platform="tv"] .page-body {
-  padding-left: 116px;
-}
-
 /* For things that slide around with a transform, which the shared focus ring can't follow. */
 .tv-ring:focus::after {
   content: "";
@@ -222,9 +218,13 @@ textarea:focus-visible,
   display: none;
 }
 
-/* Without the blur, a darker backdrop keeps dialogs readable over the page. */
-:root[data-platform="tv"] [data-tv-modal] {
+/* Without the blur, a darker backdrop keeps dialogs readable over the page, and the dialogs are solid. Full pages cover it completely. */
+:root[data-platform="tv"] [data-tv-modal]:not(.bg-canvas) {
   background-color: color-mix(in oklab, var(--raffi-canvas) 96%, transparent);
+}
+
+:root[data-platform="tv"] .raffi-modal-surface.bg-raised\/70 {
+  background-color: color-mix(in oklab, var(--raffi-raised) 70%, var(--raffi-canvas));
 }
 
 .page-header {

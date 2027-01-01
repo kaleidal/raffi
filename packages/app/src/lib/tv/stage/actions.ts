@@ -3,7 +3,7 @@ import { loadWatchingItem, resumePoint } from "../../home/continueWatching";
 import { getLibraryItem } from "../../db/db";
 import { router } from "../../stores/router";
 import { openTitle } from "../../tvLink/tv/nowPlaying";
-import type { StageItem, StageTitle } from "./types";
+import { isTile, type StageCard, type StageTitle } from "./types";
 
 type Episode = { season: number; episode: number };
 
@@ -27,7 +27,8 @@ export function chooseSource(title: StageTitle, { season, episode }: Episode) {
 	openTitlePage(title);
 }
 
-export function selectItem({ title, watching }: StageItem) {
-	if (watching) playNow(title, watching);
-	else openTitlePage(title);
+export function selectCard(card: StageCard) {
+	if (isTile(card)) card.run();
+	else if (card.watching) playNow(card.title, card.watching);
+	else openTitlePage(card.title);
 }

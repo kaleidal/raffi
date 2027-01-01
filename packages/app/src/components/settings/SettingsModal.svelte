@@ -1,33 +1,13 @@
 <script lang="ts">
 	import { X } from "@lucide/svelte";
-	import type { Component } from "svelte";
 	import Dialog from "../common/dialog/Dialog.svelte";
-	import AboutSettings from "./about/AboutSettings.svelte";
-	import AccountSettings from "./account/AccountSettings.svelte";
-	import AddonsSettings from "./addons/AddonsSettings.svelte";
-	import AppearanceSettings from "./appearance/AppearanceSettings.svelte";
-	import LibrarySettings from "./library/LibrarySettings.svelte";
-	import LiveTvSettings from "./live/LiveTvSettings.svelte";
-	import PlaybackSettings from "./playback/PlaybackSettings.svelte";
-	import StreamingSettings from "./streaming/StreamingSettings.svelte";
-	import { SECTIONS } from "./sections";
+	import SettingsSectionContent from "./SettingsSectionContent.svelte";
+	import { SECTIONS, sectionFor } from "./sections";
 	import { closeSettings, settingsView, type SettingsSection } from "../../lib/stores/settings";
-
-	const sections = SECTIONS.filter((section) => section.id !== "library" || window.electronAPI?.localLibrary);
-
-	const pages: Record<Exclude<SettingsSection, "addons">, Component> = {
-		account: AccountSettings,
-		appearance: AppearanceSettings,
-		playback: PlaybackSettings,
-		streaming: StreamingSettings,
-		live: LiveTvSettings,
-		library: LibrarySettings,
-		about: AboutSettings,
-	};
 
 	let content = $state<HTMLDivElement | null>(null);
 
-	const current = $derived(sections.find((section) => section.id === $settingsView?.section) ?? sections[0]);
+	const current = $derived(sectionFor($settingsView));
 
 	function select(section: SettingsSection) {
 		if (!$settingsView) return;
@@ -46,7 +26,7 @@
 			class="no-scrollbar flex w-64 shrink-0 flex-col gap-1 overflow-y-auto p-5 portrait:w-full portrait:flex-row portrait:overflow-x-auto portrait:pb-0"
 		>
 			<h2 class="px-4 pt-2 pb-5 text-[1.75rem] font-semibold text-ink portrait:hidden">Settings</h2>
-			{#each sections as section (section.id)}
+			{#each SECTIONS as section (section.id)}
 				<button
 					class="flex shrink-0 items-center gap-3 rounded-full px-4 py-2.5 text-left font-medium transition-colors {section.id === current.id
 						? 'bg-ink/12 text-ink'
@@ -72,12 +52,7 @@
 				</button>
 			</div>
 			<div class="max-w-[760px]">
-				{#if current.id === "addons"}
-					<AddonsSettings filter={$settingsView.addonFilter} />
-				{:else}
-					{@const Page = pages[current.id]}
-					<Page />
-				{/if}
+				<SettingsSectionContent section={current.id} addonFilter={$settingsView.addonFilter} />
 			</div>
 		</div>
 	</Dialog>

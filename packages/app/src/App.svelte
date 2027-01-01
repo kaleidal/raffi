@@ -5,6 +5,7 @@
     import { enableRPC, disableRPC } from "./lib/shell/rpc";
     import ShapeLoader from "./components/common/loading/ShapeLoader.svelte";
     import SettingsModal from "./components/settings/SettingsModal.svelte";
+    import TvSettings from "./components/settings/TvSettings.svelte";
     import TvPairingCode from "./components/tv/TvPairingCode.svelte";
     import TvRemote from "./components/tv/TvRemote.svelte";
     import TvMenu from "./components/tv/menu/TvMenu.svelte";
@@ -35,8 +36,10 @@
             (isAndroidPlatform
                 ? import("./pages/player/android/AndroidPlayer.svelte")
                 : import("./pages/player/Player.svelte")) as Promise<{ default: PageComponent }>,
-        lists: () => import("./pages/lists/Lists.svelte") as Promise<{ default: PageComponent }>,
-        live: () => import("./pages/live/LiveTV.svelte") as Promise<{ default: PageComponent }>,
+        lists: () =>
+            (isTvPlatform ? import("./pages/tv/TvLists.svelte") : import("./pages/lists/Lists.svelte")) as Promise<{ default: PageComponent }>,
+        live: () =>
+            (isTvPlatform ? import("./pages/tv/TvLive.svelte") : import("./pages/live/LiveTV.svelte")) as Promise<{ default: PageComponent }>,
         "live-player": () => import("./pages/live/player/LivePlayer.svelte") as Promise<{ default: PageComponent }>,
     };
 
@@ -234,14 +237,14 @@
     </div>
 
 
-    <SettingsModal />
-
     {#if isTvPlatform}
+        <TvSettings />
         {#if hasMenu($router.page)}
             <TvMenu />
         {/if}
         <TvPairingCode />
     {:else}
+        <SettingsModal />
         <TvRemote />
     {/if}
 

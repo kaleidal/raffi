@@ -26,6 +26,11 @@ export async function handleDeleteList(listId: string) {
     }
 }
 
+export async function removeItem(listId: string, imdbId: string) {
+    await dbRemoveFromList(listId, imdbId);
+    await loadListItems(listId);
+}
+
 export async function handleRemoveFromList() {
     const currentSelectedItem = get(selectedItem);
     const currentSelectedListId = get(selectedListId);
@@ -33,8 +38,7 @@ export async function handleRemoveFromList() {
     if (!currentSelectedItem || !currentSelectedListId) return;
     if (!(await confirmDialog("Remove this item from the list?", "Remove item"))) return;
 
-    await dbRemoveFromList(currentSelectedListId, currentSelectedItem.imdb_id);
-    await loadListItems(currentSelectedListId);
+    await removeItem(currentSelectedListId, currentSelectedItem.imdb_id);
 
     const remaining = get(listItemsMap)[currentSelectedListId];
     if (remaining && remaining.length > 0) {
@@ -51,13 +55,15 @@ export function startEditing(list: List) {
     });
 }
 
+export async function renameList(listId: string, name: string) {
+    await updateList(listId, { name });
+    await loadLists();
+}
+
 export async function saveListName() {
-    const currentEditingState = get(editingState);
-    if (!currentEditingState.listId) return;
-    if (currentEditingState.name.trim()) {
-        await updateList(currentEditingState.listId, { name: currentEditingState.name.trim() });
-        await loadLists();
-    }
+    const { listId, name } = get(editingState);
+    if (!listId) return;
+    if (name.trim()) await renameList(listId, name.trim());
     editingState.set({ listId: null, name: "" });
 }
 

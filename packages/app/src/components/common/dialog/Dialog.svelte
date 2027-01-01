@@ -4,6 +4,7 @@
     import { X } from "@lucide/svelte";
     import { fullscreenPortal, portal } from "../portal";
     import { lockPageScroll } from "../scrollLock";
+    import { isTvPlatform } from "../../../lib/shell/platform";
 
     let {
         title,
@@ -16,7 +17,7 @@
         children,
     }: {
         title?: string;
-        /** Lets Escape, the backdrop and a close button dismiss the dialog; without it the dialog waits for a choice. */
+        /** Lets Escape, the backdrop and a close button dismiss the dialog; without it the dialog waits for a choice. Remotes have a Back button instead of the close button. */
         onClose?: () => void;
         /** Shows the dialog over the fullscreen player instead of the page. */
         fullscreen?: boolean;
@@ -29,6 +30,7 @@
     } = $props();
 
     const titleId = $props.id();
+    const hasCloseButton = $derived(onClose && !isTvPlatform);
     let surface = $state<HTMLDivElement>();
 
     $effect(() => {
@@ -65,13 +67,13 @@
         aria-labelledby={title ? titleId : undefined}
         tabindex="-1"
     >
-        {#if !bare && (title || onClose)}
+        {#if !bare && (title || hasCloseButton)}
             <div class="flex shrink-0 items-center gap-3">
                 {@render leading?.()}
                 {#if title}
                     <h2 id={titleId} class="min-w-0 flex-1 text-2xl font-semibold">{title}</h2>
                 {/if}
-                {#if onClose}
+                {#if hasCloseButton}
                     <button
                         class="-mr-2 ml-auto shrink-0 rounded-full p-2 text-ink/50 transition-colors hover:bg-ink/8 hover:text-ink"
                         aria-label="Close"

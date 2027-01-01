@@ -3,7 +3,7 @@
 	import SettingRow from "../SettingRow.svelte";
 	import { enableRPC, disableRPC } from "../../../lib/shell/rpc";
 	import { isDesktopPlatform, isTvPlatform } from "../../../lib/shell/platform";
-	import { autoSkipIntros, miniPlayerOnMinimize, tvControlAllowed } from "../../../lib/stores/playbackPreferences";
+	import { autoSkipIntros, miniPlayerOnMinimize, oneClickPlay, tvControlAllowed } from "../../../lib/stores/playbackPreferences";
 	import { allowLocalNetwork } from "../../../lib/streams/limboLan";
 	import { forgetAllDevices } from "../../../lib/tvLink/deviceKeys";
 
@@ -22,6 +22,10 @@
 		else disableRPC();
 	}
 </script>
+
+<SettingRow title="One-click play" description="Starts the best source right away. Turn off to pick one yourself every time.">
+	<Toggle checked={$oneClickPlay} label="One-click play" onChange={(value) => oneClickPlay.set(value)} />
+</SettingRow>
 
 <SettingRow title="Skip intros and recaps" description="Jumps past detected intro and recap chapters.">
 	<Toggle checked={$autoSkipIntros} label="Skip intros and recaps" onChange={(value) => autoSkipIntros.set(value)} />

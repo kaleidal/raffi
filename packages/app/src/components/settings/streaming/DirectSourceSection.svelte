@@ -212,6 +212,7 @@
             <label class="flex min-w-0 flex-col gap-2">
                 <span class="text-xs text-ink/45">ID</span>
                 <CustomSelect
+                    label="ID"
                     value={settings.direct.idType}
                     options={idTypeOptions}
                     buttonClass="min-h-11 rounded-2xl bg-ink/8 px-4 text-sm text-ink hover:bg-ink/12"
@@ -223,6 +224,7 @@
             <label class="flex min-w-0 flex-col gap-2">
                 <span class="text-xs text-ink/45">Playback</span>
                 <CustomSelect
+                    label="Playback"
                     value={settings.direct.playbackMode}
                     options={playbackModeOptions}
                     buttonClass="min-h-11 rounded-2xl bg-ink/8 px-4 text-sm text-ink hover:bg-ink/12"
@@ -261,6 +263,7 @@
                 <label class="flex min-w-0 flex-col gap-2">
                     <span class="text-xs text-ink/45">Format</span>
                     <CustomSelect
+                        label="Format"
                         value={settings.direct.playerFormat}
                         options={playerFormatOptions}
                         buttonClass="min-h-11 rounded-2xl bg-ink/8 px-4 text-sm text-ink hover:bg-ink/12"

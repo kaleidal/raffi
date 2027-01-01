@@ -26,6 +26,7 @@
         disabled = false,
         visible = true,
         emphasized = false,
+        thick = false,
         onScrub,
         onCommit,
         onExpand,
@@ -38,6 +39,8 @@
         disabled?: boolean;
         visible?: boolean;
         emphasized?: boolean;
+        /** Heavy enough to read from the couch. */
+        thick?: boolean;
         onScrub: (time: number) => void;
         onCommit: (time: number) => void;
         /** Scrolling up over the bar asks to open a closer look around this time. */
@@ -124,8 +127,8 @@
 >
     <div
         class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 transition-[height] duration-150 ease-out {active
-            ? 'h-2'
-            : 'h-1'}"
+            ? thick ? 'h-2.5' : 'h-2'
+            : thick ? 'h-1.5' : 'h-1'}"
     >
         {#each segments as segment (`${segment.left}-${segment.right}`)}
             <div class="absolute inset-y-0 overflow-hidden rounded-full" style={segmentStyle(segment)}>
@@ -147,7 +150,7 @@
     </div>
 
     <div
-        class="pointer-events-none absolute top-1/2 size-3.5 rounded-full bg-accent shadow-[0_1px_6px_rgba(0,0,0,0.35)] {active
+        class="pointer-events-none absolute top-1/2 {thick ? 'size-5' : 'size-3.5'} rounded-full bg-accent shadow-[0_1px_6px_rgba(0,0,0,0.35)] {active
             ? 'scale-100'
             : 'scale-0'}"
         style={`left:${cursor * 100}%;translate:-50% -50%;transition:scale 150ms ease-out, left ${dragging ? 0 : 200}ms linear`}

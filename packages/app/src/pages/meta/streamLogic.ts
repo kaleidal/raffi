@@ -9,6 +9,7 @@ import {
     failedStreamKeys,
     startingPlayback,
 } from "./metaState";
+import { oneClickPlay } from "../../lib/stores/playbackPreferences";
 import { router } from "../../lib/stores/router";
 import { buildEnrichedStreams } from "../../components/meta/modals/streams/streamFilters";
 import { pickBestStream, rankingContext } from "../../lib/streams/ranking/streamRanking";
@@ -223,9 +224,10 @@ export const refreshStreamsForAddon = (episode: EpisodeRef, imdbID: string) => {
     if (streamsKey(episode) !== shownStreamsKey) void fetchStreams(episode, false, false, imdbID);
 };
 
+/** Starts the best source, or asks which one when one-click play is off. */
 export const playBestStream = async (episode: EpisodeRef, imdbID: string) => {
     const settings = await getStreamingSourceSettings();
-    if (settings.mode === "direct") return episodeClicked(episode, imdbID);
+    if (settings.mode === "direct" || !get(oneClickPlay)) return episodeClicked(episode, imdbID);
 
     const generation = streamFetchGeneration + 1;
     startingPlayback.set(true);

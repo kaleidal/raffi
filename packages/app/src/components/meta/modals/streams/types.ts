@@ -23,14 +23,3 @@ export interface StreamFilterState {
     availabilityFilter: AvailabilityFilter;
     sizeFilter: SizeFilter;
 }
-
-export interface ReleaseInfo {
-    absolute: string | null;
-    relative: string | null;
-}
-
-export interface EpisodeProgressDetails {
-    percent: number;
-    timeLeftLabel: string;
-    watched: boolean;
-}

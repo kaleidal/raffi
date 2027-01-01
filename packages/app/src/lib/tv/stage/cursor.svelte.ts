@@ -28,7 +28,12 @@ export class StageCursor {
 	}
 }
 
-const cursors = { home: new StageCursor(), movies: new StageCursor(), shows: new StageCursor() };
+const cursors = {
+	home: new StageCursor(),
+	movies: new StageCursor(),
+	shows: new StageCursor(),
+	lists: new StageCursor(),
+};
 
 export type StagePage = keyof typeof cursors;
 

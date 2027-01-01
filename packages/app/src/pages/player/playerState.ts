@@ -5,7 +5,7 @@ import type { Chapter, SeekFeedback } from "./types";
 // Playback state
 export const isPlaying = writable(false);
 export const loading = writable(true);
-export const loadingStage = writable("Loading...");
+export const loadingStage = writable("");
 export const loadingDetails = writable("");
 export const loadingProgress = writable<number | null>(null);
 export const playbackBuffering = writable(false);
@@ -52,7 +52,7 @@ export const firstSeekLoad = writable(false);
 export function resetPlayerState() {
     isPlaying.set(false);
     loading.set(true);
-    loadingStage.set("Loading...");
+    loadingStage.set("");
     loadingDetails.set("");
     loadingProgress.set(null);
     playbackBuffering.set(false);

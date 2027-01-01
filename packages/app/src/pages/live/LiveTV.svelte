@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onDestroy, onMount } from "svelte";
+    import { onMount } from "svelte";
     import { fade } from "svelte/transition";
     import { RotateCw } from "@lucide/svelte";
     import SearchBar from "../../components/home/SearchBar.svelte";
@@ -15,109 +15,43 @@
     import SourcesModal from "./sources/SourcesModal.svelte";
     import LiveEmpty from "./components/LiveEmpty.svelte";
     import { logoUrl } from "../../lib/live/network/proxy";
-    import { router } from "../../lib/stores/router";
-    import { channelQuery, closeLibrary, library, openSource, zapOrder } from "../../lib/live/library";
-    import { filterChannels, groupChoices } from "../../lib/live/lineup";
-    import { ALL_CHANNELS, FAVOURITES, lastLiveGroups, lastLiveSource, liveLayout } from "../../lib/live/preferences";
-    import { liveSettings, loadLiveSettings, toggleFavourite } from "../../lib/live/sources";
-    import type { LiveChannel, LiveSource } from "../../lib/live/types";
+    import { ALL_CHANNELS, FAVOURITES } from "../../lib/live/preferences";
+    import type { LiveChannel } from "../../lib/live/types";
+    import { LiveBrowser } from "./liveBrowser.svelte";
 
-    const CLOCK_TICK_MS = 30_000;
-    const HIGHLIGHT_DELAY_MS = 120;
+    const live = new LiveBrowser();
 
     let showSources = $state(false);
-    let settingsLoaded = $state(false);
-    let now = $state(Date.now());
     let menu = $state.raw<{ x: number; y: number; channel: LiveChannel } | null>(null);
-    let highlighted = $state.raw<LiveChannel | null>(null);
     let header = $state.raw<HTMLDivElement>();
     let headerCollapsed = $state(false);
-    let highlightTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const sources = $derived($liveSettings.sources);
-    const source = $derived($library.source);
-    const lineup = $derived($library.lineup);
-    const favourites = $derived(new Set($liveSettings.favourites));
-    const hasFavourites = $derived(Boolean(lineup?.channels.some((channel) => favourites.has(channel.id))));
-    const groups = $derived(lineup ? groupChoices(lineup.groups, hasFavourites) : []);
-    const storedGroup = $derived(source ? $lastLiveGroups[source.id] : undefined);
-    const group = $derived(storedGroup && groups.includes(storedGroup) ? storedGroup : hasFavourites ? FAVOURITES : ALL_CHANNELS);
-    const channels = $derived(lineup ? filterChannels(lineup.channels, group, $channelQuery, favourites) : []);
-    const counts = $derived(groupCounts(lineup?.channels ?? [], favourites));
-    const hasGuide = $derived(Boolean(lineup?.channels.some((channel) => channel.guideId)));
-    const layout = $derived($liveLayout === "auto" ? (hasGuide ? "guide" : "grid") : $liveLayout);
-
-    $effect.pre(() => {
-        if (!channels.some((channel) => channel.id === highlighted?.id)) highlighted = channels[0] ?? null;
-    });
-
-    function highlight(channel: LiveChannel) {
-        clearTimeout(highlightTimer);
-        highlightTimer = setTimeout(() => (highlighted = channel), HIGHLIGHT_DELAY_MS);
-    }
-
-    function groupCounts(list: LiveChannel[], favourite: Set<string>) {
-        const result = new Map<string, number>([[ALL_CHANNELS, list.length]]);
-        for (const channel of list) {
+    const counts = $derived.by(() => {
+        const channels = live.lineup?.channels ?? [];
+        const result = new Map<string, number>([[ALL_CHANNELS, channels.length]]);
+        for (const channel of channels) {
             result.set(channel.group, (result.get(channel.group) ?? 0) + 1);
-            if (favourite.has(channel.id)) result.set(FAVOURITES, (result.get(FAVOURITES) ?? 0) + 1);
+            if (live.favourites.has(channel.id)) result.set(FAVOURITES, (result.get(FAVOURITES) ?? 0) + 1);
         }
         return result;
-    }
-
-    function select(next: LiveSource, force = false) {
-        lastLiveSource.set(next.id);
-        channelQuery.set("");
-        void openSource(next, { force });
-    }
-
-    function chooseGroup(next: string) {
-        if (!source) return;
-        lastLiveGroups.update((stored) => ({ ...stored, [source.id]: next }));
-    }
-
-    function play(channel: LiveChannel) {
-        if (!source) return;
-        zapOrder.set(channels);
-        router.navigate("live-player", { sourceId: source.id, channelId: channel.id });
-    }
+    });
+    const Channels = $derived(live.layout === "guide" ? ChannelGuide : ChannelGrid);
 
     function showMenu(event: MouseEvent, channel: LiveChannel) {
         menu = { x: event.clientX, y: event.clientY, channel };
     }
 
-    function removed(sourceId: string) {
-        if (source?.id !== sourceId) return;
-        const next = $liveSettings.sources[0];
-        if (next) select(next);
-        else closeLibrary();
-    }
-
-    onMount(() => {
-        channelQuery.set("");
-        void loadLiveSettings().then((settings) => {
-            settingsLoaded = true;
-            const remembered = settings.sources.find((entry) => entry.id === $lastLiveSource) ?? settings.sources[0];
-            if (remembered) select(remembered);
-        });
-        const clock = setInterval(() => (now = Date.now()), CLOCK_TICK_MS);
-        return () => clearInterval(clock);
-    });
-
-    onDestroy(() => {
-        channelQuery.set("");
-        clearTimeout(highlightTimer);
-    });
+    onMount(() => live.start());
 </script>
 
-<SourcesModal bind:open={showSources} onSaved={(saved) => select(saved, true)} onRemoved={removed} />
+<SourcesModal bind:open={showSources} onSaved={(saved) => live.select(saved, true)} onRemoved={(id) => live.removed(id)} />
 
 {#if menu}
     <ChannelMenu
         x={menu.x}
         y={menu.y}
-        favourite={favourites.has(menu.channel.id)}
-        onToggleFavourite={() => menu && toggleFavourite(menu.channel.id)}
+        favourite={live.favourites.has(menu.channel.id)}
+        onToggleFavourite={() => menu && live.toggleFavourite(menu.channel)}
         onClose={() => (menu = null)}
     />
 {/if}
@@ -126,16 +60,16 @@
     class="relative flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-canvas"
     use:collapseOnScroll={{ header, onChange: (collapsed) => (headerCollapsed = collapsed) }}
 >
-    <AmbientBackdrop src={logoUrl(highlighted?.logo)} />
+    <AmbientBackdrop src={logoUrl(live.highlighted?.logo)} />
 
     <div bind:this={header} class="page-header relative z-20" class:collapsed={headerCollapsed}>
         <div>
             <SearchBar absolute={false}>
                 {#snippet leading()}
                     <SourcePicker
-                        {sources}
-                        activeId={source?.id}
-                        onSelect={(next) => select(next)}
+                        sources={live.sources}
+                        activeId={live.source?.id}
+                        onSelect={(next) => live.select(next)}
                         onManage={() => (showSources = true)}
                     />
                 {/snippet}
@@ -144,37 +78,33 @@
     </div>
 
     <div class="page-body relative z-10 flex min-h-0 flex-1 flex-col gap-[clamp(14px,1.4vw,24px)] px-[var(--raffi-page-gutter)] pt-[clamp(8px,1vw,16px)]">
-        {#if !settingsLoaded}
+        {#if !live.settingsLoaded}
             <div class="flex flex-1 items-center justify-center"><ShapeLoader size="60px" /></div>
-        {:else if !sources.length}
+        {:else if !live.sources.length}
             <LiveEmpty title="Watch live TV" actionLabel="Add a source" onAction={() => (showSources = true)}>
                 Add an M3U playlist or an Xtream Codes account.
             </LiveEmpty>
-        {:else if !lineup}
-            {#if $library.error}
-                <LiveEmpty title="Couldn't load channels" actionLabel="Try again" onAction={() => source && select(source, true)}>
-                    {$library.error}
+        {:else if !live.lineup}
+            {#if live.error}
+                <LiveEmpty title="Couldn't load channels" actionLabel="Try again" onAction={() => live.refresh()}>
+                    {live.error}
                 </LiveEmpty>
             {:else}
                 <div class="flex flex-1 items-center justify-center"><ShapeLoader size="60px" /></div>
             {/if}
         {:else}
             <div class="flex items-center justify-between gap-4" in:fade={{ duration: 200 }}>
-                <GroupPicker {groups} value={group} {counts} onChange={chooseGroup} />
+                <GroupPicker groups={live.groups} value={live.group} {counts} onChange={(group) => live.chooseGroup(group)} />
                 <div class="flex min-w-0 items-center gap-3 text-sm text-ink/45">
-                    {#if $library.loading || $library.guideLoading}
+                    {#if live.busy}
                         <LoadingSpinner size="16px" />
-                        <span class="truncate">{$library.loading ? "Updating channels" : "Loading guide"}</span>
-                    {:else if $library.error || $library.guideError}
-                        <span class="truncate text-ink/40" title={$library.error ?? $library.guideError}>
-                            {$library.error ? "Couldn't update channels" : "Guide unavailable"}
-                        </span>
                     {/if}
+                    <span class="truncate" title={live.statusDetails}>{live.status}</span>
                     <button
                         class="rounded-full p-2 text-ink/45 hover:bg-ink/10 hover:text-ink disabled:opacity-40"
                         aria-label="Refresh"
-                        disabled={$library.loading || $library.guideLoading}
-                        onclick={() => source && select(source, true)}
+                        disabled={live.busy}
+                        onclick={() => live.refresh()}
                     >
                         <RotateCw size={18} strokeWidth={2} />
                     </button>
@@ -182,15 +112,17 @@
             </div>
 
             <div class="min-h-0 flex-1" in:fade={{ duration: 200 }}>
-                {#if channels.length === 0}
+                {#if live.channels.length === 0}
                     <p class="pt-16 text-center text-ink/45">No channels match.</p>
                 {:else}
-                    {#key `${source?.id}:${group}:${$channelQuery}:${layout}`}
-                        {#if layout === "guide"}
-                            <ChannelGuide {channels} {now} onPlay={play} onMenu={showMenu} onHighlight={highlight} />
-                        {:else}
-                            <ChannelGrid {channels} {now} onPlay={play} onMenu={showMenu} onHighlight={highlight} />
-                        {/if}
+                    {#key live.view}
+                        <Channels
+                            channels={live.channels}
+                            now={live.now}
+                            onPlay={(channel) => live.play(channel)}
+                            onMenu={showMenu}
+                            onHighlight={(channel) => live.highlight(channel)}
+                        />
                     {/key}
                 {/if}
             </div>

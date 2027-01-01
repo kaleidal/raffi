@@ -1,41 +1,24 @@
 <script lang="ts">
     import { onDestroy, onMount, untrack } from "svelte";
-    import { fade } from "svelte/transition";
-    import { ChevronLeft } from "@lucide/svelte";
     import { router } from "../../lib/stores/router";
 
-    import SeasonSelector from "../../components/meta/SeasonSelector.svelte";
-    import EpisodeGrid from "../../components/meta/EpisodeGrid.svelte";
     import EpisodeContextMenu from "../../components/meta/context_menus/EpisodeContextMenu.svelte";
     import PageLoading from "../../components/common/loading/PageLoading.svelte";
-    import AmbientBackdrop from "../../components/common/ambient/AmbientBackdrop.svelte";
     import UnsupportedTitleModal from "../../components/meta/modals/UnsupportedTitleModal.svelte";
     import { ADDONS_CHANGED_EVENT } from "../../components/settings/addons/addonsShared";
 
-    import MetaBackground from "./components/MetaBackground.svelte";
-    import MetaHero from "./components/MetaHero.svelte";
     import MetaModals from "./components/MetaModals.svelte";
+    import TitlePage from "./components/TitlePage.svelte";
+    import TvTitle from "./tv/TvTitle.svelte";
 
     import {
         loadedMeta,
         metaData,
         metaLoadError,
-        backgroundFailed,
-        logoFailed,
-        progressMap,
-        lastWatched,
-        seasons,
-        seasonsArray,
-        currentSeason,
         selectedEpisode,
-        streams,
-        loadingStreams,
         selectedAddon,
-        addons,
         streamsPopupVisible,
-        startingPlayback,
         streamsToReopen,
-        showTorrentWarning,
         showEpisodeContextMenu,
         contextMenuPos,
         resetMetaState,
@@ -46,6 +29,8 @@
     import * as StreamLogic from "./streamLogic";
     import * as ProgressLogic from "./progressLogic";
     import { hydrateStreamFailures } from "./streamFailures";
+    import type { EpisodeRef } from "./types";
+    import { isTvPlatform } from "../../lib/shell/platform";
     import { playRequest } from "../../lib/tvLink/tv/nowPlaying";
     import { startPlayRequest, playOnTvFromHere } from "./remotePlayback";
 
@@ -117,67 +102,17 @@
         }
     });
 
-    const progressSignature = $derived(JSON.stringify($progressMap));
-
-    const playEpisode = (episode: { season: number; episode: number }) => StreamLogic.playBestStream(episode, imdbID);
-    const chooseSource = (episode: { season: number; episode: number }) => StreamLogic.episodeClicked(episode, imdbID);
-    const sendToTv = (episode: { season: number; episode: number }) => void playOnTvFromHere(episode, imdbID);
+    const playEpisode = (episode: EpisodeRef) => StreamLogic.playBestStream(episode, imdbID);
+    const chooseSource = (episode: EpisodeRef) => StreamLogic.episodeClicked(episode, imdbID);
+    const sendToTv = (episode: EpisodeRef) => void playOnTvFromHere(episode, imdbID);
 </script>
 
 {#if $loadedMeta && $metaData && $metaData.meta}
-    <div class="relative flex-1 bg-canvas" in:fade={{ duration: 300 }}>
-        <AmbientBackdrop src={$metaData.meta.background} fill />
-        <div class="relative w-full scheme-dark">
-            <div class="meta-backdrop pointer-events-none absolute inset-0 bg-canvas">
-                <div class="meta-picture absolute inset-0">
-                    <MetaBackground background={$metaData.meta.background} bind:backgroundFailed={$backgroundFailed} />
-                </div>
-            </div>
-
-            <button
-                class="absolute top-[clamp(24px,3vw,50px)] left-[clamp(24px,3vw,50px)] z-50 rounded-full bg-ink/10 p-[clamp(12px,1vw,16px)] backdrop-blur-md transition-colors duration-200 hover:bg-ink/20"
-                onclick={() => router.navigate("home")}
-                aria-label="Back to Home"
-            >
-                <ChevronLeft size={30} strokeWidth={2} />
-            </button>
-
-            <div
-                class="meta-hero relative z-10 flex w-full flex-col items-stretch justify-between gap-[clamp(28px,3vw,50px)] px-[clamp(32px,6vw,72px)] py-[clamp(72px,10vh,120px)] xl:min-h-[720px] xl:flex-row xl:px-[9.2vw] xl:pt-[14.8vw] xl:pb-[9.2vw]"
-                class:peek-episodes={$metaData.meta.type === "series"}
-            >
-                <div
-                    class="flex min-h-[clamp(460px,58vh,620px)] w-full flex-col items-start justify-between gap-[clamp(28px,2.6vw,44px)] xl:min-h-0 xl:w-[40vw]"
-                >
-                    <MetaHero
-                        metaData={$metaData}
-                        progressMap={$progressMap}
-                        lastWatched={$lastWatched}
-                        seasons={$seasons}
-                        logoFailed={$logoFailed}
-                        starting={$startingPlayback}
-                        onLogoError={() => logoFailed.set(true)}
-                        onPlay={playEpisode}
-                        onChooseSource={chooseSource}
-                        onPlayOnTv={sendToTv}
-                    />
-                </div>
-            </div>
-        </div>
-
-        {#if $metaData.meta.type === "series"}
-            <div class="relative w-full px-[clamp(32px,8.3vw,160px)] pt-2 pb-[clamp(32px,8.3vw,160px)]">
-                <SeasonSelector seasonsArray={$seasonsArray} bind:currentSeason={$currentSeason} />
-                <EpisodeGrid
-                    metaData={$metaData}
-                    currentSeason={$currentSeason}
-                    progressMap={$progressMap}
-                    onEpisodeClick={playEpisode}
-                    onEpisodeContextMenu={(detail) => ProgressLogic.handleEpisodeContextMenu(detail.event, detail.episode)}
-                />
-            </div>
-        {/if}
-    </div>
+    {#if isTvPlatform}
+        <TvTitle metaData={$metaData} onPlay={playEpisode} onChooseSource={chooseSource} />
+    {:else}
+        <TitlePage metaData={$metaData} onPlay={playEpisode} onChooseSource={chooseSource} onPlayOnTv={sendToTv} />
+    {/if}
 
     {#if unsupportedReason}
         <UnsupportedTitleModal
@@ -187,22 +122,7 @@
         />
     {/if}
 
-    <MetaModals
-        streamsPopupVisible={$streamsPopupVisible}
-        showTorrentWarning={$showTorrentWarning}
-        addons={$addons}
-        bind:selectedAddon={$selectedAddon}
-        loadingStreams={$loadingStreams}
-        streams={$streams}
-        metaData={$metaData}
-        selectedEpisode={$selectedEpisode}
-        progressMap={$progressMap}
-        {progressSignature}
-        onCloseStreamsPopup={StreamLogic.closeStreamsPopup}
-        onStreamClick={(stream) => StreamLogic.onStreamClick(stream, $progressMap)}
-        onTorrentConfirm={() => StreamLogic.handleTorrentWarningConfirm($progressMap)}
-        onTorrentCancel={StreamLogic.handleTorrentWarningCancel}
-    />
+    <MetaModals />
 
     {#if $showEpisodeContextMenu}
         <EpisodeContextMenu
@@ -228,34 +148,3 @@
 {:else}
     <PageLoading />
 {/if}
-
-<style>
-    .meta-picture {
-        opacity: 0.6;
-    }
-
-    :global(:root[data-theme="light"]) .meta-picture {
-        opacity: 0.85;
-    }
-
-    .meta-backdrop {
-        --meta-fade: clamp(120px, 16vh, 180px);
-        mask-image: linear-gradient(
-            to top,
-            transparent,
-            rgb(0 0 0 / 0.1) calc(var(--meta-fade) * 0.15),
-            rgb(0 0 0 / 0.35) calc(var(--meta-fade) * 0.38),
-            rgb(0 0 0 / 0.65) calc(var(--meta-fade) * 0.62),
-            rgb(0 0 0 / 0.9) calc(var(--meta-fade) * 0.85),
-            black var(--meta-fade)
-        );
-    }
-
-    .meta-hero {
-        min-height: calc(100dvh - var(--episode-peek, 0px));
-    }
-
-    .meta-hero.peek-episodes {
-        --episode-peek: clamp(84px, 11vh, 120px);
-    }
-</style>

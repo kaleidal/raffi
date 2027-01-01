@@ -1,5 +1,6 @@
 import { derived, get, writable } from "svelte/store";
 import { metaLoadError, showTorrentWarning, streamsPopupVisible } from "../../../pages/meta/metaState";
+import { episodeCode } from "../../library/episodes";
 import type { Track } from "../../../pages/player/types";
 import { router } from "../../stores/router";
 import type { ResumePoint, TvPlayback, TvTitle, TvTrack } from "../protocol";
@@ -43,7 +44,7 @@ const playback = derived([playerState, opening, needsChoice], ([$player, $openin
 	return {
 		status: $needsChoice ? "choosing" : "starting",
 		title: name,
-		subtitle: mediaType === "series" ? `S${season} E${episode}` : null,
+		subtitle: mediaType === "series" ? episodeCode(season, episode) : null,
 		artwork: null,
 		paused: false,
 		advancing: false,

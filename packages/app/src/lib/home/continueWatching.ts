@@ -2,6 +2,7 @@ import type { Episode, ShowResponse } from "../library/types/meta_types";
 import type { LibraryItem } from "../db/types";
 import { updateLibraryPoster } from "../db/db";
 import { getCachedMetaData } from "../library/metaCache";
+import { episodeCode } from "../library/episodes";
 import type { ProgressItem } from "../library/types/progress";
 import { getSeriesResumeEpisode } from "../../pages/meta/episodeSelection";
 
@@ -55,7 +56,7 @@ function seriesResume(item: WatchingItem): ResumePoint {
     const target = next ?? ({ season, episode } as Episode);
     const targetProgress = progress[`${target.season}:${target.episode}`];
     const partly = isPartlyWatched(targetProgress);
-    const code = `S${target.season}E${target.episode}`;
+    const code = episodeCode(target.season, target.episode);
 
     return {
         episode: { season: target.season, episode: target.episode },

@@ -42,7 +42,7 @@ export function createPlayerSession({
     hasStarted,
     setHasStarted,
     setIntroDbChapters,
-    showArtwork,
+    dropFrame,
     resetForNewSource,
     cancelNextEpisode,
     close,
@@ -55,7 +55,7 @@ export function createPlayerSession({
     hasStarted: () => boolean;
     setHasStarted: (value: boolean) => void;
     setIntroDbChapters: (chapters: Chapter[]) => void;
-    showArtwork: () => void;
+    dropFrame: () => void;
     resetForNewSource: () => void;
     cancelNextEpisode: () => void;
     close: () => void;
@@ -103,7 +103,7 @@ export function createPlayerSession({
         },
         start: (source) => transitions.toVideoSource(source.src, source.fileIdx),
         redirect,
-        onCheckStarted: showArtwork,
+        onCheckStarted: dropFrame,
     });
 
     const loader = createPlayerSessionLoader({

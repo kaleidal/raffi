@@ -3,6 +3,7 @@ import {
     setActivity,
     type ActivityDetails,
 } from "../../../lib/shell/rpc";
+import { episodeCode } from "../../../lib/library/episodes";
 import type { ShowResponse } from "../../../lib/library/types/meta_types";
 
 const RAFFI_URL = "https://raffi.al";
@@ -44,7 +45,7 @@ export function buildDiscordActivity(
         : undefined;
     const progress = playbackProgress(duration, currentTime);
     const context = isSeries && season != null && episode != null
-        ? `S${season} E${episode}${episodeMeta?.name ? ` · ${episodeMeta.name}` : ""}`
+        ? `${episodeCode(season, episode)}${episodeMeta?.name ? ` · ${episodeMeta.name}` : ""}`
         : meta.year || "Movie";
     const state = [
         isPlaying ? context : `Paused · ${context}`,

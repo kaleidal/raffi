@@ -118,7 +118,7 @@ export function createPlayerSessionLoader(deps: PlayerSessionLoaderDeps) {
                 return;
             }
 
-            loadingStage.set("Initializing playback");
+            loadingStage.set("");
             loadingDetails.set("");
             loadingProgress.set(null);
 

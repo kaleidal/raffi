@@ -250,6 +250,7 @@ export function parseStreamMetadata(stream: any): ParsedStreamMetadata {
         isP2P: isP2PAdjusted,
         sourceType: isLocal ? "local" : isP2PAdjusted ? "torrent" : "direct",
         sizeInMb,
+        sizeLabel,
         infoLine: [debridServiceLabel, hostLabel, releaseTypeLabel].filter(Boolean).length
             ? `Via ${Array.from(new Set([debridServiceLabel, hostLabel, releaseTypeLabel].filter(Boolean))).join(" · ")}`
             : hostLabel

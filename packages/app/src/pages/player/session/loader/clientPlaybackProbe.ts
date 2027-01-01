@@ -10,7 +10,7 @@ export async function probeClientPlayback(
     signal: AbortSignal,
     fromLimbo: boolean,
 ): Promise<ClientPlayback | null> {
-    loadingStage.set("Probing stream");
+    loadingStage.set("Checking the video");
     loadingDetails.set(
         fromLimbo
             ? "Checking torrent stream codecs..."

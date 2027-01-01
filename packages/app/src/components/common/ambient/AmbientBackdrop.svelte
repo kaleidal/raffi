@@ -13,6 +13,7 @@
         live = false,
         fill = false,
         hero = false,
+        even = false,
     }: {
         src: string | ImageData | null | undefined;
         /** `src` is a stream of frames from moving video, which the glow follows closely. */
@@ -20,6 +21,8 @@
         fill?: boolean;
         /** Lights the page from a hero at its top, which fades into the glow instead of into the page colour. */
         hero?: boolean;
+        /** Spreads the glow evenly over its whole container, without fading into the page colour. */
+        even?: boolean;
     } = $props();
 
     let glow = $state.raw<AmbientCanvas>();
@@ -58,9 +61,11 @@
     });
 </script>
 
-<div class="ambient pointer-events-none inset-x-0 top-0 overflow-hidden" class:fill class:hero aria-hidden="true">
+<div class="ambient pointer-events-none inset-x-0 top-0 overflow-hidden" class:fill class:hero class:even aria-hidden="true">
     <canvas use:mountGlow class="ambient-glow" class:visible></canvas>
-    <div class="ambient-shade absolute inset-0"></div>
+    {#if !even}
+        <div class="ambient-shade absolute inset-0"></div>
+    {/if}
 </div>
 
 <style>
@@ -72,6 +77,10 @@
     .ambient.fill {
         position: fixed;
         height: 100dvh;
+    }
+
+    .ambient.even {
+        height: 100%;
     }
 
     .ambient-shade {
@@ -120,6 +129,10 @@
 
     :global(:root[data-theme="light"]) .ambient-glow.visible {
         opacity: 0.35;
+    }
+
+    :global(:root[data-theme="light"]) .even .ambient-glow.visible {
+        opacity: 0.55;
     }
 
     :global(:root[data-theme="light"]) .hero .ambient-glow.visible {

@@ -1,26 +1,23 @@
 <script lang="ts">
     import PlayerChrome from "../../../components/player/chrome/PlayerChrome.svelte";
     import type { PlayerControlsProps } from "../../../components/player/chrome/PlayerControls.svelte";
-    import type { TrackOptions } from "../../../components/player/tracks/types";
-    import type { ShowResponse } from "../../../lib/library/types/meta_types";
-    import type { Chapter } from "../types";
     import AndroidSeekBar from "./AndroidSeekBar.svelte";
-    import type { NativePlaybackState } from "./nativePlayback";
+    import type { AndroidControlsProps } from "./controlsProps";
 
     let {
-        visible = false,
+        visible,
         playback,
         metaData,
         season,
         episode,
-        chapters = [],
+        chapters,
         skipLabel,
-        hasNextEpisode = false,
-        nextEpisodeHighlighted = false,
+        hasNextEpisode,
+        nextEpisodeHighlighted,
         fit,
-        panel = $bindable(null),
-        seekBar = $bindable(null),
-        seekElement = $bindable(null),
+        panel = $bindable(),
+        seekBar = $bindable(),
+        seekElement = $bindable(),
         onToggle,
         onSeek,
         onScrubbingChange,
@@ -31,31 +28,7 @@
         tracksOpen,
         onTracksOpenChange,
         onToggleFit,
-    }: {
-        visible?: boolean;
-        playback: NativePlaybackState;
-        metaData: ShowResponse | null;
-        season: number | null;
-        episode: number | null;
-        chapters?: Chapter[];
-        skipLabel: string | null;
-        hasNextEpisode?: boolean;
-        nextEpisodeHighlighted?: boolean;
-        fit: "contain" | "cover";
-        panel?: HTMLDivElement | null;
-        seekBar?: AndroidSeekBar | null;
-        seekElement?: HTMLDivElement | null;
-        onToggle: () => void;
-        onSeek: (time: number) => void;
-        onScrubbingChange: (scrubbing: boolean) => void;
-        onClose: () => void;
-        onSkip: () => void;
-        onNextEpisode: () => void;
-        tracks: TrackOptions;
-        tracksOpen: boolean;
-        onTracksOpenChange: (open: boolean) => void;
-        onToggleFit: () => void;
-    } = $props();
+    }: AndroidControlsProps = $props();
 
     let scrubTime = $state<number | null>(null);
 

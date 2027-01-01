@@ -42,7 +42,7 @@ export async function resumeReusedSession({
     deps: PlayerSessionLoaderDeps;
     isStale: () => boolean;
 }) {
-    loadingStage.set("Continuing");
+    loadingStage.set("");
     loadingDetails.set("");
     loadingProgress.set(null);
 

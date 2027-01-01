@@ -13,6 +13,7 @@
         buffered = [],
         chapters = [],
         element = $bindable(null),
+        focused = $bindable(false),
         onCommit,
         onScrub,
     }: {
@@ -21,6 +22,7 @@
         buffered?: TimeRange[];
         chapters?: Chapter[];
         element?: HTMLDivElement | null;
+        focused?: boolean;
         onCommit: (time: number) => void;
         /** The time being scrubbed to, or null once the scrub is committed. */
         onScrub: (time: number | null) => void;
@@ -33,7 +35,6 @@
 
     let scrubTime = $state<number | null>(null);
     let presses = 0;
-    let focused = $state(false);
     let commitTimer: ReturnType<typeof setTimeout> | null = null;
     let releaseKeys: (() => void) | null = null;
 
@@ -119,6 +120,7 @@
         disabled={isTvPlatform}
         visible={false}
         emphasized={focused}
+        thick={isTvPlatform}
         onScrub={scrubByTouch}
         onCommit={commitTouch}
     />

@@ -10,6 +10,8 @@ export type NativePlaybackState = {
 	position: number;
 	duration: number;
 	buffered: number;
+	/** How much of what playback waits for before it starts has arrived, from 0 to 1. */
+	readiness: number;
 };
 
 export type NativeTrack = {
@@ -59,6 +61,7 @@ const INITIAL_STATE: NativePlaybackState = {
 	position: 0,
 	duration: 0,
 	buffered: 0,
+	readiness: 0,
 };
 
 /** Drives the Android host's Media3 player; video renders beneath the transparent page. */

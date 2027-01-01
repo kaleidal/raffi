@@ -1,4 +1,5 @@
 import { get } from "svelte/store";
+import { oneClickPlay } from "../../../lib/stores/playbackPreferences";
 import * as NavigationLogic from "../../meta/navigationLogic";
 import { progressMap } from "../../meta/metaState";
 import { createChapterAutomation } from "../chapters/chapterAutomation";
@@ -26,7 +27,7 @@ export function createNextEpisodeFlow({
     setCurrentVideoSrc: (value: string | null) => void;
     chapters: ChapterOptions;
 }) {
-    const prefetch = imdbId ? createNextEpisodePrefetchRunner(imdbId, getIdleVideo) : null;
+    const prefetch = imdbId && get(oneClickPlay) ? createNextEpisodePrefetchRunner(imdbId, getIdleVideo) : null;
 
     const playNextEpisode = async () => {
         const resolved = await prefetch?.takeResolved(NEXT_EPISODE_PREFETCH_CLICK_GRACE_MS);

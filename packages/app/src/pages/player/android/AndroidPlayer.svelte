@@ -3,13 +3,13 @@
     import { get } from "svelte/store";
     import ShapeLoader from "../../../components/common/loading/ShapeLoader.svelte";
     import { flushPendingLibraryProgress } from "../../../lib/db/db";
+    import { episodeLine, findEpisode } from "../../../lib/library/episodes";
     import type { ShowResponse } from "../../../lib/library/types/meta_types";
     import { localMode } from "../../../lib/stores/authStore";
     import { autoSkipIntros } from "../../../lib/stores/playbackPreferences";
     import { router } from "../../../lib/stores/router";
     import { onBack } from "../../../lib/android/back";
     import { isTvPlatform } from "../../../lib/shell/platform";
-    import { claimKeys } from "../../../lib/tv/navigation/keyClaims";
     import { moveFocusTo } from "../../../lib/tv/navigation/spatialNavigation";
     import { attachPlayer, reportPlayer, reportTracks } from "../../../lib/tvLink/tv/nowPlaying";
     import * as NavigationLogic from "../../meta/navigationLogic";
@@ -18,17 +18,19 @@
     import { reopenStreamsOnReturn } from "../../meta/streamLogic";
     import * as Chapters from "../chapters/chapters";
     import * as IntroDb from "../chapters/introdb";
-    import PlayerLoadingScreen from "../components/PlayerLoadingScreen.svelte";
+    import PlayerLoadingScreen from "../components/loading/PlayerLoadingScreen.svelte";
+    import type { Problem } from "../components/loading/PlayerProblem.svelte";
     import { loadingDetails, loadingProgress, loadingStage } from "../playerState";
     import { createTraktScrobbler } from "../integrations/traktScrobbleManager";
     import * as Subtitles from "../subtitles/subtitles";
-    import type { Chapter, Track } from "../types";
+    import type { Chapter } from "../types";
     import AndroidPlayerControls from "./AndroidPlayerControls.svelte";
+    import TvPlayerControls from "./tv/TvPlayerControls.svelte";
     import type AndroidSeekBar from "./AndroidSeekBar.svelte";
     import { createNativePlayback, explainNativeError, type NativePlaybackState } from "./nativePlayback";
     import { createLimboTorrentStream } from "./limboTorrent";
-    import { audioTrackOptions, subtitleChoice, subtitleTrackOptions } from "./tracks";
-    import { findSubtitleInLanguage, readSubtitlePreference, rememberSubtitleChoice } from "../subtitles/subtitlePreference";
+    import { claimPlayerKeys } from "./playerKeys";
+    import { TrackChoices } from "./trackChoices.svelte";
 
     let {
         videoSrc = null,
@@ -50,22 +52,21 @@
 
     const CONTROLS_HIDE_MS = 4000;
     const INTRO_DB_STARTUP_BUDGET_MS = 1500;
-    const MEDIA_KEY_SEEK_SECONDS = 30;
+
+    const Controls = isTvPlatform ? TvPlayerControls : AndroidPlayerControls;
 
     const playback = createNativePlayback();
     const torrent = createLimboTorrentStream();
-    const { state: playbackState, tracks, error } = playback;
+    const { state: playbackState, error } = playback;
+    const tracks = new TrackChoices(playback);
 
     let sessionKey: string | null = null;
     let sessionRun = 0;
-    let sourceError = $state<{ message: string; details: string } | null>(null);
+    let sourceError = $state<{ title: string; details: string } | null>(null);
     let hasStarted = $state(false);
     let ended = false;
     let playRequested = false;
     let introDbChapters = $state.raw<Chapter[]>([]);
-    let addonSubtitles = $state.raw<Track[]>([]);
-    let selectedAddonSubtitle = $state<Track["id"] | null>(null);
-    let subtitlePreferenceApplied = $state(false);
     let lastAutoSkip: number | null = null;
     let controlsVisible = $state(false);
     let scrubbing = false;
@@ -74,41 +75,40 @@
     let hideTimer: ReturnType<typeof setTimeout> | null = null;
     let seekBar = $state<AndroidSeekBar | null>(null);
     let seekElement = $state<HTMLDivElement | null>(null);
-    let controls = $state<AndroidPlayerControls | null>(null);
+    let controls = $state<ReturnType<typeof Controls> | null>(null);
     let controlsPanel = $state<HTMLDivElement | null>(null);
 
     const imdbID = $derived(metaData?.meta?.imdb_id ?? null);
     const isSeries = $derived(metaData?.meta?.type === "series");
-    const episodeInfo = $derived(
-        isSeries
-            ? metaData?.meta?.videos?.find((video) => video.season === season && (video.episode === episode || video.number === episode)) ?? null
-            : null,
-    );
+    const episodeInfo = $derived(findEpisode(metaData, season, episode));
     const title = $derived(metaData?.meta?.name ?? "Raffi");
-    const subtitle = $derived(
-        isSeries && season != null && episode != null
-            ? [`S${season} E${episode}`, episodeInfo?.name].filter(Boolean).join(" · ")
-            : null,
-    );
+    const subtitle = $derived(episodeLine(metaData, season, episode));
 
     const chapterState = $derived(
         Chapters.checkChapters($playbackState.position, null, $playbackState.duration, metaData, introDbChapters),
     );
     const chapterMarkers = $derived(Chapters.getEffectiveChapterSegments(null, introDbChapters));
     const hasNextEpisode = $derived(isSeries && Boolean(episodeInfo) && metaData?.meta?.videos?.at(-1) !== episodeInfo);
-    const nextEpisodeOffered = $derived(hasNextEpisode && chapterState.showNextEpisode);
     const nextEpisodeHighlighted = $derived(hasNextEpisode && chapterState.currentChapter?.kind === "outro");
     const skipLabel = $derived(chapterState.showSkipIntro ? chapterState.skipButtonLabel : null);
-
-    const audioOptions = $derived(audioTrackOptions($tracks));
-    const subtitleOptions = $derived(subtitleTrackOptions($tracks, addonSubtitles, selectedAddonSubtitle));
 
     const unsupportedReason = $derived(unsupportedSource(videoSrc, embedSrc));
     const blockingError = $derived(
         unsupportedReason
-            ? { message: "This stream can't play on this device", details: unsupportedReason }
-            : sourceError ?? ($error ? { message: "Playback stopped", details: explainNativeError($error) } : null),
+            ? { title: "This stream can't play on this device", details: unsupportedReason }
+            : sourceError ?? ($error ? { title: "Playback stopped", details: explainNativeError($error) } : null),
     );
+    const problem = $derived<Problem | null>(
+        blockingError && {
+            ...blockingError,
+            actions: [
+                { label: "Try Again", run: retry },
+                { label: "Back to Streams", run: returnToStreams },
+            ],
+        },
+    );
+    /** Nothing measurable happens until the stream's server has answered. */
+    const loadingFill = $derived($loadingProgress ?? ($playbackState.duration > 0 ? $playbackState.readiness : null));
 
     const playbackKey = $derived([videoSrc, embedSrc, fileIdx, season, episode].join("|"));
 
@@ -118,11 +118,10 @@
         untrack(() => autoSkip(chapter));
     });
 
-    $effect(() => {
-        if (!subtitlePreferenceApplied) applySubtitlePreference(subtitleOptions);
-    });
+    $effect(() => tracks.applySubtitlePreference());
 
     $effect(() => {
+        $playbackState.playWhenReady;
         playback.setCaptionInset(
             controlsVisible && controlsPanel ? 1 - controlsPanel.getBoundingClientRect().top / innerHeight : 0,
         );
@@ -147,8 +146,8 @@
                 next: () => void playNextEpisode(),
                 stop: close,
                 finish,
-                selectAudio,
-                selectSubtitle,
+                selectAudio: tracks.selectAudio,
+                selectSubtitle: tracks.selectSubtitle,
             }),
         );
 
@@ -166,7 +165,7 @@
             }),
         );
 
-        $effect(() => reportTracks(audioOptions, subtitleOptions));
+        $effect(() => reportTracks(tracks.audio, tracks.subtitles));
     }
 
     function unsupportedSource(source: string | null, embed: string | null) {
@@ -206,14 +205,12 @@
         ended = false;
         playRequested = false;
         introDbChapters = [];
-        addonSubtitles = [];
-        selectedAddonSubtitle = null;
-        subtitlePreferenceApplied = false;
+        tracks.reset();
         lastAutoSkip = null;
         sourceError = null;
         hideControls();
         torrent.close();
-        loadingStage.set("Loading");
+        loadingStage.set("");
         loadingDetails.set("");
         loadingProgress.set(null);
         const source = videoSrc;
@@ -242,7 +239,7 @@
         );
         playback.load(playable, begin, subtitle ? `${title} ${subtitle}` : title);
         void Subtitles.fetchAddonSubtitles(metaData, season, episode).then((list) => {
-            if (run === sessionRun) addonSubtitles = list;
+            if (run === sessionRun) tracks.addonSubtitles = list;
         });
     }
 
@@ -254,7 +251,7 @@
         } catch (failure) {
             if (run === sessionRun) {
                 sourceError = {
-                    message: "Couldn't start this torrent",
+                    title: "Couldn't start this torrent",
                     details: failure instanceof Error ? failure.message : "Limbo couldn't stream this torrent.",
                 };
             }
@@ -273,7 +270,7 @@
         if (current.playWhenReady !== playRequested) {
             playRequested = current.playWhenReady;
             void traktScrobbler.send(playRequested ? "start" : "pause");
-            if (!playRequested) showControls(() => controls?.playButton() ?? null);
+            if (!playRequested) showPlayButton();
         }
         if (current.ended && !ended) {
             ended = true;
@@ -352,88 +349,27 @@
         playback.setFit(fit);
     }
 
-    function selectAudio(track: Track) {
-        playback.selectAudio(String(track.id));
-    }
-
-    function showSubtitle(track: Track) {
-        selectedAddonSubtitle = track.isAddon ? track.id : null;
-        playback.selectSubtitle(subtitleChoice(track));
-    }
-
-    function selectSubtitle(track: Track) {
-        subtitlePreferenceApplied = true;
-        rememberSubtitleChoice(track);
-        showSubtitle(track);
-    }
-
-    /** Starts each episode with subtitles the way the viewer last left them, once a matching track shows up. */
-    function applySubtitlePreference(options: Track[]) {
-        const preference = readSubtitlePreference();
-        if (!preference || options.length < 2) return;
-        const shown = options.find((track) => track.selected);
-        const wanted = preference.enabled ? findSubtitleInLanguage(options, preference.lang) : options.find((track) => track.id === "off");
-        if (!wanted) return;
-        subtitlePreferenceApplied = true;
-        if (wanted !== shown) showSubtitle(wanted);
-    }
-
     async function startScrubbing(rightward: boolean) {
         await showControls(() => seekElement);
         seekBar?.nudge(rightward);
     }
 
-    function claimHiddenKey(key: string) {
-        switch (key) {
-            case "ArrowLeft":
-            case "ArrowRight":
-                void startScrubbing(key === "ArrowRight");
-                return true;
-            case "Enter":
-                if (skipLabel) skipChapter();
-                else if (nextEpisodeOffered) void playNextEpisode();
-                else {
-                    playback.toggle();
-                    void showControls(() => controls?.playButton() ?? null);
-                }
-                return true;
-            case "ArrowUp":
-            case "ArrowDown":
-                void showControls(() => controls?.playButton() ?? null);
-                return true;
-            default:
-                return false;
-        }
-    }
+    const showPlayButton = () => void showControls(() => controls?.playButton() ?? null);
 
-    function claimKey(event: KeyboardEvent) {
-        if (tracksOpen || blockingError || !hasStarted) return false;
-        const { position } = playback.current();
-        switch (event.key) {
-            case "MediaPlayPause":
-                playback.toggle();
-                return true;
-            case "MediaPlay":
-                playback.play();
-                return true;
-            case "MediaPause":
-                playback.pause();
-                return true;
-            case "MediaFastForward":
-                playback.seek(position + MEDIA_KEY_SEEK_SECONDS);
-                void showControls();
-                return true;
-            case "MediaRewind":
-                playback.seek(position - MEDIA_KEY_SEEK_SECONDS);
-                void showControls();
-                return true;
-        }
-        if (!controlsVisible) return claimHiddenKey(event.key);
-        scheduleHide();
-        return false;
-    }
-
-    const releaseKeys = claimKeys(claimKey);
+    const releaseKeys = claimPlayerKeys(playback, {
+        isListening: () => hasStarted && !tracksOpen && !blockingError,
+        controlsShown: () => controlsVisible,
+        keepControls: scheduleHide,
+        showControls: () => void showControls(),
+        showPlayButton,
+        scrub: (rightward) => void startScrubbing(rightward),
+        takePrompt() {
+            if (skipLabel) skipChapter();
+            else if (nextEpisodeHighlighted) void playNextEpisode();
+            else return false;
+            return true;
+        },
+    });
 
     const removeBackHandler = onBack(() => {
         if (tracksOpen) tracksOpen = false;
@@ -469,7 +405,7 @@
     {/if}
 
     {#if hasStarted && !blockingError}
-        <AndroidPlayerControls
+        <Controls
             bind:this={controls}
             bind:seekBar
             bind:seekElement
@@ -491,10 +427,10 @@
             onSkip={skipChapter}
             onNextEpisode={() => void playNextEpisode()}
             tracks={{
-                audio: audioOptions,
-                subtitles: subtitleOptions,
-                onSelectAudio: selectAudio,
-                onSelectSubtitle: selectSubtitle,
+                audio: tracks.audio,
+                subtitles: tracks.subtitles,
+                onSelectAudio: tracks.selectAudio,
+                onSelectSubtitle: tracks.selectSubtitle,
             }}
             {tracksOpen}
             onTracksOpenChange={(open) => (tracksOpen = open)}
@@ -504,18 +440,13 @@
 </div>
 
 <PlayerLoadingScreen
-    loading={!hasStarted || Boolean(blockingError)}
+    loading={!hasStarted}
     onClose={close}
     {metaData}
     {season}
     {episode}
     stage={$loadingStage}
     details={$loadingDetails}
-    progress={$loadingProgress}
-    backdropSrc={episodeInfo?.thumbnail ?? null}
-    showError={Boolean(blockingError)}
-    errorMessage={blockingError?.message ?? ""}
-    errorDetails={blockingError?.details ?? ""}
-    onRetry={retry}
-    onBack={returnToStreams}
+    progress={loadingFill}
+    {problem}
 />

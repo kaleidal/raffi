@@ -11,3 +11,17 @@ export function formatTime(t: number) {
     }
     return `${minutes}:${seconds}`;
 }
+
+/** "31 min left", or "1h 20m left" once it's over an hour. */
+export function timeLeft(seconds: number) {
+    const total = Math.max(1, Math.round(seconds / 60));
+    if (total < 60) return `${total} min left`;
+    return total % 60 ? `${Math.floor(total / 60)}h ${total % 60}m left` : `${total / 60}h left`;
+}
+
+/** "152 min" reads better as "2h 32m" from the couch. */
+export function readableRuntime(runtime: string | null | undefined) {
+    const minutes = Number(runtime?.match(/^(\d+) ?min$/)?.[1]);
+    if (!minutes || minutes < 60) return runtime;
+    return minutes % 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes / 60}h`;
+}

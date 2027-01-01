@@ -38,7 +38,7 @@ export function createPlaybackEvents({
     stopTorrentPolling,
     health,
     guard,
-    captureLoadingBackdrop,
+    holdFrame,
     reload,
 }: {
     getVideo: () => HTMLVideoElement | undefined;
@@ -51,7 +51,7 @@ export function createPlaybackEvents({
     stopTorrentPolling: () => void;
     health: ReturnType<typeof createPlaybackHealthMonitor>;
     guard: ReturnType<typeof createBrowserPlaybackGuard>;
-    captureLoadingBackdrop: () => void;
+    holdFrame: () => void;
     reload: () => void;
 }) {
     const { trakt } = reporting;
@@ -115,7 +115,7 @@ export function createPlaybackEvents({
         if (hasStarted()) {
             playbackBuffering.set(true);
         } else {
-            captureLoadingBackdrop();
+            holdFrame();
             loading.set(true);
             loadingStage.set("Buffering");
         }

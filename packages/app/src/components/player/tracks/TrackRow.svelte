@@ -58,4 +58,9 @@
     .track-row {
         font-size: clamp(14px, 0.95vw, 16px);
     }
+
+    :global(:root[data-platform="tv"]) .track-row {
+        padding-block: 13px;
+        font-size: 18px;
+    }
 </style>
