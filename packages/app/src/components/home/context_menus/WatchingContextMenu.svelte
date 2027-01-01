@@ -2,13 +2,15 @@
     import { portal } from "../../common/portal";
     import { onMount } from "svelte";
     import { fade } from "svelte/transition";
-    import { Film, X, Plus, Trash } from "@lucide/svelte";
+    import { Film, Info, ListVideo, X, Plus, Trash } from "@lucide/svelte";
 
     let {
         x,
         y,
         showTrailer = false,
         onClose,
+        onDetails,
+        onChooseSource,
         onRemove,
         onForget,
         onAddToList,
@@ -18,6 +20,8 @@
         y: number;
         showTrailer?: boolean;
         onClose: () => void;
+        onDetails: () => void;
+        onChooseSource: () => void;
         onRemove: () => void;
         onForget: () => void;
         onAddToList: () => void;
@@ -26,6 +30,16 @@
 
     function close() {
         onClose();
+    }
+
+    function handleDetails() {
+        onDetails();
+        close();
+    }
+
+    function handleChooseSource() {
+        onChooseSource();
+        close();
     }
 
     function handleRemove() {
@@ -72,6 +86,20 @@
     role="menu"
     tabindex="-1"
 >
+    <button
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
+        onclick={handleDetails}
+    >
+        <Info size={16} strokeWidth={2} />
+        Details
+    </button>
+    <button
+        class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
+        onclick={handleChooseSource}
+    >
+        <ListVideo size={16} strokeWidth={2} />
+        Choose Source
+    </button>
     <button
         class="text-left px-4 py-2 text-ink/80 hover:text-ink hover:bg-ink/10 transition-colors text-sm flex flex-row gap-2 items-center"
         onclick={handleRemove}

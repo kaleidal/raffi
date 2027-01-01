@@ -1,7 +1,7 @@
 <script lang="ts">
     import PosterImage from "./PosterImage.svelte";
     import { router } from "../../../lib/stores/router";
-    import { openTitleMenu } from "../../../lib/home/titleMenu";
+    import { openTitleMenu } from "../../../lib/titles/menu";
     import { endAmbientPreview, previewAmbient } from "../../../lib/home/ambient";
     import type { PopularTitleMeta } from "../../../lib/library/types/popular_types";
 

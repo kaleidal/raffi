@@ -2,7 +2,7 @@
     import TitleContextMenu from "./context_menus/TitleContextMenu.svelte";
     import ListsPopup from "../meta/modals/ListsPopup.svelte";
     import TrailerModal from "../meta/modals/TrailerModal.svelte";
-    import { titleMenu, type TitleMenuTarget } from "../../lib/home/titleMenu";
+    import { titleMenu, type TitleMenuTarget } from "../../lib/titles/menu";
 
     let target = $state<TitleMenuTarget | null>(null);
     let showLists = $state(false);

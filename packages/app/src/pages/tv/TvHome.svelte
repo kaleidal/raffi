@@ -16,7 +16,8 @@
     import Stage from "../../components/tv/stage/Stage.svelte";
     import StageFailed from "../../components/tv/stage/StageFailed.svelte";
     import type { PopularTitleMeta } from "../../lib/library/types/popular_types";
-    import { openTitlePage, playTitle } from "../../lib/tv/stage/actions";
+    import { openTitlePage } from "../../lib/titles/actions";
+    import { playFeatured } from "../../lib/tv/stage/actions";
     import { catalogs, genreLabel, ROWS_AHEAD, type GenreRow } from "../../lib/tv/stage/catalogFeed.svelte";
     import { cursorFor } from "../../lib/tv/stage/cursor.svelte";
     import { pickGenres } from "../../lib/tv/stage/homeGenres";
@@ -39,7 +40,7 @@
             shape: "featured",
             item,
             buttons: [
-                { key: "play", label: "Play", icon: Play, run: () => void playTitle(item.title) },
+                { key: "play", label: "Play", icon: Play, run: () => void playFeatured(item.title) },
                 { key: "details", label: "Details", run: () => openTitlePage(item.title) },
             ],
         };

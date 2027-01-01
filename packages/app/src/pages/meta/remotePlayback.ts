@@ -19,7 +19,7 @@ export function playOnTvFromHere(pick: EpisodePick, imdbId: string) {
     return playOnTv({ imdbId, mediaType, name, season: pick.season, episode: pick.episode }, resume);
 }
 
-/** Plays what was asked for on this TV. When another device sent it, that picks up where it was there rather than here. */
+/** Plays what was asked for. When another device sent it, that picks up where it was there rather than here. */
 export function startPlayRequest({ title, resume }: PlayRequest) {
     const { imdbId, mediaType, season, episode } = title;
     if (resume) {

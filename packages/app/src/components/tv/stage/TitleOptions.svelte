@@ -4,7 +4,7 @@
     import ListsPopup from "../../meta/modals/ListsPopup.svelte";
     import TrailerModal from "../../meta/modals/TrailerModal.svelte";
     import { forgetProgress, hideFromContinueWatching } from "../../../lib/db/db";
-    import { chooseSource, openTitlePage } from "../../../lib/tv/stage/actions";
+    import { chooseSource, openTitlePage } from "../../../lib/titles/actions";
     import type { StageItem } from "../../../lib/tv/stage/types";
 
     let {

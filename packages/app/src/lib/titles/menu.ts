@@ -1,6 +1,6 @@
 import { writable } from "svelte/store";
 import type { PopularTitleMeta } from "../library/types/popular_types";
-import { getPrimaryTrailerId } from "./trailers";
+import { getPrimaryTrailerId } from "../home/trailers";
 
 export type TitleMenuTarget = {
     x: number;

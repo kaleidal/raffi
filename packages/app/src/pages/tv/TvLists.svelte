@@ -9,7 +9,7 @@
     import { mapMetaToPopular } from "../../lib/home/metaToTitle";
     import { getCachedMetaData } from "../../lib/library/metaCache";
     import type { PopularTitleMeta } from "../../lib/library/types/popular_types";
-    import { openTitlePage } from "../../lib/tv/stage/actions";
+    import { openTitlePage } from "../../lib/titles/actions";
     import { cursorFor } from "../../lib/tv/stage/cursor.svelte";
     import { titleItem } from "../../lib/tv/stage/items";
     import type { CardRow, StageItem, StageTile } from "../../lib/tv/stage/types";

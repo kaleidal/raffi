@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { router } from "../../../lib/stores/router";
     import { fade } from "svelte/transition";
     import WatchingContextMenu from "../context_menus/WatchingContextMenu.svelte";
     import {
@@ -13,8 +12,8 @@
     import { onDestroy, tick } from "svelte";
     import { ChevronDown, ChevronLeft, ChevronRight } from "@lucide/svelte";
     import PosterImage from "./PosterImage.svelte";
-    import { resumePoint, type ResumePoint, type WatchingItem } from "../../../lib/home/continueWatching";
-    import { streamsToReopen } from "../../../pages/meta/metaState";
+    import { resumePoint, type WatchingItem } from "../../../lib/home/continueWatching";
+    import { chooseSource, openTitlePage, playTitle, type TitleRef } from "../../../lib/titles/actions";
     import { endAmbientPreview, previewAmbient } from "../../../lib/home/ambient";
 
     let { continueWatchingMeta = [] }: { continueWatchingMeta?: WatchingItem[] } = $props();
@@ -22,10 +21,12 @@
     const BATCH_SIZE = 24;
     const LOAD_AHEAD_PX = 1200;
 
-    function resume(item: WatchingItem, point: ResumePoint) {
-        streamsToReopen.set({ imdbId: item.meta.imdb_id, episode: point.episode });
-        router.navigate("meta", { imdbId: item.meta.imdb_id, type: item.meta.type });
-    }
+    const titleOf = ({ meta }: WatchingItem): TitleRef => ({
+        imdbId: meta.imdb_id,
+        type: meta.type === "series" ? "series" : "movie",
+        name: meta.name,
+    });
+
     let scrollContainer = $state.raw<HTMLDivElement>();
     let showLeftButton = $state(false);
     let showRightButton = $state(false);
@@ -33,12 +34,12 @@
     let showContextMenu = $state(false);
     let contextMenuX = $state(0);
     let contextMenuY = $state(0);
-    let selectedImdbId = $state("");
-    let selectedType = $state("");
-    let selectedTrailerId = $state("");
+    /** Stays set after the menu closes, for the list and trailer dialogs it leads to. */
+    let selected = $state.raw<WatchingItem | null>(null);
     let showListsPopup = $state(false);
     let showTrailerModal = $state(false);
     let isExpanded = $state(false);
+    const trailerId = $derived(selected && getPrimaryTrailerId(selected.meta));
     let visibleCount = $derived(Math.min(BATCH_SIZE, continueWatchingMeta.length));
     let scrollFrame: number | null = null;
 
@@ -56,41 +57,17 @@
         return () => resizeObserver.disconnect();
     });
 
-    function handleContextMenu(e: MouseEvent, imdbId: string, type: string, trailerId: string | null) {
+    function handleContextMenu(e: MouseEvent, item: WatchingItem) {
         e.preventDefault();
         contextMenuX = e.clientX;
         contextMenuY = e.clientY;
-        selectedImdbId = imdbId;
-        selectedType = type;
-        selectedTrailerId = trailerId || "";
+        selected = item;
         showContextMenu = true;
     }
 
-    async function handleRemove() {
-        if (!selectedImdbId) return;
-        await hideFromContinueWatching(selectedImdbId);
-        continueWatchingMeta = continueWatchingMeta.filter(
-            (item) => item.meta.imdb_id !== selectedImdbId,
-        );
-    }
-
-    async function handleForget() {
-        if (!selectedImdbId) return;
-        await forgetProgress(selectedImdbId);
-        continueWatchingMeta = continueWatchingMeta.filter(
-            (item) => item.meta.imdb_id !== selectedImdbId,
-        );
-    }
-
-    function handleAddToList() {
-        showContextMenu = false;
-        showListsPopup = true;
-    }
-
-    function handleViewTrailer() {
-        if (!selectedTrailerId) return;
-        showContextMenu = false;
-        showTrailerModal = true;
+    async function drop(remove: (imdbId: string) => Promise<void>, imdbId: string) {
+        await remove(imdbId);
+        continueWatchingMeta = continueWatchingMeta.filter((item) => item.meta.imdb_id !== imdbId);
     }
 
     function updateScrollButtons() {
@@ -153,30 +130,28 @@
 
 <svelte:window onresize={scheduleLayoutUpdate} />
 
-{#if showContextMenu}
+{#if showContextMenu && selected}
+    {@const item = selected}
     <WatchingContextMenu
         x={contextMenuX}
         y={contextMenuY}
-        showTrailer={Boolean(selectedTrailerId)}
+        showTrailer={Boolean(trailerId)}
         onClose={() => (showContextMenu = false)}
-        onRemove={handleRemove}
-        onForget={handleForget}
-        onAddToList={handleAddToList}
-        onViewTrailer={handleViewTrailer}
+        onDetails={() => openTitlePage(titleOf(item))}
+        onChooseSource={() => chooseSource(titleOf(item), resumePoint(item).episode)}
+        onRemove={() => void drop(hideFromContinueWatching, item.meta.imdb_id)}
+        onForget={() => void drop(forgetProgress, item.meta.imdb_id)}
+        onAddToList={() => (showListsPopup = true)}
+        onViewTrailer={() => (showTrailerModal = true)}
     />
 {/if}
 
-<ListsPopup
-    bind:visible={showListsPopup}
-    imdbId={selectedImdbId}
-    type={selectedType}
-/>
+{#if selected}
+    <ListsPopup bind:visible={showListsPopup} imdbId={selected.meta.imdb_id} type={selected.meta.type} />
+{/if}
 
-{#if selectedTrailerId}
-    <TrailerModal
-        bind:visible={showTrailerModal}
-        ytId={selectedTrailerId}
-    />
+{#if trailerId}
+    <TrailerModal bind:visible={showTrailerModal} ytId={trailerId} />
 {/if}
 
 {#if continueWatchingMeta.length > 0}
@@ -224,18 +199,12 @@
                         <button
                             class="watching-card scheme-dark group/card relative aspect-video h-fit flex-shrink-0 overflow-clip rounded-[18px] bg-surface p-0 text-left transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_14px_30px_rgba(0,0,0,0.35)] focus-visible:-translate-y-1.5"
                             aria-label={`Resume ${title.meta.name}`}
-                            onclick={() => resume(title, point)}
+                            onclick={() => playTitle(titleOf(title), point.episode)}
                             onpointerenter={() => previewAmbient(point.image || title.meta.background)}
                             onfocus={() => previewAmbient(point.image || title.meta.background)}
                             onpointerleave={endAmbientPreview}
                             onblur={endAmbientPreview}
-                            oncontextmenu={(e) =>
-                                handleContextMenu(
-                                    e,
-                                    title.meta.imdb_id,
-                                    title.meta.type,
-                                    getPrimaryTrailerId(title.meta),
-                                )}
+                            oncontextmenu={(e) => handleContextMenu(e, title)}
                         >
                             <PosterImage
                                 src={point.image || title.libraryItem.poster || title.meta.poster}
