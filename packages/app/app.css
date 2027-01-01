@@ -185,16 +185,13 @@ textarea:focus-visible,
   backdrop-filter: none !important;
 }
 
-/* Pages step aside for the side menu. */
+/* Pages dim beneath the side menu. */
 :root[data-platform="tv"] [data-scroll-container] {
-  transition:
-    opacity 220ms,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 220ms;
 }
 
 :root[data-platform="tv"] [data-scroll-container].behind-menu {
-  opacity: 0.32;
-  transform: translateX(132px);
+  opacity: 0.4;
 }
 
 :root[data-platform="tv"] .page-body {

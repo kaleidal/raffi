@@ -98,7 +98,7 @@
 <nav
     bind:this={menu}
     class={[
-        "menu fixed inset-y-0 left-0 z-50 flex w-[360px] flex-col py-9 pl-7 text-ink",
+        "menu fixed inset-y-0 left-0 z-50 flex w-[480px] flex-col py-9 pl-7 text-ink",
         { open: $menuOpen },
     ]}
     inert={!$menuOpen}
@@ -130,7 +130,7 @@
     }
 
     .menu.open::before {
-        opacity: 0.94;
+        opacity: 1;
     }
 
     .item {
