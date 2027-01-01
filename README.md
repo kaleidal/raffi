@@ -1,146 +1,71 @@
+<div align="center">
+
+<img src="store/al.kaleid.raffi.png" width="96" alt="">
+
 # Raffi
 
-![Raffi](preview.png)
+Movies, shows and live TV from the Stremio addons you already use, in one app that's nice to look at and quick to play.
 
-Raffi is a streaming app built around Stremio addons. Add the addons you already use, and everything they offer shows up in one library with a fast player and progress tracking.
+**[Download](https://raffi.al)** · [Open in your browser](https://web.raffi.al) · [Schelf](https://schelf.store/kaleidal/raffi) · [Report a bug](https://github.com/kaleidal/raffi/issues)
 
-Raffi doesn't come with anything to stream. What you can watch depends on the addons you add.
+![Raffi's home screen, with a featured film and a row of shows to pick back up](preview.png)
 
-**[Download](https://raffi.al)** · [Schelf](https://schelf.store/kaleidal/raffi) · [Report a bug](https://github.com/kaleidal/raffi/issues)
+</div>
 
-## What it does
+Raffi doesn't come with anything to stream. Add your [Stremio](https://www.stremio.com) addons, or import them from your Stremio account, and what they offer shows up in Raffi.
 
-- **Addons:** use any Stremio addon, several at once, or add your own direct link templates. You can also import your Stremio library.
-- **One-click play:** Raffi starts the best source for your screen and language, and what you've already started picks up again straight from Home. Right-click it there for its details or to pick another source. Prefer to choose every time? Turn it off in Settings under Playback.
-- **Player:** switch audio and subtitle tracks, adjust subtitle delay, preview frames on the seek bar and scroll up on it to scrub frame by frame, black bars baked into videos removed automatically, skip intros and recaps, save clips, and keep watching in a mini player.
-- **Audio:** Dolby Digital, Dolby Digital Plus, DTS and TrueHD all play in the app on desktop, and every text subtitle track in an MKV is available as it streams.
-- **Library:** continue watching, per-episode progress, and your own lists, synced across devices with an account or kept on your device in local mode.
-- **TV remote:** with Raffi open on your TV, play something on it from your computer, control it from there, and type into its search with your keyboard.
-- **Trakt:** connect with a short code to send your progress to your profile.
-- **Torrents:** stream through [Limbo](https://limbo.kaleid.al), on the same computer or, for Android, on a paired computer on your network.
-- **Live TV:** add M3U playlists or Xtream Codes accounts and browse channels in a guide or a grid, with XMLTV programme data, favourites and channel up and down in the player. Turn it on in Settings under Live TV.
-- **Discord:** optional Rich Presence showing what you're watching.
-- **Themes:** dark or light, and on desktop, your own stylesheets on top.
+## Press play and it plays
 
-## Themes
+Raffi picks the best source for your screen and language and starts it. What you were watching waits on Home, and one click picks it up where you stopped. If you'd rather choose the source yourself, turn off one-click play in Settings.
 
-On desktop, Settings → Appearance → Custom themes opens Raffi's themes folder. Every `.css` file in it loads on top of Raffi's styles, in alphabetical order, and changes show up as soon as you save.
+## A player for the awkward files
 
-Raffi draws its colors from a handful of variables, so most themes only need to set those:
+![The player, with its controls along the bottom](marketing/public/screenshots/player.webp)
 
-```css
-:root {
-  --raffi-canvas: #0d0f14;   /* page background */
-  --raffi-surface: #161a22;  /* cards and menus */
-  --raffi-raised: #232936;   /* panels and dialogs */
-  --raffi-ink: #eef1f7;      /* text and icons */
-  --raffi-accent: #9cc3ff;   /* main buttons, switches, progress */
-  --raffi-on-accent: #0b1220;
-  --raffi-danger: #ff7a7a;
-  --raffi-success: #5bd6a0;
-  --raffi-warning: #f5c56b;
-}
-```
+Dolby, DTS and TrueHD audio just plays on desktop and Android. Switch audio and subtitle tracks, preview frames on the seek bar, skip intros and recaps, and keep watching in a mini player while you look for the next thing. On desktop you can also save clips.
 
-The player, trailers and the big artwork at the top of pages always use the dark set. To restyle those too, set the same variables on `.scheme-dark`. Light mode sets `data-theme="light"` on the page, so `:root[data-theme="light"]` targets it.
+## Made for the TV too
+
+![Raffi on a TV, with a row of shows to continue and the selected show's artwork behind it](docs/images/tv.jpg)
+
+On Android TV and Google TV, everything is laid out for the couch and the remote. You can also pick something on your computer or phone and play it on the TV.
+
+## Also in there
+
+- **Lists and progress** for every episode, synced with an account or kept on your device without one
+- **Live TV** from M3U playlists and Xtream Codes, with a programme guide
+- **Trakt**, to keep your profile up to date
+- **Torrents** through [Limbo](https://limbo.kaleid.al)
+- **Discord** presence, if you want friends to see what you're watching
+- **[Themes](docs/themes.md)** you can write yourself in a few lines of CSS
 
 ## Get Raffi
 
-| Platform | Download | Updates |
-| --- | --- | --- |
-| Windows | `.exe` installer or `.msi` | Automatic |
-| macOS (Apple silicon) | `.dmg` or `.zip` | Built unsigned, so macOS may block automatic updates |
-| Linux | AppImage, `.deb` or `.rpm` | Automatic |
-| Android, phones and TVs | `.apk` | Automatic |
+Every download is on [raffi.al](https://raffi.al) and under [releases](https://github.com/kaleidal/raffi/releases/latest).
 
-Windows and macOS builds aren't code-signed, so your system may warn you before opening them. Intel Macs can stay on 0.16.0, the last version built for them.
-
-Not everything works everywhere yet:
-
-| | Desktop | Web | Android |
-| --- | --- | --- | --- |
-| Debrid and direct HTTP streams | Yes | Only hosts that allow browser access | Yes |
-| Torrents through Limbo | Yes | No | Yes |
-| Local files | Yes | No | No |
-| Saving clips | Yes | No | No |
-| Controlling a TV | Yes | With an account | With an account |
-| Live TV | Yes | Only servers that allow browser access | Yes |
-
-## Development
-
-You'll need [Bun](https://bun.sh).
-
-```bash
-git clone https://github.com/kaleidal/raffi.git
-cd raffi
-bun install
-
-bun run dev:desktop
-bun run dev:web
-```
-
-Android also needs JDK 25 and the Android SDK:
-
-```bash
-bun run apk:android
-```
-
-Before opening a pull request, run the type checks and every test suite. The desktop tests start Electron and decode real audio, so on a machine with no display, run this under `xvfb-run`:
-
-```bash
-bun run validate
-```
-
-### Layout
-
-| Path | What's there |
+| | Download |
 | --- | --- |
-| [`packages/app`](packages/app) | The Svelte app itself, shared by every platform |
-| [`apps/desktop`](apps/desktop) | Electron shell |
-| [`apps/web`](apps/web/README.md) | SvelteKit build, live at [web.raffi.al](https://web.raffi.al) |
-| [`apps/android`](apps/android/README.md) | Kotlin host for phones and TVs, with native playback through Media3 |
-| [`services/sync`](services/sync/README.md) | Accounts, cloud sync and Trakt, on Cloudflare Workers |
-| [`marketing`](marketing) | The [raffi.al](https://raffi.al) site |
+| **Windows** | `.exe` or `.msi` |
+| **macOS** on Apple silicon | `.dmg` or `.zip` |
+| **Linux** | AppImage, `.deb` or `.rpm` |
+| **Android** phones and TVs | `.apk` |
+| **Browser** | [web.raffi.al](https://web.raffi.al) |
 
-### Playback
+Raffi keeps itself up to date. The Windows and macOS builds aren't code-signed, so your system may warn you the first time, and macOS may block automatic updates. For an Intel Mac, get [0.16.0](https://github.com/kaleidal/raffi/releases/tag/v0.16.0), the last version built for them.
 
-Streams that the browser can play go straight to a `<video>` element, with HLS.js for HLS. Everything else goes through [MediaBunny](https://mediabunny.dev), which remuxes the stream in the app and decodes audio the browser can't, so there's no FFmpeg to ship. On Android, Media3 plays the video on a surface underneath the page.
+Some things depend on where you use it:
 
-Seek previews fetch only the keyframe they show. For MKV, Raffi reads the file's cue index itself, because going through MediaBunny would download the whole cluster around each frame.
-
-### Building packages
-
-```bash
-bun --filter @raffi/desktop dist -- --win
-bun --filter @raffi/desktop dist -- --mac
-bun --filter @raffi/desktop dist -- --linux
-```
-
-Packages end up in `apps/desktop/release`. Build each one on its own system.
-
-### Releasing
-
-From an up-to-date `main`, with `gh` signed in and Wrangler logged in:
-
-```bash
-scripts/publish.sh 1.2.3
-```
-
-The script applies pending sync migrations, bumps the version, runs the release workflow, which builds the desktop packages and the Android APK, and publishes the release on GitHub and [Schelf](https://schelf.store/kaleidal/raffi). `--notes FILE` skips the editor, `--draft` leaves the GitHub release unpublished, and `--yes` skips the confirmation.
-
-Android only installs an update signed with the same key as the version it replaces, so every release has to use the same one. Create it once, with one password for both the keystore and the key, and keep a backup of the file and the password somewhere safe:
-
-```bash
-keytool -genkeypair -keystore raffi.keystore -alias raffi -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Raffi"
-base64 -w0 raffi.keystore | gh secret set ANDROID_KEYSTORE_BASE64
-gh secret set ANDROID_KEYSTORE_PASSWORD
-```
-
-Pushing to `main` deploys the sync service and the website, so database migrations have to go out first. The script handles that for releases.
+| | Desktop | Android | Browser |
+| --- | --- | --- | --- |
+| Debrid and direct links | Yes | Yes | If the host allows it |
+| Live TV | Yes | Yes | If the server allows it |
+| Torrents | Yes | Yes | No |
+| Playing on a TV | Yes | With an account | With an account |
+| Local files and clips | Yes | No | No |
 
 ## Contributing
 
-Pull requests are welcome. For anything big, open an issue first so we can talk it through.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers running Raffi yourself, how the code is laid out and how releases work.
 
 ## License
 

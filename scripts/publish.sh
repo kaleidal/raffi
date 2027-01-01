@@ -63,7 +63,7 @@ gh auth status &> /dev/null || fail "gh isn't signed in. Run: gh auth login"
 
 # Without the key the APK can't be signed, and the workflow would only find out halfway through.
 gh secret list --json name --jq '.[].name' | grep -qx ANDROID_KEYSTORE_BASE64 \
-  || fail "The Android signing key isn't in the repository's secrets. See Releasing in README.md"
+  || fail "The Android signing key isn't in the repository's secrets. See Releasing in CONTRIBUTING.md"
 
 step "Checking main"
 [[ "$(git branch --show-current)" == "main" ]] || fail "Switch to main first"
