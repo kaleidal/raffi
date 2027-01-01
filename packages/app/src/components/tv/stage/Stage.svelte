@@ -12,16 +12,20 @@
     import StageArt from "./StageArt.svelte";
     import StageInfo from "./StageInfo.svelte";
     import StageRow from "./StageRow.svelte";
+    import StageScrollbar from "./StageScrollbar.svelte";
     import TitleOptions from "./TitleOptions.svelte";
 
     let {
         rows,
+        rowCount = rows.length,
         cursor,
         onReach,
         onWatchingDropped,
     }: {
         /** Never empty, and neither is any row in it. */
         rows: Row[];
+        /** How many rows there will be, when some are still to load. */
+        rowCount?: number;
         cursor: StageCursor;
         /** Called with the row the selection is on, so the ones after it can load. */
         onReach?: (rowId: string) => void;
@@ -30,7 +34,8 @@
 
     const SETTLE_MS = 180;
     const NEAR_END = 10;
-    const ROWS_TOP = 432;
+    /** High enough for the next row's cards to show at the bottom. */
+    const ROWS_TOP = 372;
     /** The featured title takes more room, and the first row only peeks in below it. */
     const ROWS_TOP_FEATURED = 544;
     const ROWS_BELOW = 2;
@@ -160,6 +165,10 @@
             {/if}
         {/each}
     </div>
+
+    {#if rowCount > 1}
+        <StageScrollbar index={rowIndex} count={rowCount} />
+    {/if}
 </div>
 
 <TitleOptions bind:item={options} {onWatchingDropped} />

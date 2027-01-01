@@ -54,7 +54,7 @@
     .info {
         top: 92px;
         width: 520px;
-        height: 310px;
+        height: 250px;
         animation: appear 200ms ease both;
     }
 

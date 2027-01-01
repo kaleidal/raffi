@@ -45,7 +45,7 @@
 
 {#if rows.length > 0}
     {#key page}
-        <Stage {rows} cursor={cursorFor(page)} onReach={reach} />
+        <Stage {rows} rowCount={feed.rows.length} cursor={cursorFor(page)} onReach={reach} />
     {/key}
 {:else if failed}
     <StageFailed onRetry={() => feed.reach(null)} />
