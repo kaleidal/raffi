@@ -1,24 +1,18 @@
-<script module lang="ts">
-    import { CatalogFeed } from "../../lib/tv/stage/catalogFeed.svelte";
-
-    const feeds = { movies: new CatalogFeed("movie"), shows: new CatalogFeed("series") };
-</script>
-
 <script lang="ts">
     import { untrack } from "svelte";
     import PageLoading from "../../components/common/loading/PageLoading.svelte";
     import Stage from "../../components/tv/stage/Stage.svelte";
     import StageFailed from "../../components/tv/stage/StageFailed.svelte";
     import { router } from "../../lib/stores/router";
+    import { catalogs, genreLabel } from "../../lib/tv/stage/catalogFeed.svelte";
     import { cursorFor } from "../../lib/tv/stage/cursor.svelte";
     import { titleItem } from "../../lib/tv/stage/items";
     import type { CardRow } from "../../lib/tv/stage/types";
 
     const page = $derived($router.page === "shows" ? "shows" : "movies");
-    const feed = $derived(feeds[page]);
+    const feed = $derived(page === "shows" ? catalogs.series : catalogs.movie);
 
     const POPULAR = { movies: "Popular movies", shows: "Popular shows" };
-    const LABELS: Record<string, string> = { "Sci-Fi": "Science fiction", "Reality-TV": "Reality" };
 
     const rowId = (genre: string | null) => genre ?? "popular";
 
@@ -27,7 +21,7 @@
             .filter((row) => row.titles.length > 0)
             .map((row) => ({
                 id: rowId(row.genre),
-                title: row.genre ? (LABELS[row.genre] ?? row.genre) : POPULAR[page],
+                title: row.genre ? genreLabel(row.genre) : POPULAR[page],
                 shape: "poster",
                 items: row.titles.map(titleItem),
                 onNearEnd: () => void row.loadMore(),

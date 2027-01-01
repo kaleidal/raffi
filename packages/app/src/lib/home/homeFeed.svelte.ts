@@ -31,6 +31,7 @@ export class HomeFeed {
     ready = $state(false);
     featured = $state.raw<PopularTitleMeta | null>(null);
     watching = $state.raw<LoadedWatchingItem[]>([]);
+    watchingLoaded = $state(false);
     popular = $state.raw<PopularTitleMeta[]>([]);
     recommendations = $state.raw<PopularTitleMeta[]>([]);
     addonSections = $state.raw<HomeSection[]>([]);
@@ -113,6 +114,7 @@ export class HomeFeed {
             if (this.watching.length === 0) this.watching = [...loaded];
         }
         this.watching = loaded;
+        this.watchingLoaded = true;
     }
 
     private async loadAddonSections(installed?: Addon[]) {

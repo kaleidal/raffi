@@ -2,18 +2,27 @@ import { uniqueTitles } from "../../home/homeRows";
 import { BROWSE_GENRES, fetchBrowsePage, type BrowseType } from "../../library/browseCatalog";
 import type { PopularTitleMeta } from "../../library/types/popular_types";
 
-const ROWS_AHEAD = 3;
+/** How many rows below the selection are kept loaded. */
+export const ROWS_AHEAD = 3;
 
-class GenreRow {
+const LABELS: Record<string, string> = { "Sci-Fi": "Science fiction", "Reality-TV": "Reality" };
+
+export const genreLabel = (genre: string) => LABELS[genre] ?? genre;
+
+export class GenreRow {
 	titles = $state.raw<PopularTitleMeta[]>([]);
 	failed = $state(false);
 	private loading = false;
 	private exhausted = false;
 
 	constructor(
-		private readonly type: BrowseType,
+		readonly type: BrowseType,
 		readonly genre: string | null,
 	) {}
+
+	loadFirst() {
+		if (this.titles.length === 0) void this.loadMore();
+	}
 
 	async loadMore() {
 		if (this.loading || this.exhausted) return;
@@ -34,7 +43,7 @@ class GenreRow {
 }
 
 /** What's popular, then a row for every genre, each loaded as the remote gets near it. */
-export class CatalogFeed {
+class CatalogFeed {
 	readonly rows: GenreRow[];
 
 	constructor(type: BrowseType) {
@@ -44,8 +53,13 @@ export class CatalogFeed {
 	/** Loads the row with this genre and the few below it. */
 	reach(genre: string | null) {
 		const index = this.rows.findIndex((row) => row.genre === genre);
-		for (const row of this.rows.slice(0, index + 1 + ROWS_AHEAD)) {
-			if (row.titles.length === 0) void row.loadMore();
-		}
+		for (const row of this.rows.slice(0, index + 1 + ROWS_AHEAD)) row.loadFirst();
+	}
+
+	row(genre: string | null) {
+		return this.rows.find((row) => row.genre === genre)!;
 	}
 }
+
+/** Shared by Home, Movies and Shows, so a row loaded on one is already there on the others. */
+export const catalogs = { movie: new CatalogFeed("movie"), series: new CatalogFeed("series") };
