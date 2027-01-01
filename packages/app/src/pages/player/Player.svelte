@@ -9,7 +9,7 @@
     import ShapeLoader from "../../components/common/loading/ShapeLoader.svelte";
     import PlayerVideo from "./components/PlayerVideo.svelte";
     import SubtitleCues from "./components/SubtitleCues.svelte";
-    import PlayerLoadingScreen from "./components/loading/PlayerLoadingScreen.svelte";
+    import { useLoadingScreen } from "./components/loading/loadingScreen.svelte";
     import type { Problem } from "./components/loading/PlayerProblem.svelte";
     import PlayerErrorModal from "../../components/player/modals/PlayerErrorModal.svelte";
     import { flushPendingLibraryProgress } from "../../lib/db/db";
@@ -304,6 +304,37 @@
         };
     });
 
+    useLoadingScreen({
+        onClose: handleClose,
+        get loading() {
+            return $loading && !miniPlayer.active;
+        },
+        get metaData() {
+            return metaData;
+        },
+        get season() {
+            return season;
+        },
+        get episode() {
+            return episode;
+        },
+        get frame() {
+            return resumeFrame;
+        },
+        get stage() {
+            return $loadingStage;
+        },
+        get details() {
+            return $loadingDetails;
+        },
+        get progress() {
+            return $loadingProgress;
+        },
+        get problem() {
+            return miniPlayer.active ? null : problem;
+        },
+    });
+
     const chromeControls: PlayerControlsProps | null = $derived(
         embedSrc
             ? null
@@ -474,19 +505,6 @@
     {#if $seekFeedback && !embedSrc}
         <SeekFeedback type={$seekFeedback.type} id={$seekFeedback.id} />
     {/if}
-
-    <PlayerLoadingScreen
-        loading={$loading && !miniPlayer.active}
-        onClose={handleClose}
-        {metaData}
-        {season}
-        {episode}
-        frame={resumeFrame}
-        stage={$loadingStage}
-        details={$loadingDetails}
-        progress={$loadingProgress}
-        problem={miniPlayer.active ? null : problem}
-    />
 
     {#if $playbackBuffering && !$loading && !miniPlayer.active && !embedSrc}
         <div class="pointer-events-none absolute inset-0 z-40 flex items-center justify-center" aria-label="Buffering">

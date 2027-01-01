@@ -85,7 +85,6 @@ export const fetchStreams = async (
 ): Promise<Stream[]> => {
     const requestId = ++streamFetchGeneration;
     shownStreamsKey = streamsKey(episode);
-    if (!silent) startingPlayback.set(false);
     loadingStreams.set(true);
     streams.set([]);
 
@@ -217,6 +216,7 @@ export const reopenStreamsOnReturn = (imdbId: string | null) => {
 };
 
 export const episodeClicked = async (episode: EpisodeRef, imdbID: string) => {
+    startingPlayback.set(false);
     await fetchStreams(episode, false, true, imdbID);
 };
 
@@ -226,18 +226,24 @@ export const refreshStreamsForAddon = (episode: EpisodeRef, imdbID: string) => {
 
 /** Starts the best source, or asks which one when one-click play is off. */
 export const playBestStream = async (episode: EpisodeRef, imdbID: string) => {
-    const settings = await getStreamingSourceSettings();
-    if (settings.mode === "direct" || !get(oneClickPlay)) return episodeClicked(episode, imdbID);
+    if (!get(oneClickPlay)) return episodeClicked(episode, imdbID);
 
-    const generation = streamFetchGeneration + 1;
+    const start = ++streamFetchGeneration;
+    selectedEpisode.set(episode);
     startingPlayback.set(true);
-    const candidates = await fetchStreams(episode, true, true, imdbID);
-    if (generation !== streamFetchGeneration) return;
-    startingPlayback.set(false);
+    const isDirect = (await getStreamingSourceSettings()).mode === "direct";
+    if (isStaleStreamFetch(start)) return;
 
-    const best = pickBestStream(buildEnrichedStreams(candidates, get(failedStreamKeys)), rankingContext());
-    if (best) onStreamClick(withAvailabilityHint(best), get(progressMap));
-    else streamsPopupVisible.set(true);
+    const candidates = await fetchStreams(episode, !isDirect, true, imdbID);
+    if (isStaleStreamFetch(start + 1)) return;
+
+    if (!isDirect) {
+        const best = pickBestStream(buildEnrichedStreams(candidates, get(failedStreamKeys)), rankingContext());
+        if (best) onStreamClick(withAvailabilityHint(best), get(progressMap));
+        else streamsPopupVisible.set(true);
+    }
+    // Once the player is on its way, the loading screen stays up for it.
+    if (get(router).page === "meta") startingPlayback.set(false);
 };
 
 export const playStream = (

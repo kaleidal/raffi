@@ -18,7 +18,7 @@
     import { reopenStreamsOnReturn } from "../../meta/streamLogic";
     import * as Chapters from "../chapters/chapters";
     import * as IntroDb from "../chapters/introdb";
-    import PlayerLoadingScreen from "../components/loading/PlayerLoadingScreen.svelte";
+    import { useLoadingScreen } from "../components/loading/loadingScreen.svelte";
     import type { Problem } from "../components/loading/PlayerProblem.svelte";
     import { loadingDetails, loadingProgress, loadingStage } from "../playerState";
     import { createTraktScrobbler } from "../integrations/traktScrobbleManager";
@@ -109,6 +109,34 @@
     );
     /** Nothing measurable happens until the stream's server has answered. */
     const loadingFill = $derived($loadingProgress ?? ($playbackState.duration > 0 ? $playbackState.readiness : null));
+
+    useLoadingScreen({
+        onClose: close,
+        get loading() {
+            return !hasStarted;
+        },
+        get metaData() {
+            return metaData;
+        },
+        get season() {
+            return season;
+        },
+        get episode() {
+            return episode;
+        },
+        get stage() {
+            return $loadingStage;
+        },
+        get details() {
+            return $loadingDetails;
+        },
+        get progress() {
+            return loadingFill;
+        },
+        get problem() {
+            return problem;
+        },
+    });
 
     const playbackKey = $derived([videoSrc, embedSrc, fileIdx, season, episode].join("|"));
 
@@ -438,15 +466,3 @@
         />
     {/if}
 </div>
-
-<PlayerLoadingScreen
-    loading={!hasStarted}
-    onClose={close}
-    {metaData}
-    {season}
-    {episode}
-    stage={$loadingStage}
-    details={$loadingDetails}
-    progress={loadingFill}
-    {problem}
-/>

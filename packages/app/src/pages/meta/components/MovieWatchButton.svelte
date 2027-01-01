@@ -1,9 +1,8 @@
 <script lang="ts">
     import { Play } from "@lucide/svelte";
-    import BusyIcon from "../../../components/common/loading/BusyIcon.svelte";
     import type { ProgressItem } from "../../../lib/library/types/progress";
 
-    let { progress, starting, onPlay }: { progress: ProgressItem | undefined; starting: boolean; onPlay: () => void } = $props();
+    let { progress, onPlay }: { progress: ProgressItem | undefined; onPlay: () => void } = $props();
 
     const resumable = $derived(Boolean(progress && !progress.watched && progress.time > 0 && progress.duration > 0));
 </script>
@@ -11,14 +10,11 @@
 <button
     data-tv-autofocus
     data-focus-ring
-    class="watch-button relative flex items-center justify-center gap-4 rounded-full bg-accent font-semibold text-on-accent transition-[background-color,scale] duration-150 hover:bg-accent/88 active:scale-96 disabled:cursor-wait"
-    disabled={starting}
+    class="watch-button relative flex items-center justify-center gap-4 rounded-full bg-accent font-semibold text-on-accent transition-[background-color,scale] duration-150 hover:bg-accent/88 active:scale-96"
     onclick={onPlay}
 >
     <span class="watch-icon">
-        <BusyIcon busy={starting} size="100%">
-            <Play size={48} strokeWidth={2} fill="currentColor" />
-        </BusyIcon>
+        <Play size={48} strokeWidth={2} fill="currentColor" />
     </span>
     <span class="whitespace-nowrap">{resumable ? "Resume" : "Watch Movie"}</span>
     {#if resumable && progress}

@@ -14,7 +14,6 @@
         progressMap,
         seasons,
         seasonsArray,
-        startingPlayback,
     } from "../metaState";
     import * as ProgressLogic from "../progressLogic";
     import type { EpisodeRef } from "../types";
@@ -64,7 +63,6 @@
                     lastWatched={$lastWatched}
                     seasons={$seasons}
                     logoFailed={$logoFailed}
-                    starting={$startingPlayback}
                     onLogoError={() => logoFailed.set(true)}
                     {onPlay}
                     {onChooseSource}

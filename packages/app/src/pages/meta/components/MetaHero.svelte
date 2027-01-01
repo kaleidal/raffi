@@ -16,7 +16,6 @@
         lastWatched,
         seasons,
         logoFailed,
-        starting,
         onLogoError,
         onPlay,
         onChooseSource,
@@ -27,7 +26,6 @@
         lastWatched: LastWatched;
         seasons: number;
         logoFailed: boolean;
-        starting: boolean;
         onLogoError: () => void;
         onPlay: (episode: { season: number; episode: number }) => void;
         onChooseSource: (episode: { season: number; episode: number }) => void;
@@ -76,13 +74,12 @@
         <UpNextCard
             episode={upNext}
             progress={getProgress(progressMap, progressKey(upNext.season, upNext.episode))}
-            {starting}
             onPlay={() => onPlay(playTarget)}
         />
     {/if}
 {:else}
     <div class="flex items-center gap-3">
-        <MovieWatchButton progress={getProgress(progressMap)} {starting} onPlay={() => onPlay(playTarget)} />
+        <MovieWatchButton progress={getProgress(progressMap)} onPlay={() => onPlay(playTarget)} />
         <ActionButtons
             {metaData}
             onChooseSource={() => onChooseSource(playTarget)}

@@ -1,6 +1,5 @@
 <script lang="ts">
     import { fade, scale } from "svelte/transition";
-    import type { ShowResponse } from "../../../../lib/library/types/meta_types";
     import { episodeLine } from "../../../../lib/library/episodes";
     import { isTvPlatform } from "../../../../lib/shell/platform";
     import AmbientBackdrop from "../../../../components/common/ambient/AmbientBackdrop.svelte";
@@ -8,7 +7,8 @@
     import ShapeLoader from "../../../../components/common/loading/ShapeLoader.svelte";
     import PlayerBackButton from "../../../../components/player/chrome/PlayerBackButton.svelte";
     import LoadingLogo from "./LoadingLogo.svelte";
-    import PlayerProblem, { type Problem } from "./PlayerProblem.svelte";
+    import PlayerProblem from "./PlayerProblem.svelte";
+    import type { LoadingScreenState } from "./loadingScreen.svelte";
 
     let {
         loading,
@@ -21,20 +21,7 @@
         progress = null,
         frame = null,
         problem = null,
-    }: {
-        loading: boolean;
-        onClose: () => void;
-        metaData: ShowResponse | null;
-        season: number | null;
-        episode: number | null;
-        stage?: string;
-        details?: string;
-        progress?: number | null;
-        /** The picture playback stopped on, shown instead of the title while it picks up again. */
-        frame?: string | null;
-        /** What keeps the video from playing, with the ways out of it. */
-        problem?: Problem | null;
-    } = $props();
+    }: LoadingScreenState = $props();
 
     const SLOW_AFTER_MS = 3000;
     const HAND_OVER = { delay: 160, duration: 320 };
@@ -46,8 +33,10 @@
     const line = $derived(episodeLine(metaData, season, episode));
     const fill = $derived(progress === null ? null : Math.max(0, Math.min(1, progress)));
 
+    const waiting = $derived(loading && !problem);
+
     $effect(() => {
-        if (!loading || problem) return;
+        if (!waiting) return;
         const timer = setTimeout(() => (slow = true), SLOW_AFTER_MS);
         return () => {
             clearTimeout(timer);

@@ -12,7 +12,7 @@
     import { watchHold } from "../../../lib/tv/navigation/holdOk";
     import { claimKeys } from "../../../lib/tv/navigation/keyClaims";
     import { getSeriesResumeEpisode } from "../episodeSelection";
-    import { currentSeason, lastWatched, progressMap, seasonsArray, startingPlayback } from "../metaState";
+    import { currentSeason, lastWatched, progressMap, seasonsArray } from "../metaState";
     import { getProgress } from "../progressLogic";
     import type { EpisodeRef } from "../types";
     import TvEpisodeOptions from "./TvEpisodeOptions.svelte";
@@ -143,7 +143,6 @@
                 icon={entry.icon}
                 solid={index === 0}
                 primary={index === 0}
-                busy={index === 0 && $startingPlayback}
                 autofocus={zone === "buttons" && index === button}
                 onclick={entry.run}
             />

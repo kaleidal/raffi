@@ -9,6 +9,8 @@
     import TvPairingCode from "./components/tv/TvPairingCode.svelte";
     import TvRemote from "./components/tv/TvRemote.svelte";
     import TvMenu from "./components/tv/menu/TvMenu.svelte";
+    import PlayerLoadingScreen from "./pages/player/components/loading/PlayerLoadingScreen.svelte";
+    import { loadingScreen } from "./pages/player/components/loading/loadingScreen.svelte";
     import UpdatePrompt from "./components/updates/UpdatePrompt.svelte";
     import { initAuth } from "./lib/stores/authStore";
     import { warmTraktClientAuth } from "./lib/db/db";
@@ -224,7 +226,7 @@
         <div class="w-full min-h-full">
             <ActivePage {...$router.params as any} />
 
-            {#if routeLoading}
+            {#if routeLoading && !loadingScreen.current.loading}
                 <div
                     class="fixed inset-0 z-[400] flex items-center justify-center bg-canvas"
                     aria-live="polite"
@@ -247,6 +249,8 @@
         <SettingsModal />
         <TvRemote />
     {/if}
+
+    <PlayerLoadingScreen {...loadingScreen.current} />
 
     <UpdatePrompt />
 

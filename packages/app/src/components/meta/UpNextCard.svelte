@@ -1,16 +1,10 @@
 <script lang="ts">
     import { Play } from "@lucide/svelte";
-    import BusyIcon from "../common/loading/BusyIcon.svelte";
     import { episodeCode } from "../../lib/library/episodes";
     import type { Episode } from "../../lib/library/types/meta_types";
     import type { ProgressItem } from "../../lib/library/types/progress";
 
-    let {
-        episode,
-        progress,
-        starting,
-        onPlay,
-    }: { episode: Episode; progress: ProgressItem | undefined; starting: boolean; onPlay: () => void } = $props();
+    let { episode, progress, onPlay }: { episode: Episode; progress: ProgressItem | undefined; onPlay: () => void } = $props();
 
     const started = $derived(Boolean(progress && !progress.watched && progress.time > 0 && progress.duration > 0));
     const minutesLeft = $derived(
@@ -22,9 +16,8 @@
 <button
     data-tv-autofocus
     data-focus-ring
-    class="group flex w-full max-w-[640px] items-center gap-[clamp(18px,1.6vw,28px)] text-left disabled:cursor-wait"
+    class="group flex w-full max-w-[640px] items-center gap-[clamp(18px,1.6vw,28px)] text-left"
     aria-label="{started ? 'Resume' : 'Play'} {code}"
-    disabled={starting}
     onclick={onPlay}
 >
     <span
@@ -37,9 +30,7 @@
             <span
                 class="flex size-[clamp(46px,3.3vw,60px)] items-center justify-center rounded-full bg-accent text-on-accent transition-transform duration-200 group-hover:scale-110"
             >
-                <BusyIcon busy={starting} size="26px">
-                    <Play size={24} strokeWidth={2.5} fill="currentColor" class="translate-x-px" />
-                </BusyIcon>
+                <Play size={24} strokeWidth={2.5} fill="currentColor" class="translate-x-px" />
             </span>
         </span>
         {#if started && progress}
