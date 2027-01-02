@@ -13,7 +13,7 @@ import { oneClickPlay } from "../../lib/stores/playbackPreferences";
 import { router } from "../../lib/stores/router";
 import { buildEnrichedStreams } from "../../components/meta/modals/streams/streamFilters";
 import { pickBestStream, rankingContext } from "../../lib/streams/ranking/streamRanking";
-import { withAvailabilityHint } from "../../lib/streams/ranking/streamSelection";
+import { availabilityHint } from "../../lib/streams/ranking/streamSelection";
 
 import type { EpisodeRef } from "./types";
 
@@ -239,7 +239,7 @@ export const playBestStream = async (episode: EpisodeRef, imdbID: string) => {
 
     if (!isDirect) {
         const best = pickBestStream(buildEnrichedStreams(candidates, get(failedStreamKeys)), rankingContext());
-        if (best) onStreamClick(withAvailabilityHint(best), get(progressMap));
+        if (best) onStreamClick(best.stream, get(progressMap));
         else streamsPopupVisible.set(true);
     }
     // Once the player is on its way, the loading screen stays up for it.
@@ -293,7 +293,7 @@ export const playStream = (
             startTime,
             season: episode?.season ?? null,
             episode: episode?.episode ?? null,
-            streamAvailability: stream.raffiAvailability ?? null,
+            streamAvailability: availabilityHint(stream),
         }, { replace: options?.replace });
     } else {
         console.warn("Stream has no URL", stream);

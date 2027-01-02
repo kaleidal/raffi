@@ -15,7 +15,6 @@ export interface Stream {
     raffiSource?: "local" | "addon" | "direct";
     directPlaybackMode?: "iframe" | "player";
     directPlayerFormat?: "auto" | "hls" | "mp4" | "webm" | "dash" | "other";
-    raffiAvailability?: StreamAvailabilityHint;
     behaviorHints?: {
         bingeGroup?: string;
         filename?: string;

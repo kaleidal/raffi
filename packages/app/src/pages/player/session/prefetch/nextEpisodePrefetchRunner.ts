@@ -1,6 +1,10 @@
+import { get } from "svelte/store";
 import * as NavigationLogic from "../../../meta/navigationLogic";
+import { metaData } from "../../../meta/metaState";
 import { streamToPlayableUrl } from "../../../meta/streamLogic";
 import { needsResolve, resolveBrowserStream } from "../../../../lib/streams/browserStreams";
+import { availabilityHint } from "../../../../lib/streams/ranking/streamSelection";
+import { isStatusClip } from "../health/statusClip";
 import { startNextEpisodePrefetch, type ReusableNextEpisode } from "./nextEpisodePrefetch";
 
 const RETRY_DELAY_MS = 10_000;
@@ -47,6 +51,11 @@ export function createNextEpisodePrefetchRunner(imdbId: string, getIdleVideo: ()
             const started = await startNextEpisodePrefetch(source, playable.fileIdx, video, () => {}, signal);
             if (id !== runId) return started.dispose?.();
             if (!started.dispose || !started.handoff) return retryLater();
+            const duration = started.handoff.meta?.durationSeconds ?? video.duration;
+            if (isStatusClip(availabilityHint(next.stream), get(metaData), duration)) {
+                started.dispose();
+                return retryLater();
+            }
             disposePrefetch = started.dispose;
             handoff = { ...started.handoff, requestedSrc: playable.url };
             resolved = next;

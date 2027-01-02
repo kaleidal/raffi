@@ -5,7 +5,9 @@ import android.net.Uri
 import android.os.Handler
 import android.os.LocaleList
 import android.os.Looper
+import android.view.SurfaceView
 import android.view.View
+import android.view.ViewGroup
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -22,11 +24,11 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.DefaultTrackNameProvider
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
 import org.json.JSONObject
+import kotlin.math.roundToInt
 
 private const val STATE_INTERVAL_MS = 500L
 private const val USER_AGENT = "Raffi Android"
@@ -38,6 +40,7 @@ class NativePlayer(
     private val view: PlayerView,
     private val emit: (JSONObject) -> Unit,
 ) {
+    private val surface = view.videoSurfaceView as SurfaceView
     private var player: ExoPlayer? = null
     private var source: MediaItem? = null
     private var live = false
@@ -85,6 +88,11 @@ class NativePlayer(
         }
     }
 
+    init {
+        view.clipChildren = false
+        (surface.parent as ViewGroup).clipChildren = false
+    }
+
     fun handle(type: String, message: JSONObject) {
         when (type) {
             "player.load" -> load(message)
@@ -96,12 +104,18 @@ class NativePlayer(
             "player.captionInset" -> view.subtitleView?.setBottomPaddingFraction(
                 SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION + message.getDouble("fraction").toFloat(),
             )
-            "player.fit" -> view.resizeMode = when (message.getString("mode")) {
-                "cover" -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+            "player.zoom" -> zoom(message.getDouble("zoom").toFloat())
+            "player.frame" -> FrameSampler.sample(surface) {
+                emit(it.put("type", "response").put("id", message.getInt("id")))
             }
             "player.stop" -> release()
         }
+    }
+
+    /** Only the video grows, so subtitles stay on screen. */
+    private fun zoom(factor: Float) {
+        surface.scaleX = factor
+        surface.scaleY = factor
     }
 
     fun pause() {
@@ -116,6 +130,7 @@ class NativePlayer(
         live = false
         addonSubtitlePending = false
         view.player = null
+        zoom(1f)
         view.visibility = View.GONE
         view.keepScreenOn = false
     }
@@ -220,6 +235,8 @@ class NativePlayer(
                 .put("duration", if (exo.duration == C.TIME_UNSET) 0.0 else exo.duration / 1000.0)
                 .put("buffered", exo.bufferedPosition / 1000.0)
                 .put("readiness", readiness(exo))
+                .put("videoWidth", (exo.videoSize.width * exo.videoSize.pixelWidthHeightRatio).roundToInt())
+                .put("videoHeight", exo.videoSize.height)
                 .put("live", exo.isCurrentMediaItemLive),
         )
     }

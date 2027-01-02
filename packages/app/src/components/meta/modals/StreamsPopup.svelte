@@ -8,7 +8,6 @@
     import EpisodeHeader from "./streams/EpisodeHeader.svelte";
     import StreamsToolbar from "./streams/StreamsToolbar.svelte";
     import StreamsList from "./streams/StreamsList.svelte";
-    import { withAvailabilityHint } from "../../../lib/streams/ranking/streamSelection";
     import type { EnrichedStream } from "../../../lib/streams/ranking/types";
     import type { StreamsPopupProps } from "./streams/props";
     import { StreamPicker } from "./streams/streamPicker.svelte";
@@ -33,7 +32,7 @@
         () => addons,
     );
 
-    const play = (item: EnrichedStream) => onStreamClick(withAvailabilityHint(item));
+    const play = (item: EnrichedStream) => onStreamClick(item.stream);
 
     $effect.pre(() => {
         if (visible) filtersExpanded = false;

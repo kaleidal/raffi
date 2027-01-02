@@ -1,3 +1,5 @@
+import { runtimeMinutes } from "../utils/time";
+
 export type StreamPreflightResult =
     | { state: "ready"; status: number | null; totalBytes: number | null }
     | { state: "preparing"; status: number | null }
@@ -36,10 +38,17 @@ const STATUS_MEDIA_MAX_BYTES = 16 * 1024 * 1024;
 const LONG_FORM_MIN_BYTES = 64 * 1024 * 1024;
 const MINIMUM_ON_DEMAND_DURATION_SECONDS = 5 * 60;
 
+/** Shows with very short episodes are only held to half of their own length. */
+function minimumDuration(runtime: string | null | undefined) {
+    const minutes = runtimeMinutes(runtime);
+    return minutes ? Math.min(MINIMUM_ON_DEMAND_DURATION_SECONDS, minutes * 30) : MINIMUM_ON_DEMAND_DURATION_SECONDS;
+}
+
 export function isLikelyProviderStatusMedia(input: {
     expectedSizeBytes: number | null;
     actualSizeBytes?: number | null;
     durationSeconds?: number | null;
+    runtime?: string | null;
 }): boolean {
     const expected = input.expectedSizeBytes;
     const actual = input.actualSizeBytes;
@@ -55,7 +64,7 @@ export function isLikelyProviderStatusMedia(input: {
     }
 
     const duration = input.durationSeconds;
-    return duration != null && duration > 0 && duration < MINIMUM_ON_DEMAND_DURATION_SECONDS;
+    return duration != null && duration > 0 && duration < minimumDuration(input.runtime);
 }
 
 export function getResponseTotalBytes(

@@ -1,6 +1,7 @@
 import { writable } from "svelte/store";
 import { onNative, sendNative } from "../../../lib/android/bridge";
 import { nativeVideoVisible } from "../../../lib/android/nativeVideo";
+import { createNativeFit } from "./nativeFit";
 
 export type NativePlaybackState = {
 	playing: boolean;
@@ -12,6 +13,9 @@ export type NativePlaybackState = {
 	buffered: number;
 	/** How much of what playback waits for before it starts has arrived, from 0 to 1. */
 	readiness: number;
+	/** The size the video is shown at, or 0 until it's known. */
+	videoWidth: number;
+	videoHeight: number;
 };
 
 export type NativeTrack = {
@@ -62,6 +66,8 @@ const INITIAL_STATE: NativePlaybackState = {
 	duration: 0,
 	buffered: 0,
 	readiness: 0,
+	videoWidth: 0,
+	videoHeight: 0,
 };
 
 /** Drives the Android host's Media3 player; video renders beneath the transparent page. */
@@ -69,12 +75,14 @@ export function createNativePlayback() {
 	const state = writable<NativePlaybackState>(INITIAL_STATE);
 	const tracks = writable<NativeTracks>({ audio: [], subtitles: [] });
 	const error = writable<NativeError | null>(null);
+	const fit = createNativeFit();
 	let latest = INITIAL_STATE;
 
 	const unsubscribers = [
 		onNative<NativePlaybackState>("player.state", (message) => {
 			latest = message;
 			state.set(message);
+			fit.follow(message);
 		}),
 		onNative<NativeTracks>("player.tracks", ({ audio, subtitles }) => tracks.set({ audio, subtitles })),
 		onNative<NativeError>("player.error", ({ message, details }) => error.set({ message, details })),
@@ -87,6 +95,7 @@ export function createNativePlayback() {
 		error,
 		load(url: string, startTime: number, title: string, options: NativeLoadOptions = {}) {
 			error.set(null);
+			fit.reset();
 			sendNative({ type: "player.load", url, startMs: Math.round(startTime * 1000), title, ...options });
 			nativeVideoVisible.set(true);
 		},
@@ -103,12 +112,13 @@ export function createNativePlayback() {
 		},
 		selectAudio: (id: string) => sendNative({ type: "player.audio", id }),
 		selectSubtitle: (choice: SubtitleChoice) => sendNative({ type: "player.subtitle", ...choice }),
-		setFit: (mode: "contain" | "cover") => sendNative({ type: "player.fit", mode }),
+		setFit: fit.set,
 		/** Lifts subtitles by this share of the screen height so they clear the controls. */
 		setCaptionInset: (fraction: number) => sendNative({ type: "player.captionInset", fraction }),
 		current: () => latest,
 		destroy() {
 			unsubscribers.forEach((unsubscribe) => unsubscribe());
+			fit.destroy();
 			sendNative({ type: "player.stop" });
 			sendNative({ type: "screen.fullscreen", on: false });
 			nativeVideoVisible.set(false);

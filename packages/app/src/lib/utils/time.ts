@@ -19,9 +19,12 @@ export function timeLeft(seconds: number) {
     return total % 60 ? `${Math.floor(total / 60)}h ${total % 60}m left` : `${total / 60}h left`;
 }
 
+/** The minutes in "152 min", or null for anything else. */
+export const runtimeMinutes = (runtime: string | null | undefined) => Number(runtime?.match(/^(\d+) ?min$/)?.[1]) || null;
+
 /** "152 min" reads better as "2h 32m" from the couch. */
 export function readableRuntime(runtime: string | null | undefined) {
-    const minutes = Number(runtime?.match(/^(\d+) ?min$/)?.[1]);
+    const minutes = runtimeMinutes(runtime);
     if (!minutes || minutes < 60) return runtime;
     return minutes % 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes / 60}h`;
 }

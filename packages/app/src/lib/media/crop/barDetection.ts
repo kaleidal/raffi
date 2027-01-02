@@ -60,8 +60,10 @@ export function frameContent(frame: FramePixels): ContentRect | null {
  * The bars baked into a video, judged across frames from all over it. Only what every frame
  * agrees is black gets cropped, so scenes that change shape or put text in a bar keep it.
  */
-export function detectContentRect(frames: FramePixels[]): ContentRect | null {
-    const rects = frames.map(frameContent).filter((rect) => rect !== null);
+export const detectContentRect = (frames: FramePixels[]) => contentRect(frames.map(frameContent).filter((rect) => rect !== null));
+
+/** What the pictures found in several frames have in common, or null while there are too few or no bars. */
+export function contentRect(rects: ContentRect[]): ContentRect | null {
     if (rects.length < MIN_FRAMES) return null;
 
     const bar = (size: number) => (size >= MIN_BAR ? size : 0);

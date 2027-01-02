@@ -22,6 +22,8 @@
     import type { Problem } from "../components/loading/PlayerProblem.svelte";
     import { loadingDetails, loadingProgress, loadingStage } from "../playerState";
     import { createTraktScrobbler } from "../integrations/traktScrobbleManager";
+    import type { StreamAvailabilityHint } from "../../../lib/streams/types";
+    import { isStatusClip, notReadyProblem } from "../session/health/statusClip";
     import * as Subtitles from "../subtitles/subtitles";
     import type { Chapter } from "../types";
     import AndroidPlayerControls from "./AndroidPlayerControls.svelte";
@@ -40,6 +42,7 @@
         season = null,
         episode = null,
         fileIdx = null,
+        streamAvailability = null,
     }: {
         videoSrc?: string | null;
         embedSrc?: string | null;
@@ -48,6 +51,7 @@
         season?: number | null;
         episode?: number | null;
         fileIdx?: number | null;
+        streamAvailability?: StreamAvailabilityHint | null;
     } = $props();
 
     const CONTROLS_HIDE_MS = 4000;
@@ -63,7 +67,11 @@
     let sessionKey: string | null = null;
     let sessionRun = 0;
     let sourceError = $state<{ title: string; details: string } | null>(null);
+    /** The debrid service answered with a clip saying the video isn't there yet. */
+    let notReady = $state(false);
     let hasStarted = $state(false);
+    /** Until the new source is handed over, the player still reports on the last one. */
+    let handedOver = false;
     let ended = false;
     let playRequested = false;
     let introDbChapters = $state.raw<Chapter[]>([]);
@@ -98,15 +106,18 @@
             ? { title: "This stream can't play on this device", details: unsupportedReason }
             : sourceError ?? ($error ? { title: "Playback stopped", details: explainNativeError($error) } : null),
     );
-    const problem = $derived<Problem | null>(
-        blockingError && {
-            ...blockingError,
-            actions: [
-                { label: "Try Again", run: retry },
-                { label: "Back to Streams", run: returnToStreams },
-            ],
-        },
-    );
+    const problem = $derived.by((): Problem | null => {
+        if (notReady) return notReadyProblem(streamAvailability, returnToStreams);
+        return (
+            blockingError && {
+                ...blockingError,
+                actions: [
+                    { label: "Try Again", run: retry },
+                    { label: "Back to Streams", run: returnToStreams },
+                ],
+            }
+        );
+    });
     /** Nothing measurable happens until the stream's server has answered. */
     const loadingFill = $derived($loadingProgress ?? ($playbackState.duration > 0 ? $playbackState.readiness : null));
 
@@ -181,7 +192,7 @@
 
         $effect(() =>
             reportPlayer({
-                status: blockingError ? "failed" : hasStarted ? "playing" : "starting",
+                status: problem ? "failed" : hasStarted ? "playing" : "starting",
                 title,
                 subtitle,
                 artwork: episodeInfo?.thumbnail ?? metaData?.meta?.background ?? null,
@@ -229,6 +240,9 @@
 
         stopScrobbling();
         traktScrobbler = createScrobbler();
+        playback.pause();
+        handedOver = false;
+        notReady = false;
         hasStarted = false;
         ended = false;
         playRequested = false;
@@ -266,6 +280,7 @@
             get(autoSkipIntros),
         );
         playback.load(playable, begin, subtitle ? `${title} ${subtitle}` : title);
+        handedOver = true;
         void Subtitles.fetchAddonSubtitles(metaData, season, episode).then((list) => {
             if (run === sessionRun) tracks.addonSubtitles = list;
         });
@@ -288,7 +303,13 @@
     }
 
     function followPlayback(current: NativePlaybackState) {
+        if (!handedOver || notReady) return;
         if (!hasStarted) {
+            if (isStatusClip(streamAvailability, metaData, current.duration)) {
+                notReady = true;
+                playback.pause();
+                return;
+            }
             if (!current.playing) return;
             hasStarted = true;
         }

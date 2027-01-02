@@ -1,7 +1,6 @@
 import { tick } from "svelte";
 import type { ShowResponse } from "../../../lib/library/types/meta_types";
 import { isDesktopPlatform } from "../../../lib/shell/platform";
-import { isLikelyProviderStatusMedia } from "../../../lib/streams/streamAvailability";
 import type { StreamAvailabilityHint } from "../../../lib/streams/types";
 import { requestIntroDbChapters, resolvePlaybackStart } from "../chapters/introStartup";
 import * as Discord from "../integrations/discord";
@@ -9,6 +8,7 @@ import { createEmbedPlayback } from "../integrations/embedPlayback";
 import { errorDetails, errorMessage, loading, showCanvas, showError } from "../playerState";
 import { createBrowserPlaybackGuard } from "../session/health/browserPlaybackGuard";
 import { createPlaybackHealthMonitor } from "../session/health/playbackHealthMonitor";
+import { isStatusClip } from "../session/health/statusClip";
 import { createTorrentFailureExit } from "../session/health/torrentFailure";
 import { createPlayerSessionLoader } from "../session/playerSessionLoader";
 import { canReuseNextEpisodePrefetch, isSamePlaybackSource } from "../session/prefetch/nextEpisodePrefetch";
@@ -103,7 +103,10 @@ export function createPlayerSession({
         },
         start: (source) => transitions.toVideoSource(source.src, source.fileIdx),
         redirect,
-        onCheckStarted: dropFrame,
+        onCheckStarted: () => {
+            cancelNextEpisode();
+            dropFrame();
+        },
     });
 
     const loader = createPlayerSessionLoader({
@@ -120,16 +123,8 @@ export function createPlayerSession({
             setHasStarted,
         setIntroDbChapters,
         handleProviderStatusMedia: ({ source, meta }) => {
-            const { streamAvailability, videoSrc } = route();
-            if (
-                !streamAvailability ||
-                !isLikelyProviderStatusMedia({
-                    expectedSizeBytes: streamAvailability.expectedSizeBytes,
-                    durationSeconds: meta.durationSeconds,
-                })
-            ) {
-                return false;
-            }
+            const { streamAvailability, metaData, videoSrc } = route();
+            if (!isStatusClip(streamAvailability, metaData, meta.durationSeconds)) return false;
             preflight.block(videoSrc || source);
             showError.set(false);
             return true;

@@ -60,6 +60,7 @@
     import { hasNextEpisode as seriesHasNextEpisode } from "./controls/playerNextEpisode";
     import { createNextEpisodeFlow } from "./controls/nextEpisodeFlow";
     import { createPlayerActions } from "./controls/playerActions";
+    import { notReadyProblem } from "./session/health/statusClip";
     import { isSamePlaybackSource } from "./session/prefetch/nextEpisodePrefetch";
     import { captureResumeFrame } from "./session/resumeFrame";
     import { createCuePositioning } from "./subtitles/cuePositioning.svelte";
@@ -281,17 +282,7 @@
     const downloadDesktop = () => void openExternal(DESKTOP_DOWNLOAD_URL);
 
     const problem = $derived.by((): Problem | null => {
-        if ($availabilityNoticeVisible) {
-            const dashboard = streamAvailability?.dashboardUrl;
-            return {
-                title: "Not available on demand",
-                details: `${streamAvailability?.providerLabel || "Your debrid provider"} is still preparing this source. Check your dashboard, then try again once it's cached.`,
-                actions: [
-                    { label: "Back to Streams", run: returnToStreams },
-                    ...(dashboard ? [{ label: "Open Dashboard", external: true, run: () => void openExternal(dashboard) }] : []),
-                ],
-            };
-        }
+        if ($availabilityNoticeVisible) return notReadyProblem(streamAvailability, returnToStreams);
         if (!$showError || hasStarted) return null;
         return {
             title: $errorMessage || "Playback stopped",

@@ -9,7 +9,6 @@
     import { StreamPicker } from "../../../components/meta/modals/streams/streamPicker.svelte";
     import { preferredLanguage } from "../../../lib/utils/languages";
     import { openSettings } from "../../../lib/stores/settings";
-    import { withAvailabilityHint } from "../../../lib/streams/ranking/streamSelection";
     import TvSourceFilters from "./TvSourceFilters.svelte";
     import TvSourceRow from "./TvSourceRow.svelte";
     import TvSourcesTitle from "./TvSourcesTitle.svelte";
@@ -124,7 +123,7 @@
             {:else if picker.shown.length > 0}
                 <div class="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-14">
                     {#each picker.shown as item (item.key)}
-                        <TvSourceRow {item} best={item === picker.best} onclick={() => onStreamClick(withAvailabilityHint(item))} />
+                        <TvSourceRow {item} best={item === picker.best} onclick={() => onStreamClick(item.stream)} />
                     {/each}
                 </div>
             {:else}
