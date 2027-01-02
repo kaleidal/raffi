@@ -1,7 +1,7 @@
 <script lang="ts">
     import { tick } from "svelte";
     import { fade } from "svelte/transition";
-    import { ChevronsRight, Pause, Play, SkipForward, Subtitles, ZoomIn, ZoomOut } from "@lucide/svelte";
+    import { ChevronsRight, Pause, Play, SkipNext, Subtitles, ZoomIn, ZoomOut } from "../../../../lib/icons";
     import TrackPanel from "../../../../components/player/tracks/TrackPanel.svelte";
     import TvPill from "../../../../components/tv/controls/TvPill.svelte";
     import { formatTime, timeLeft } from "../../../../lib/utils/time";
@@ -94,12 +94,12 @@
         />
 
         <div bind:this={buttons} class="flex gap-3.5">
-            <TvPill primary solid icon={paused ? Play : Pause} label={paused ? "Play" : "Pause"} onclick={onToggle} />
+            <TvPill primary icon={paused ? Play : Pause} label={paused ? "Play" : "Pause"} onclick={onToggle} />
             {#if skipLabel}
                 <TvPill icon={ChevronsRight} label={skipLabel} onclick={onSkip} />
             {/if}
             {#if hasNextEpisode}
-                <TvPill icon={SkipForward} label="Next episode" onclick={onNextEpisode} />
+                <TvPill icon={SkipNext} label="Next episode" onclick={onNextEpisode} />
             {/if}
             <span data-tracks class="contents">
                 <TvPill icon={Subtitles} label="Audio and subtitles" onclick={() => onTracksOpenChange(true)} />
@@ -114,7 +114,7 @@
 
     {#if prompt && !visible}
         <div class="absolute right-16 bottom-12" transition:fade={{ duration: 160 }}>
-            <TvPill primary icon={skipLabel ? ChevronsRight : SkipForward} label={prompt} onclick={skipLabel ? onSkip : onNextEpisode} />
+            <TvPill primary icon={skipLabel ? ChevronsRight : SkipNext} label={prompt} onclick={skipLabel ? onSkip : onNextEpisode} />
         </div>
     {/if}
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Play } from "@lucide/svelte";
+    import { Play } from "../../lib/icons";
     import { episodeCode } from "../../lib/library/episodes";
     import type { Episode } from "../../lib/library/types/meta_types";
     import type { ProgressItem } from "../../lib/library/types/progress";
@@ -30,7 +30,7 @@
             <span
                 class="flex size-[clamp(46px,3.3vw,60px)] items-center justify-center rounded-full bg-accent text-on-accent transition-transform duration-200 group-hover:scale-110"
             >
-                <Play size={24} strokeWidth={2.5} fill="currentColor" class="translate-x-px" />
+                <Play size={24} class="translate-x-px" />
             </span>
         </span>
         {#if started && progress}

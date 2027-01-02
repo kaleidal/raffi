@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { X } from "@lucide/svelte";
+    import { X } from "../../../lib/icons";
     import Dialog from "../../common/dialog/Dialog.svelte";
     import { isAndroidPlatform } from "../../../lib/shell/platform";
     import { openInYouTube } from "../../../lib/android/youtube";
@@ -39,7 +39,7 @@
             onclick={close}
             aria-label="Close trailer"
         >
-            <X size={22} strokeWidth={2} />
+            <X size={22} />
         </button>
         <iframe
             src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&modestbranding=1&rel=0`}

@@ -1,7 +1,7 @@
 <script lang="ts">
     import { tick } from "svelte";
     import { fade } from "svelte/transition";
-    import { ChevronDown } from "@lucide/svelte";
+    import { ChevronDown } from "../../../lib/icons";
     import { portal } from "../../../components/common/portal";
     import { matchKey } from "../../../lib/live/parse/text";
 
@@ -63,7 +63,7 @@
     aria-expanded={open}
 >
     <span class="truncate">{value}</span>
-    <ChevronDown size={16} strokeWidth={2.2} class="shrink-0 transition-transform duration-200 {open ? 'rotate-180' : ''}" />
+    <ChevronDown size={16} class="shrink-0 transition-transform duration-200 {open ? 'rotate-180' : ''}" />
 </button>
 
 {#if open}

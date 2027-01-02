@@ -3,7 +3,7 @@
     import { lockPageScroll } from "../../common/scrollLock";
     import ChipRail from "../../common/ChipRail.svelte";
     import { fade, fly } from "svelte/transition";
-    import { Play, X } from "@lucide/svelte";
+    import { Play, X } from "../../../lib/icons";
     import { streamFailureMessage } from "../../../pages/meta/metaState";
     import EpisodeHeader from "./streams/EpisodeHeader.svelte";
     import StreamsToolbar from "./streams/StreamsToolbar.svelte";
@@ -64,7 +64,7 @@
                     onclick={onClose}
                     aria-label="Close streams"
                 >
-                    <X size={24} strokeWidth={2} />
+                    <X size={24} />
                 </button>
             </div>
 
@@ -78,7 +78,7 @@
                     class="flex w-full items-center gap-4 rounded-full bg-accent px-6 py-3.5 text-left text-on-accent transition-colors hover:bg-accent/85"
                     onclick={() => play(best)}
                 >
-                    <Play size={22} strokeWidth={2.5} fill="currentColor" />
+                    <Play size={22} />
                     <span class="font-semibold">Play</span>
                     <span class="min-w-0 truncate text-sm opacity-70">
                         {[best.meta.resolutionLabel, best.meta.providerLabel].filter(Boolean).join(" · ")}

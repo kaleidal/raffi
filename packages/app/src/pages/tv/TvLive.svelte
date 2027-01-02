@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy, onMount } from "svelte";
-    import { ChevronDown, Play, Radio, RotateCw, Search, Star, StarOff } from "@lucide/svelte";
+    import { ChevronDown, Play, Refresh, Search, Star, StarOff, Stream } from "../../lib/icons";
     import PageLoading from "../../components/common/loading/PageLoading.svelte";
     import AmbientBackdrop from "../../components/common/ambient/AmbientBackdrop.svelte";
     import TvOptions, { type TvOption } from "../../components/tv/controls/TvOptions.svelte";
@@ -120,7 +120,7 @@
 
         <div class="relative mt-7 mb-5 flex shrink-0 items-center gap-3.5">
             <TvPill label={live.group} icon={ChevronDown} onclick={() => (choosing = "group")} />
-            <TvPill label={live.source?.name ?? "Sources"} icon={Radio} onclick={() => (choosing = "source")} />
+            <TvPill label={live.source?.name ?? "Sources"} icon={Stream} onclick={() => (choosing = "source")} />
             <label class="flex h-13 w-[300px] items-center gap-2.5 rounded-full bg-ink/13 px-6.5" data-focus-ring>
                 <Search size={22} class="shrink-0" />
                 <input
@@ -131,7 +131,7 @@
                     oninput={(event) => channelQuery.set(event.currentTarget.value)}
                 />
             </label>
-            <TvPill label={live.status || "Refresh"} icon={RotateCw} busy={live.busy} onclick={() => live.refresh()} />
+            <TvPill label={live.status || "Refresh"} icon={Refresh} busy={live.busy} onclick={() => live.refresh()} />
         </div>
 
         <div bind:this={channelArea} class={["channels relative min-h-0 flex-1", { "-mr-16": live.layout === "guide" }]}>

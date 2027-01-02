@@ -11,7 +11,7 @@
 
 <script lang="ts">
     import { onMount } from "svelte";
-    import { Play } from "@lucide/svelte";
+    import { Play } from "../../lib/icons";
     import PageLoading from "../../components/common/loading/PageLoading.svelte";
     import Stage from "../../components/tv/stage/Stage.svelte";
     import StageFailed from "../../components/tv/stage/StageFailed.svelte";

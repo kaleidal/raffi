@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Play } from "@lucide/svelte";
+    import { Play } from "../../../lib/icons";
     import type { ProgressItem } from "../../../lib/library/types/progress";
 
     let { progress, onPlay }: { progress: ProgressItem | undefined; onPlay: () => void } = $props();
@@ -14,7 +14,7 @@
     onclick={onPlay}
 >
     <span class="watch-icon">
-        <Play size={48} strokeWidth={2} fill="currentColor" />
+        <Play />
     </span>
     <span class="whitespace-nowrap">{resumable ? "Resume" : "Watch Movie"}</span>
     {#if resumable && progress}

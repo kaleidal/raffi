@@ -2,7 +2,7 @@
     import { onDestroy, onMount, tick, untrack } from "svelte";
     import { get, writable } from "svelte/store";
     import { fade } from "svelte/transition";
-    import { ChevronLeft } from "@lucide/svelte";
+    import { ChevronLeft } from "../../../lib/icons";
     import ShapeLoader from "../../../components/common/loading/ShapeLoader.svelte";
     import PlayerTvRemote from "../../../components/tv/PlayerTvRemote.svelte";
     import LiveControls from "./LiveControls.svelte";
@@ -272,7 +272,7 @@
             onclick={close}
             aria-label="Close player"
         >
-            <ChevronLeft size={26} strokeWidth={2} />
+            <ChevronLeft size={26} />
         </button>
     </div>
     <div

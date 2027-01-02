@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, untrack } from "svelte";
-    import { Pause, Play, Scissors } from "@lucide/svelte";
+    import { Pause, Play, Scissors } from "../../../lib/icons";
     import BusyIcon from "../../common/loading/BusyIcon.svelte";
     import type { SeekPreview } from "../../../lib/media/preview/seekPreview";
     import { formatTime } from "../../../lib/utils/time";
@@ -82,9 +82,9 @@
         <div class="-ml-[clamp(10px,0.675vw,13px)] flex min-w-0 items-center gap-[clamp(8px,0.8vw,14px)]">
             <PlayerButton label={isPlaying ? "Pause" : "Play clip"} onclick={togglePreview}>
                 {#if isPlaying}
-                    <Pause strokeWidth={2} fill="currentColor" />
+                    <Pause />
                 {:else}
-                    <Play strokeWidth={2} fill="currentColor" />
+                    <Play />
                 {/if}
             </PlayerButton>
             <span class="clip-text font-medium whitespace-nowrap text-ink tabular-nums">
@@ -110,7 +110,7 @@
             >
                 <span class="size-[1.15em]">
                     <BusyIcon busy={saving} size="100%">
-                        <Scissors class="size-full" strokeWidth={2.25} />
+                        <Scissors class="size-full" />
                     </BusyIcon>
                 </span>
                 Save clip

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Maximize, Star, ZoomIn, ZoomOut } from "@lucide/svelte";
+    import { Fullscreen, Star, StarOutline, ZoomIn, ZoomOut } from "../../../lib/icons";
     import IconButton from "../../../components/common/controls/IconButton.svelte";
     import VolumeControl from "../../../components/player/chrome/VolumeControl.svelte";
     import PlayPauseIcon from "../../../components/player/PlayPauseIcon.svelte";
@@ -67,18 +67,18 @@
 
     <div class="relative flex shrink-0 items-center gap-[10px]">
         <IconButton label={favourite ? "Remove from Favourites" : "Add to Favourites"} onClick={toggleFavourite}>
-            <Star size={20} fill={favourite ? "currentColor" : "none"} strokeWidth={2} />
+            {#if favourite}<Star />{:else}<StarOutline />{/if}
         </IconButton>
         <IconButton label={objectFit === "contain" ? "Zoom" : "Fit"} onClick={toggleObjectFit}>
             {#if objectFit === "contain"}
-                <ZoomIn size={20} strokeWidth={2} />
+                <ZoomIn />
             {:else}
-                <ZoomOut size={20} strokeWidth={2} />
+                <ZoomOut />
             {/if}
         </IconButton>
         {#if !isAndroidPlatform}
             <IconButton label="Fullscreen" onClick={toggleFullscreen}>
-                <Maximize size={22} strokeWidth={2} />
+                <Fullscreen />
             </IconButton>
             <VolumeControl {volume} onChange={onVolumeChange} />
         {/if}

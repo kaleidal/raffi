@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Volume1, Volume2, VolumeX } from "@lucide/svelte";
+    import { VolumeHigh, VolumeLow, VolumeOff } from "../../../lib/icons";
     import Slider from "../../common/controls/Slider.svelte";
     import PlayerButton from "./PlayerButton.svelte";
 
@@ -17,11 +17,11 @@
 <div class="flex items-center">
     <PlayerButton label={volume === 0 ? "Unmute" : "Mute"} onclick={toggleMute}>
         {#if volume === 0}
-            <VolumeX strokeWidth={2} />
+            <VolumeOff />
         {:else if volume < 0.5}
-            <Volume1 strokeWidth={2} />
+            <VolumeLow />
         {:else}
-            <Volume2 strokeWidth={2} />
+            <VolumeHigh />
         {/if}
     </PlayerButton>
     <div class="w-[clamp(80px,6.5vw,124px)] pr-1">

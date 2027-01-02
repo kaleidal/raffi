@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { fade } from "svelte/transition";
-    import { RotateCw } from "@lucide/svelte";
+    import { Refresh } from "../../lib/icons";
     import SearchBar from "../../components/home/SearchBar.svelte";
     import LoadingSpinner from "../../components/common/loading/LoadingSpinner.svelte";
     import ShapeLoader from "../../components/common/loading/ShapeLoader.svelte";
@@ -106,7 +106,7 @@
                         disabled={live.busy}
                         onclick={() => live.refresh()}
                     >
-                        <RotateCw size={18} strokeWidth={2} />
+                        <Refresh size={18} />
                     </button>
                 </div>
             </div>

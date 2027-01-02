@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { X } from "@lucide/svelte";
+	import { X } from "../../lib/icons";
 	import Dialog from "../common/dialog/Dialog.svelte";
 	import SettingsSectionContent from "./SettingsSectionContent.svelte";
 	import { SECTIONS, sectionFor } from "./sections";
@@ -34,7 +34,7 @@
 					aria-current={section.id === current.id ? "page" : undefined}
 					onclick={() => select(section.id)}
 				>
-					<section.icon size={18} strokeWidth={2} />
+					<section.icon size={18} />
 					{section.label}
 				</button>
 			{/each}
@@ -48,7 +48,7 @@
 					onclick={closeSettings}
 					aria-label="Close settings"
 				>
-					<X size={24} strokeWidth={2} />
+					<X size={24} />
 				</button>
 			</div>
 			<div class="max-w-[760px]">

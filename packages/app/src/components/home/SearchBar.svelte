@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, untrack, type Snippet } from "svelte";
-    import { Search, Mic, Plus } from "@lucide/svelte";
+    import { Microphone, Plus, Search } from "../../lib/icons";
     import type { SearchTitleResult } from "../../lib/library/titleSearch";
     import { TitleSearch } from "../../lib/library/titleSearchSession.svelte";
     import { findCorrectedTitleType } from "../../lib/library/titleType";
@@ -290,7 +290,7 @@
                     {@render leading()}
                 {:else}
                     <div class="search-icon flex w-[clamp(56px,4vw,80px)] shrink-0 items-center justify-center pl-2 text-ink/70">
-                        <Search size={40} strokeWidth={2} />
+                        <Search />
                     </div>
                 {/if}
 
@@ -326,7 +326,7 @@
                         aria-label="Search by voice"
                         onclick={searchByVoice}
                     >
-                        <Mic size={36} strokeWidth={2} />
+                        <Microphone />
                     </button>
                 {/if}
             </div>

@@ -10,7 +10,7 @@
     import { getPrimaryTrailerId } from "../../../lib/home/trailers";
 
     import { onDestroy, tick } from "svelte";
-    import { ChevronDown, ChevronLeft, ChevronRight, Film, Info, ListVideo, Plus, Trash, X } from "@lucide/svelte";
+    import { ChevronDown, ChevronLeft, ChevronRight, Film, Info, Playlist, Plus, Trash, X } from "../../../lib/icons";
     import PosterImage from "./PosterImage.svelte";
     import { resumePoint, type WatchingItem } from "../../../lib/home/continueWatching";
     import { chooseSource, openTitlePage, playTitle, type TitleRef } from "../../../lib/titles/actions";
@@ -74,7 +74,7 @@
         const { imdb_id: imdbId } = item.meta;
         return [
             { label: "Details", icon: Info, run: () => openTitlePage(titleOf(item)) },
-            { label: "Choose Source", icon: ListVideo, run: () => chooseSource(titleOf(item), resumePoint(item).episode) },
+            { label: "Choose Source", icon: Playlist, run: () => chooseSource(titleOf(item), resumePoint(item).episode) },
             { label: "Remove", icon: X, run: () => void drop(hideFromContinueWatching, imdbId) },
             ...(trailerId ? [{ label: "View Trailer", icon: Film, run: () => (showTrailerModal = true) }] : []),
             { label: "Add to List", icon: Plus, run: () => (showListsPopup = true) },
@@ -167,7 +167,7 @@
                 aria-label={isExpanded ? "Collapse" : "Expand"}
             >
                 <div class="transition-transform duration-300 {isExpanded ? 'rotate-180' : ''}">
-                    <span class="expand-icon"><ChevronDown size={32} strokeWidth={2} /></span>
+                    <span class="expand-icon"><ChevronDown /></span>
                 </div>
             </button>
         </div>
@@ -180,7 +180,7 @@
                     aria-label="Scroll left"
                     transition:fade={{ duration: 200 }}
                 >
-                    <ChevronLeft size={24} strokeWidth={2} />
+                    <ChevronLeft size={24} />
                 </button>
             {/if}
 
@@ -243,7 +243,7 @@
                     aria-label="Scroll right"
                     transition:fade={{ duration: 200 }}
                 >
-                    <ChevronRight size={24} strokeWidth={2} />
+                    <ChevronRight size={24} />
                 </button>
             {/if}
         </div>

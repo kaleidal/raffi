@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { fade } from "svelte/transition";
-    import { Info, Play, Pause, VolumeX, Volume2 } from "@lucide/svelte";
+    import { Info, Pause, Play, VolumeHigh, VolumeOff } from "../../lib/icons";
     import type { PopularTitleMeta } from "../../lib/library/types/popular_types";
     import { isAndroidPlatform } from "../../lib/shell/platform";
     import { router } from "../../lib/stores/router";
@@ -194,7 +194,7 @@
                     class="details-button bg-accent/85 hover:bg-accent/70 backdrop-blur-2xl flex flex-row items-center justify-center gap-[clamp(10px,1vw,16px)] text-on-accent text-[clamp(20px,1.8vw,32px)] font-medium px-[clamp(36px,4.4vw,84px)] py-[clamp(12px,1vw,18px)] w-fit rounded-full shadow-[0_10px_30px_rgba(0,0,0,0.18)] transition-colors duration-200"
                     onclick={() => navigateToMeta(showcasedTitle.imdb_id, showcasedTitle.type)}
                 >
-                    <Info size={48} strokeWidth={3} />
+                    <Info />
 
                     Details
                 </button>
@@ -205,9 +205,9 @@
                         onClick={togglePlay}
                     >
                         {#if isPaused}
-                            <Play size={24} strokeWidth={2} />
+                            <Play />
                         {:else}
-                            <Pause size={24} strokeWidth={2} />
+                            <Pause />
                         {/if}
                     </IconButton>
 
@@ -216,9 +216,9 @@
                         onClick={toggleMute}
                     >
                         {#if isMuted}
-                            <VolumeX size={24} strokeWidth={2} />
+                            <VolumeOff />
                         {:else}
-                            <Volume2 size={24} strokeWidth={2} />
+                            <VolumeHigh />
                         {/if}
                     </IconButton>
                 {/if}

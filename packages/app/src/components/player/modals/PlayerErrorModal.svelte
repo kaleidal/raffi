@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { MonitorDown } from "@lucide/svelte";
+    import { Monitor } from "../../../lib/icons";
     import { isWeb } from "../../../lib/shell/platform";
     import Button from "../../common/controls/Button.svelte";
     import Dialog from "../../common/dialog/Dialog.svelte";
@@ -30,7 +30,7 @@
     {#snippet actions()}
         {#if isWeb}
             <Button variant="ghost" class="mr-auto cursor-pointer" onclick={onDownloadDesktop}>
-                <MonitorDown size={18} strokeWidth={2} />
+                <Monitor size={18} />
                 Get the desktop app
             </Button>
         {/if}

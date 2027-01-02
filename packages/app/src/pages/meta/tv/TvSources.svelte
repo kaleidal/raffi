@@ -1,7 +1,7 @@
 <script lang="ts">
     import { tick } from "svelte";
     import { fade } from "svelte/transition";
-    import { SlidersHorizontal } from "@lucide/svelte";
+    import { Sliders } from "../../../lib/icons";
     import AmbientBackdrop from "../../../components/common/ambient/AmbientBackdrop.svelte";
     import ShapeLoader from "../../../components/common/loading/ShapeLoader.svelte";
     import { portal } from "../../../components/common/portal";
@@ -111,7 +111,7 @@
                         class="flex h-11.5 shrink-0 items-center gap-2.5 rounded-full bg-ink/10 px-5.5 text-[17px] font-semibold whitespace-nowrap text-ink/80"
                         onclick={() => (filtering = true)}
                     >
-                        <SlidersHorizontal size={18} />
+                        <Sliders size={18} />
                         {picker.activeCount > 0 ? `Filters · ${picker.activeCount}` : "Filters"}
                     </button>
                 </div>

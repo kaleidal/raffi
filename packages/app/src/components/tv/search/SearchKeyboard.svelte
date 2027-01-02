@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Delete, Mic, Space } from "@lucide/svelte";
+    import { Backspace, Microphone } from "../../../lib/icons";
 
     let {
         autofocus,
@@ -17,7 +17,7 @@
     {#each KEYS as letter, index (letter)}
         <button data-own-focus data-tv-autofocus={(autofocus && index === 0) || undefined} class={key} onclick={() => onKey(letter)}>{letter}</button>
     {/each}
-    <button data-own-focus class={wideKey} aria-label="Space" onclick={() => onKey(" ")}><Space size={22} /></button>
-    <button data-own-focus class={wideKey} aria-label="Delete" onclick={onDelete}><Delete size={22} /></button>
-    <button data-own-focus class={wideKey} aria-label="Search by voice" onclick={onVoice}><Mic size={22} /></button>
+    <button data-own-focus class={wideKey} onclick={() => onKey(" ")}>Space</button>
+    <button data-own-focus class={wideKey} aria-label="Delete" onclick={onDelete}><Backspace size={22} /></button>
+    <button data-own-focus class={wideKey} aria-label="Search by voice" onclick={onVoice}><Microphone size={22} /></button>
 </div>

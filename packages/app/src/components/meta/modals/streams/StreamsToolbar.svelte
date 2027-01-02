@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { SlidersHorizontal, X } from "@lucide/svelte";
+    import { Sliders, X } from "../../../../lib/icons";
     import CustomSelect from "../../../common/controls/CustomSelect.svelte";
     import FilterSelect from "./FilterSelect.svelte";
     import ChipRail from "../../../common/ChipRail.svelte";
@@ -65,7 +65,7 @@
                 aria-expanded={expanded}
                 onclick={onToggleExpanded}
             >
-                <SlidersHorizontal size={15} strokeWidth={2} />
+                <Sliders size={15} />
                 {picker.activeCount > 0 ? `Filters · ${picker.activeCount}` : "Filters"}
             </button>
         {/if}
@@ -89,7 +89,7 @@
                     class="flex items-center gap-1.5 self-end justify-self-start rounded-full px-3 py-2 text-sm text-ink/55 transition-colors hover:bg-ink/8 hover:text-ink"
                     onclick={() => picker.clear()}
                 >
-                    <X size={14} strokeWidth={2} />
+                    <X size={14} />
                     Clear filters
                 </button>
             {/if}

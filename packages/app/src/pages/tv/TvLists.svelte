@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, untrack } from "svelte";
-    import { ArrowUp, Dices, Pencil, Plus, Settings2, Trash, X } from "@lucide/svelte";
+    import { ArrowUp, Dice, Pen, Plus, Sliders, Trash, X } from "../../lib/icons";
     import PageLoading from "../../components/common/loading/PageLoading.svelte";
     import TvOptions, { type TvOption } from "../../components/tv/controls/TvOptions.svelte";
     import TvPill from "../../components/tv/controls/TvPill.svelte";
@@ -46,7 +46,7 @@
             background: titles[itemsIn(list.list_id)[0]?.imdb_id]?.background ?? null,
             description: count === 0 ? "Use Add to list on any title to save it here." : "",
             facts: count === 0 ? "Nothing here yet" : `${count} ${count === 1 ? "title" : "titles"}`,
-            icon: Settings2,
+            icon: Sliders,
             run: () => (managed = list),
         };
     }
@@ -90,9 +90,9 @@
         const index = $lists.indexOf(list);
         return [
             ...(items.length > 1
-                ? [{ label: "Pick something at random", icon: Dices, run: () => openTitlePage(card(items[Math.floor(Math.random() * items.length)]).title) }]
+                ? [{ label: "Pick something at random", icon: Dice, run: () => openTitlePage(card(items[Math.floor(Math.random() * items.length)]).title) }]
                 : []),
-            { label: "Rename", icon: Pencil, run: () => (naming = list) },
+            { label: "Rename", icon: Pen, run: () => (naming = list) },
             ...(index > 0 ? [{ label: "Move up", icon: ArrowUp, run: () => void reorderLists(index, index - 1) }] : []),
             { label: "Delete list", icon: Trash, run: () => void handleDeleteList(list) },
         ];

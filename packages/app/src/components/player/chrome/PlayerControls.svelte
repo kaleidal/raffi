@@ -37,7 +37,7 @@
 
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import { Cast, Download, Maximize, Pin, PinOff, Scissors, Subtitles, ZoomIn, ZoomOut } from "@lucide/svelte";
+    import { Cast, Download, Fullscreen, Pin, PinOff, Scissors, Subtitles, ZoomIn, ZoomOut } from "../../../lib/icons";
     import { isAndroidPlatform } from "../../../lib/shell/platform";
     import { formatTime } from "../../../lib/utils/time";
     import { persistShowRemaining, readShowRemaining } from "../../../pages/player/controls/playerPreferences";
@@ -174,20 +174,20 @@
                     active={tracksOpen}
                     onclick={() => onTracksOpenChange(!tracksOpen)}
                 >
-                    <Subtitles strokeWidth={2} />
+                    <Subtitles />
                 </PlayerButton>
                 {#if onContinueOnTv}
                     <PlayerButton label="Continue on TV" onclick={onContinueOnTv}>
-                        <Cast strokeWidth={2} />
+                        <Cast />
                     </PlayerButton>
                 {/if}
                 {#if !isAndroidPlatform}
                     <PlayerButton label="Clip" onclick={() => setClipEditorOpen(true)}>
-                        <Scissors strokeWidth={2} />
+                        <Scissors />
                     </PlayerButton>
                     {#if canDownload && videoSrc}
                         <PlayerButton label="Download" onclick={() => window.open(videoSrc)}>
-                            <Download strokeWidth={2} />
+                            <Download />
                         </PlayerButton>
                     {/if}
                 {/if}
@@ -195,24 +195,24 @@
                 {#if toggleObjectFit}
                     <PlayerButton label={objectFit === "contain" ? "Fill screen" : "Fit to screen"} onclick={toggleObjectFit}>
                         {#if objectFit === "contain"}
-                            <ZoomIn strokeWidth={2} />
+                            <ZoomIn />
                         {:else}
-                            <ZoomOut strokeWidth={2} />
+                            <ZoomOut />
                         {/if}
                     </PlayerButton>
                 {/if}
                 {#if onTogglePin}
                     <PlayerButton label={pinned ? "Let controls hide" : "Keep controls on screen"} active={pinned} onclick={onTogglePin}>
                         {#if pinned}
-                            <PinOff strokeWidth={2} />
+                            <PinOff />
                         {:else}
-                            <Pin strokeWidth={2} />
+                            <Pin />
                         {/if}
                     </PlayerButton>
                 {/if}
                 {#if !isAndroidPlatform}
                     <PlayerButton label="Fullscreen" onclick={toggleFullscreen}>
-                        <Maximize strokeWidth={2} />
+                        <Fullscreen />
                     </PlayerButton>
                 {/if}
             </div>

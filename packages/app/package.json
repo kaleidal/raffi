@@ -26,11 +26,11 @@
   },
   "dependencies": {
     "@fontsource-variable/onest": "^6.0.2",
-    "@lucide/svelte": "^1.98.0",
     "@mediabunny/aac-encoder": "^1.66.8",
     "@mediabunny/ac3": "^1.66.8",
     "@mediabunny/dts": "^1.66.8",
     "@mediabunny/truehd": "^1.66.8",
+    "@solar-icons/svelte": "^2.9.1",
     "hls.js": "^1.7.5",
     "mediabunny": "^1.66.8",
     "mpegts.js": "^1.8.2"

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Link, Magnet } from "@lucide/svelte";
+    import { Link, Magnet } from "../../../lib/icons";
     import TorrentWarningModal from "../../meta/modals/TorrentWarningModal.svelte";
     import { playLink, type PlayableLink } from "../../../lib/streams/playableLink";
     import { openSettings } from "../../../lib/stores/settings";
@@ -35,9 +35,9 @@
 >
     <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent">
         {#if link.kind === "magnet"}
-            <Magnet size={22} strokeWidth={2} />
+            <Magnet size={22} />
         {:else}
-            <Link size={22} strokeWidth={2} />
+            <Link size={22} />
         {/if}
     </span>
     <span class="min-w-0 flex-1">

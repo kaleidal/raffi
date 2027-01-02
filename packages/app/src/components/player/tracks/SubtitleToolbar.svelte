@@ -1,6 +1,6 @@
 <script lang="ts">
     import { untrack } from "svelte";
-    import { FilePlus, Minus, Plus } from "@lucide/svelte";
+    import { FilePlus, Minus, Plus } from "../../../lib/icons";
     import BusyIcon from "../../common/loading/BusyIcon.svelte";
     import type { SubtitleTools } from "./types";
 
@@ -50,7 +50,7 @@
         >
             <span class="size-[18px]">
                 <BusyIcon busy={uploading} size="100%">
-                    <FilePlus class="size-full" strokeWidth={2} />
+                    <FilePlus class="size-full" />
                 </BusyIcon>
             </span>
             Add file
@@ -59,7 +59,7 @@
         <div class="flex items-center gap-1">
             <span class="mr-2 text-ink/50">Delay</span>
             <button class="step" aria-label="Show subtitles earlier" onclick={() => setDelay(delay - STEP)}>
-                <Minus size={16} strokeWidth={2.25} />
+                <Minus size={16} />
             </button>
             <button
                 class="min-w-[4.5em] rounded-full px-1 py-1.5 text-center font-medium tabular-nums transition-colors {delay === 0
@@ -72,7 +72,7 @@
                 {delayLabel}
             </button>
             <button class="step" aria-label="Show subtitles later" onclick={() => setDelay(delay + STEP)}>
-                <Plus size={16} strokeWidth={2.25} />
+                <Plus size={16} />
             </button>
         </div>
     </div>

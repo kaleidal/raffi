@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import { Check } from "@lucide/svelte";
+    import { Check } from "../../../lib/icons";
 
     let {
         label,
@@ -35,7 +35,7 @@
 >
     <span class="flex size-[18px] shrink-0 items-center justify-center">
         {#if selected}
-            <Check size={18} strokeWidth={2.5} />
+            <Check size={18} />
         {/if}
     </span>
     {#if stacked}

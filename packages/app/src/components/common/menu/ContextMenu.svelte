@@ -3,7 +3,7 @@
 
     export type MenuItem = {
         label: string;
-        icon: Component<{ size?: number; strokeWidth?: number }>;
+        icon: Component<{ size?: number }>;
         /** Set apart from the rest, for what can't be undone. */
         danger?: boolean;
         run: () => void;
@@ -55,7 +55,7 @@
                 : 'text-ink/80 hover:bg-ink/10 hover:text-ink'}"
             onclick={() => choose(item)}
         >
-            <item.icon size={16} strokeWidth={2} />
+            <item.icon size={16} />
             {item.label}
         </button>
     {/each}

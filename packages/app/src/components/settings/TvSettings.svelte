@@ -48,7 +48,7 @@
 						aria-current={section.id === current.id ? "page" : undefined}
 						onfocus={() => show(section.id)}
 					>
-						<section.icon size={22} strokeWidth={2} />
+						<section.icon size={22} />
 						{section.label}
 					</button>
 				{/each}

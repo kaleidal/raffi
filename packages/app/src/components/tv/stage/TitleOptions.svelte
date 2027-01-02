@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Film, Info, ListVideo, Plus, Trash, X } from "@lucide/svelte";
+    import { Film, Info, Playlist, Plus, Trash, X } from "../../../lib/icons";
     import TvOptions, { type TvOption } from "../controls/TvOptions.svelte";
     import ListsPopup from "../../meta/modals/ListsPopup.svelte";
     import TrailerModal from "../../meta/modals/TrailerModal.svelte";
@@ -36,7 +36,7 @@
     function optionsFor({ title, watching }: StageItem): TvOption[] {
         return [
             { label: "Details", icon: Info, run: () => openTitlePage(title) },
-            ...(watching ? [{ label: "Choose a source", icon: ListVideo, run: () => chooseSource(title, watching) }] : []),
+            ...(watching ? [{ label: "Choose a source", icon: Playlist, run: () => chooseSource(title, watching) }] : []),
             { label: "Add to list", icon: Plus, run: () => (showLists = true) },
             ...(title.trailerId ? [{ label: "Watch trailer", icon: Film, run: () => (showTrailer = true) }] : []),
             ...(watching

@@ -5,16 +5,13 @@
     let {
         label,
         icon: Icon,
-        solid = false,
         primary = false,
         autofocus = false,
         busy = false,
         onclick,
     }: {
         label: string;
-        icon?: Component<{ size?: number; fill?: string }>;
-        /** Draws the icon filled in. */
-        solid?: boolean;
+        icon?: Component<{ size?: number }>;
         primary?: boolean;
         /** Where the remote starts. */
         autofocus?: boolean;
@@ -35,7 +32,7 @@
     {#if Icon}
         <span class="size-[22px]">
             <BusyIcon {busy} size="22px">
-                <Icon size={22} fill={solid ? "currentColor" : "none"} />
+                <Icon size={22} />
             </BusyIcon>
         </span>
     {/if}

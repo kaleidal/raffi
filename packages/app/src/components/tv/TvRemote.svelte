@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onDestroy } from "svelte";
     import { fly, scale } from "svelte/transition";
-    import { TvMinimalPlay } from "@lucide/svelte";
+    import { Remote } from "../../lib/icons";
     import { tvChoice, tvPanelOpen } from "../../lib/tvLink/remote/playOnTv";
     import { startTvRemote } from "../../lib/tvLink/remote/remote";
     import { currentTv } from "../../lib/tvLink/remote/tvs";
@@ -28,7 +28,7 @@
         onclick={() => tvPanelOpen.set(true)}
         transition:scale={{ start: 0.8, duration: 200 }}
     >
-        <TvMinimalPlay size={24} strokeWidth={2} />
+        <Remote size={24} />
     </button>
 {/if}
 

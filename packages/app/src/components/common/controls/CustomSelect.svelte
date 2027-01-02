@@ -1,7 +1,7 @@
 <script lang="ts">
     import { portal } from "../portal";
     import { onDestroy, tick } from "svelte";
-    import { ChevronDown } from "@lucide/svelte";
+    import { ChevronDown } from "../../../lib/icons";
     import TvOptions from "../../tv/controls/TvOptions.svelte";
     import { isTvPlatform } from "../../../lib/shell/platform";
 
@@ -148,7 +148,7 @@
         aria-expanded={open}
     >
         <span class="truncate">{selectedOption?.label ?? placeholder}</span>
-        <ChevronDown size={16} strokeWidth={2} class={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={16} class={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
     </button>
 
     {#if open && isTvPlatform}

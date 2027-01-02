@@ -5,7 +5,7 @@
 </script>
 
 <script lang="ts">
-    import { Check } from "@lucide/svelte";
+    import { Check } from "../../../lib/icons";
     import Dialog from "../../common/dialog/Dialog.svelte";
 
     let { title, options, onClose }: { title?: string; options: TvOption[]; onClose: () => void } = $props();

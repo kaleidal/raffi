@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Film } from "@lucide/svelte";
+    import { Film } from "../../../lib/icons";
 
     let {
         src = null,
@@ -46,7 +46,7 @@
         class="flex h-full w-full flex-col items-center justify-center gap-3 rounded-[inherit] bg-ink/8 p-4 text-center"
         aria-label={alt}
     >
-        <Film size={26} strokeWidth={2} class="text-ink/50" />
+        <Film size={26} class="text-ink/50" />
         {#if displayTitle}
             <span class="text-ink/70 text-sm font-medium leading-[1.35] break-words max-w-full">
                 {displayTitle}

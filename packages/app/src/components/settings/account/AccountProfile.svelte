@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Camera, Pencil } from "@lucide/svelte";
+	import { Camera, Pen } from "../../../lib/icons";
 	import ShapeLoader from "../../common/loading/ShapeLoader.svelte";
 	import {
 		changeAccountAvatar,
@@ -79,7 +79,7 @@
 				{#if avatarBusy}
 					<ShapeLoader size="24px" />
 				{:else}
-					<Camera size={22} strokeWidth={2} />
+					<Camera size={22} />
 				{/if}
 			</span>
 		</button>
@@ -127,7 +127,7 @@
 					onclick={startEditingName}
 				>
 					<span class="text-ink text-2xl font-semibold truncate">{displayName}</span>
-					<Pencil size={16} strokeWidth={2} class="shrink-0 text-ink/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+					<Pen size={16} class="shrink-0 text-ink/40 opacity-0 group-hover:opacity-100 transition-opacity" />
 				</button>
 			{/if}
 			<p class="mt-1 text-ink/62 text-sm break-all">{email}</p>

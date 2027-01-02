@@ -1,6 +1,6 @@
 <script lang="ts">
     import { fade } from "svelte/transition";
-    import { ChevronLeft } from "@lucide/svelte";
+    import { ChevronLeft } from "../../../lib/icons";
     import AmbientBackdrop from "../../../components/common/ambient/AmbientBackdrop.svelte";
     import EpisodeGrid from "../../../components/meta/EpisodeGrid.svelte";
     import SeasonSelector from "../../../components/meta/SeasonSelector.svelte";
@@ -47,7 +47,7 @@
             onclick={() => router.navigate("home")}
             aria-label="Back to Home"
         >
-            <ChevronLeft size={30} strokeWidth={2} />
+            <ChevronLeft size={30} />
         </button>
 
         <div

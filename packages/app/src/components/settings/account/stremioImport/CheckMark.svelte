@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Check } from "@lucide/svelte";
+    import { Check } from "../../../../lib/icons";
 
     let { checked = false }: { checked?: boolean } = $props();
 </script>
@@ -9,6 +9,6 @@
     aria-hidden="true"
 >
     {#if checked}
-        <Check size={14} strokeWidth={2.5} class="text-canvas" />
+        <Check size={14} class="text-canvas" />
     {/if}
 </span>

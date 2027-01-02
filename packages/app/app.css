@@ -64,6 +64,7 @@
   font-size: 16px;
   --raffi-page-gutter: clamp(16px, 2.6vw, 50px);
   --raffi-modal-gutter: clamp(12px, 3vw, 48px);
+  --solar-stroke-width: 2;
 }
 
 @media (orientation: landscape) and (min-width: 1024px) {

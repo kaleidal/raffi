@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy, tick, untrack } from "svelte";
-    import { Film, ListVideo, Play, Plus } from "@lucide/svelte";
+    import { Film, Play, Playlist, Plus } from "../../../lib/icons";
     import ListsPopup from "../../../components/meta/modals/ListsPopup.svelte";
     import TrailerModal from "../../../components/meta/modals/TrailerModal.svelte";
     import TvPill from "../../../components/tv/controls/TvPill.svelte";
@@ -59,7 +59,7 @@
             icon: Play,
             run: () => onPlay(target),
         },
-        { key: "sources", label: "Sources", icon: ListVideo, run: () => onChooseSource(target) },
+        { key: "sources", label: "Sources", icon: Playlist, run: () => onChooseSource(target) },
         { key: "lists", label: "Add to list", icon: Plus, run: () => (showLists = true) },
         ...(trailerId ? [{ key: "trailer", label: "Trailer", icon: Film, run: () => (showTrailer = true) }] : []),
     ]);
@@ -141,7 +141,6 @@
             <TvPill
                 label={entry.label}
                 icon={entry.icon}
-                solid={index === 0}
                 primary={index === 0}
                 autofocus={zone === "buttons" && index === button}
                 onclick={entry.run}

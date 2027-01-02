@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import { ChevronLeft, ChevronRight } from "@lucide/svelte";
+    import { ChevronLeft, ChevronRight } from "../../lib/icons";
 
     let { children }: { children: Snippet } = $props();
 
@@ -34,7 +34,7 @@
 <div class="relative flex items-center gap-2">
     {#if canScrollBack}
         <button class="rail-arrow" aria-label="Scroll back" onclick={() => page(-1)}>
-            <ChevronLeft size={18} strokeWidth={2.2} />
+            <ChevronLeft size={18} />
         </button>
     {/if}
     <div
@@ -48,7 +48,7 @@
     </div>
     {#if canScrollOn}
         <button class="rail-arrow" aria-label="Scroll on" onclick={() => page(1)}>
-            <ChevronRight size={18} strokeWidth={2.2} />
+            <ChevronRight size={18} />
         </button>
     {/if}
 </div>

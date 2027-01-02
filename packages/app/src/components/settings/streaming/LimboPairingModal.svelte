@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import { Monitor } from "@lucide/svelte";
+	import { Monitor } from "../../../lib/icons";
 	import Button from "../../common/controls/Button.svelte";
 	import CodeInput from "../../common/controls/CodeInput.svelte";
 	import Dialog from "../../common/dialog/Dialog.svelte";
@@ -98,7 +98,7 @@
 					class="flex items-center gap-3 rounded-[16px] px-4 py-3 text-left transition-colors hover:bg-ink/8 focus:bg-ink/8"
 					onclick={() => choose(service)}
 				>
-					<Monitor size={20} strokeWidth={2} class="shrink-0 text-ink/70" />
+					<Monitor size={20} class="shrink-0 text-ink/70" />
 					<span class="truncate font-medium">{service.name}</span>
 				</button>
 			{/each}

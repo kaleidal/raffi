@@ -12,7 +12,7 @@
 
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import { Info, Pause, Play, Volume2, VolumeX } from "@lucide/svelte";
+    import { Info, Pause, Play, VolumeHigh, VolumeOff } from "../../lib/icons";
     import { fade } from "svelte/transition";
     import IconButton from "./controls/IconButton.svelte";
 
@@ -93,22 +93,22 @@
                 class="flex items-center gap-2.5 rounded-full bg-accent px-6 py-3 font-medium text-on-accent transition-colors hover:bg-accent/85"
                 onclick={onDetails}
             >
-                <Info size={20} strokeWidth={2.5} />
+                <Info size={20} />
                 Details
             </button>
             {#if playable}
                 <IconButton label={paused ? "Play" : "Pause"} onClick={togglePlay}>
                     {#if paused}
-                        <Play size={22} strokeWidth={2.2} />
+                        <Play />
                     {:else}
-                        <Pause size={22} strokeWidth={2.2} />
+                        <Pause />
                     {/if}
                 </IconButton>
                 <IconButton label={muted ? "Unmute" : "Mute"} onClick={toggleMute}>
                     {#if muted}
-                        <VolumeX size={22} strokeWidth={2.2} />
+                        <VolumeOff />
                     {:else}
-                        <Volume2 size={22} strokeWidth={2.2} />
+                        <VolumeHigh />
                     {/if}
                 </IconButton>
             {/if}

@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
     import { fade, scale } from "svelte/transition";
-    import { X } from "@lucide/svelte";
+    import { X } from "../../../lib/icons";
     import { fullscreenPortal, portal } from "../portal";
     import { lockPageScroll } from "../scrollLock";
     import { isTvPlatform } from "../../../lib/shell/platform";
@@ -82,7 +82,7 @@
                         aria-label="Close"
                         onclick={onClose}
                     >
-                        <X size={22} strokeWidth={2} />
+                        <X size={22} />
                     </button>
                 {/if}
             </div>

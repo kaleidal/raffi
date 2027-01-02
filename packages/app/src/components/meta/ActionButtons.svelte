@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Cast, Film, ListPlus, ListVideo } from "@lucide/svelte";
+    import { Cast, Film, Playlist, PlaylistPlus } from "../../lib/icons";
     import IconButton from "../common/controls/IconButton.svelte";
     import ListsPopup from "./modals/ListsPopup.svelte";
     import TrailerModal from "./modals/TrailerModal.svelte";
@@ -21,21 +21,21 @@
 
 {#if $tvs.length}
     <IconButton label="Play on TV" onClick={onPlayOnTv}>
-        <Cast size={22} strokeWidth={2} />
+        <Cast />
     </IconButton>
 {/if}
 
 <IconButton label="Choose source" onClick={onChooseSource}>
-    <ListVideo size={22} strokeWidth={2} />
+    <Playlist />
 </IconButton>
 
 <IconButton label="Add to list" onClick={() => (listsPopupVisible = true)}>
-    <ListPlus size={24} strokeWidth={2} />
+    <PlaylistPlus />
 </IconButton>
 
 {#if trailerId}
     <IconButton label="Trailer" onClick={() => (trailerVisible = true)}>
-        <Film size={22} strokeWidth={2} />
+        <Film />
     </IconButton>
     <TrailerModal bind:visible={trailerVisible} ytId={trailerId} />
 {/if}

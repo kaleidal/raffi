@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Film, Plus } from "@lucide/svelte";
+    import { Film, Plus } from "../../lib/icons";
     import ContextMenu from "../common/menu/ContextMenu.svelte";
     import ListsPopup from "../meta/modals/ListsPopup.svelte";
     import TrailerModal from "../meta/modals/TrailerModal.svelte";

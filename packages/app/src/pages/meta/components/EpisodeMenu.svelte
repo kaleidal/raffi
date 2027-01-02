@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Ban, Cast, Check, CheckCircle, CircleX, ListVideo, Play, Trash } from "@lucide/svelte";
+    import { Ban, Cast, Check, CheckCircle, CircleX, Play, Playlist, Trash } from "../../../lib/icons";
     import ContextMenu, { type MenuItem } from "../../../components/common/menu/ContextMenu.svelte";
     import { tvs } from "../../../lib/tvLink/remote/tvs";
     import { episodeMenu, progressMap } from "../metaState";
@@ -23,7 +23,7 @@
         return [
             { label: "Watch", icon: Play, run: () => onPlay(episode) },
             ...($tvs.length ? [{ label: "Play on TV", icon: Cast, run: () => onPlayOnTv(episode) }] : []),
-            { label: "Choose Source", icon: ListVideo, run: () => onChooseSource(episode) },
+            { label: "Choose Source", icon: Playlist, run: () => onChooseSource(episode) },
             progress?.watched
                 ? { label: "Mark as Unwatched", icon: CircleX, run: () => void markEpisode(imdbId, episode, false) }
                 : { label: "Mark as Watched", icon: Check, run: () => void markEpisode(imdbId, episode, true) },

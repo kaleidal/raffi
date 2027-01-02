@@ -31,7 +31,7 @@ export const isTile = (card: StageCard): card is StageTile => "run" in card;
 export type StageButton = {
 	key: string;
 	label: string;
-	icon?: Component<{ size?: number; fill?: string }>;
+	icon?: Component<{ size?: number }>;
 	run: () => void;
 };
 

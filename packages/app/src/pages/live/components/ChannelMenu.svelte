@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { fade } from "svelte/transition";
-    import { Star, StarOff } from "@lucide/svelte";
+    import { Star, StarOff } from "../../../lib/icons";
     import { portal } from "../../../components/common/portal";
 
     let {
@@ -55,10 +55,10 @@
         }}
     >
         {#if favourite}
-            <StarOff size={16} strokeWidth={2} />
+            <StarOff size={16} />
             Remove from Favourites
         {:else}
-            <Star size={16} strokeWidth={2} />
+            <Star size={16} />
             Add to Favourites
         {/if}
     </button>

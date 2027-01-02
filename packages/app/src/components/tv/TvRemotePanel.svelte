@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ChevronDown, ChevronUp, TvMinimalPlay } from "@lucide/svelte";
+    import { ChevronDown, ChevronUp, Remote } from "../../lib/icons";
     import TrackPanel from "../player/tracks/TrackPanel.svelte";
     import type { TvCommand } from "../../lib/tvLink/protocol";
     import { switchTv } from "../../lib/tvLink/remote/playOnTv";
@@ -50,7 +50,7 @@
         aria-label="TV remote"
     >
         <div class="flex items-center gap-2.5">
-            <TvMinimalPlay size={18} strokeWidth={2} class="shrink-0 text-ink/60" />
+            <Remote size={18} class="shrink-0 text-ink/60" />
             {#if $tvs.length > 1}
                 <button class="min-w-0 truncate font-medium transition-opacity hover:opacity-75" onclick={() => void switchTv()}>
                     {tv.name}
@@ -64,9 +64,9 @@
                 onclick={onHide}
             >
                 {#if opens === "up"}
-                    <ChevronDown size={20} strokeWidth={2} />
+                    <ChevronDown size={20} />
                 {:else}
-                    <ChevronUp size={20} strokeWidth={2} />
+                    <ChevronUp size={20} />
                 {/if}
             </button>
         </div>

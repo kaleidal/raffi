@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Check, Plus } from "@lucide/svelte";
+    import { Check, Plus } from "../../../lib/icons";
     import { SvelteSet } from "svelte/reactivity";
     import {
         getLists,
@@ -89,7 +89,7 @@
             >
                 <span class="size-[18px]">
                     <BusyIcon busy={creatingList} size="100%">
-                        <Plus class="size-full" strokeWidth={2.5} />
+                        <Plus class="size-full" />
                     </BusyIcon>
                 </span>
             </button>
@@ -112,7 +112,7 @@
                     >
                         <span class="truncate font-medium {member ? 'text-ink' : 'text-ink/75'}">{list.name}</span>
                         {#if member}
-                            <Check size={18} strokeWidth={2.5} class="shrink-0 text-accent" />
+                            <Check size={18} class="shrink-0 text-accent" />
                         {/if}
                     </button>
                 {/each}

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy } from "svelte";
-    import { Cast } from "@lucide/svelte";
+    import { Cast } from "../../lib/icons";
     import CodeInput from "../common/controls/CodeInput.svelte";
     import Dialog from "../common/dialog/Dialog.svelte";
     import ShapeLoader from "../common/loading/ShapeLoader.svelte";
@@ -63,7 +63,7 @@
                     class="flex items-center gap-3 rounded-[16px] px-4 py-3 text-left transition-colors hover:bg-ink/8 focus:bg-ink/8"
                     onclick={() => choose(tv)}
                 >
-                    <Cast size={20} strokeWidth={2} class="shrink-0 text-ink/70" />
+                    <Cast size={20} class="shrink-0 text-ink/70" />
                     <span class="min-w-0 flex-1 truncate font-medium">{tv.name}</span>
                     {#if tv.state.playback}
                         <span class="truncate text-sm text-ink/55">{tv.state.playback.title}</span>

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { fade, fly } from "svelte/transition";
-    import { ChevronsRight, SkipForward } from "@lucide/svelte";
+    import { ChevronsRight, SkipNext } from "../../../lib/icons";
 
     let {
         skipLabel,
@@ -48,7 +48,7 @@
         <div class="flex items-center gap-2.5">
             {#if skipLabel}
                 <button class="{pill} bg-ink text-canvas hover:bg-ink/85" onclick={onSkip} transition:fade={{ duration: 160 }}>
-                    <ChevronsRight size={20} strokeWidth={2.4} />
+                    <ChevronsRight size={20} />
                     {skipLabel}
                 </button>
             {/if}
@@ -60,7 +60,7 @@
                     onclick={onNextEpisode}
                     transition:fade={{ duration: 160 }}
                 >
-                    <SkipForward size={18} strokeWidth={2.2} fill="currentColor" />
+                    <SkipNext size={18} />
                     Next episode
                 </button>
             {/if}

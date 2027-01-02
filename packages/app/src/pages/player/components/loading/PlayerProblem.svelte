@@ -9,7 +9,7 @@
 
 <script lang="ts">
     import { fly } from "svelte/transition";
-    import { ExternalLink, MonitorDown } from "@lucide/svelte";
+    import { ExternalLink, Monitor } from "../../../../lib/icons";
 
     let { problem }: { problem: Problem } = $props();
 </script>
@@ -31,7 +31,7 @@
                 onclick={action.run}
             >
                 {action.label}
-                {#if action.external}<ExternalLink size={16} strokeWidth={2} />{/if}
+                {#if action.external}<ExternalLink size={16} />{/if}
             </button>
         {/each}
     </div>
@@ -40,7 +40,7 @@
             class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-ink/60 transition-colors hover:text-ink"
             onclick={problem.onDownloadDesktop}
         >
-            <MonitorDown size={17} strokeWidth={2} />
+            <Monitor size={17} />
             Get the desktop app
         </button>
     {/if}

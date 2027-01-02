@@ -1,7 +1,7 @@
 <script lang="ts">
     import Button from "../../../common/controls/Button.svelte";
     import Dialog from "../../../common/dialog/Dialog.svelte";
-    import { Check } from "@lucide/svelte";
+    import { Check } from "../../../../lib/icons";
     import {
         importStremioFromPreview,
         previewStremioImportFromAccount,
@@ -246,7 +246,7 @@
             {:else}
                 <div class="px-4 py-5 flex flex-col items-center gap-3 text-center">
                     {#if phase === "done"}
-                        <Check size={22} strokeWidth={2.2} class="text-success" />
+                        <Check size={22} class="text-success" />
                     {:else}
                         <LoadingSpinner size="22px" />
                     {/if}

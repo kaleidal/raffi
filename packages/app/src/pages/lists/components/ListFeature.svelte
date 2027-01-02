@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { ArchiveX } from "@lucide/svelte";
+    import { ArchiveX } from "../../../lib/icons";
     import FeatureStrip from "../../../components/common/FeatureStrip.svelte";
     import { isAndroidPlatform } from "../../../lib/shell/platform";
     import { router } from "../../../lib/stores/router";
@@ -29,7 +29,7 @@
                 title="Remove from list"
                 onclick={handleRemoveFromList}
             >
-                <ArchiveX size={22} strokeWidth={2} />
+                <ArchiveX size={22} />
             </button>
         {/snippet}
     </FeatureStrip>

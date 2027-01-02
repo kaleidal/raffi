@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Library, Settings, Tv, TvMinimalPlay } from "@lucide/svelte";
+    import { Library, Remote, Settings, Tv } from "../../../lib/icons";
     import ShapeLoader from "../../common/loading/ShapeLoader.svelte";
     import { router, type Route } from "../../../lib/stores/router";
     import { showLiveInHeader } from "../../../lib/live/preferences";
@@ -14,7 +14,7 @@
     const items = $derived<NavItem[]>([
         { label: "Lists", icon: Library, page: "lists", onSelect: () => router.navigate("lists") },
         ...($showLiveInHeader ? [{ label: "Live", icon: Tv, page: "live" as Route, onSelect: () => router.navigate("live") }] : []),
-        ...($tvs.length ? [{ label: "Remote", icon: TvMinimalPlay, onSelect: () => void toggleTvPanel() }] : []),
+        ...($tvs.length ? [{ label: "Remote", icon: Remote, onSelect: () => void toggleTvPanel() }] : []),
     ]);
 
     const updateProgress = $derived(
@@ -34,7 +34,7 @@
                 aria-current={active ? "page" : undefined}
                 onclick={item.onSelect}
             >
-                <item.icon size={22} strokeWidth={2} />
+                <item.icon />
                 <span class="nav-label">{item.label}</span>
             </button>
         {/each}
@@ -57,7 +57,7 @@
                     {($currentUser.name || $currentUser.email || "?").slice(0, 1)}
                 </span>
             {:else}
-                <Settings size={24} strokeWidth={2} />
+                <Settings />
             {/if}
         </button>
 

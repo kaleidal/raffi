@@ -2,7 +2,7 @@
     import type { PopularTitleMeta } from "../../../lib/library/types/popular_types";
     import { fade } from "svelte/transition";
     import { onDestroy, onMount, tick } from "svelte";
-    import { ChevronLeft, ChevronRight } from "@lucide/svelte";
+    import { ChevronLeft, ChevronRight } from "../../../lib/icons";
     import PosterCard from "./PosterCard.svelte";
 
     let {
@@ -106,7 +106,7 @@
                 aria-label="Scroll left"
                 transition:fade={{ duration: 200 }}
             >
-                <ChevronLeft size={24} strokeWidth={2} />
+                <ChevronLeft size={24} />
             </button>
         {/if}
 
@@ -128,7 +128,7 @@
                 aria-label="Scroll right"
                 transition:fade={{ duration: 200 }}
             >
-                <ChevronRight size={24} strokeWidth={2} />
+                <ChevronRight size={24} />
             </button>
         {/if}
     </div>

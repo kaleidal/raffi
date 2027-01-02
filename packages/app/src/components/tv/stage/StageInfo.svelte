@@ -36,7 +36,6 @@
                 <TvPill
                     label={button.label}
                     icon={button.icon}
-                    solid
                     primary={index === 0}
                     autofocus={index === selected}
                     onclick={button.run}

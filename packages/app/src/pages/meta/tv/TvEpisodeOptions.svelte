@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Check, CheckCheck, CircleX, ListVideo, Play, Trash } from "@lucide/svelte";
+    import { Check, CheckAll, CircleX, Play, Playlist, Trash } from "../../../lib/icons";
     import TvOptions, { type TvOption } from "../../../components/tv/controls/TvOptions.svelte";
     import type { Episode } from "../../../lib/library/types/meta_types";
     import { progressMap } from "../metaState";
@@ -22,11 +22,11 @@
         const progress = getProgress($progressMap, `${target.season}:${target.episode}`);
         return [
             { label: "Play", icon: Play, run: () => onPlay(target) },
-            { label: "Choose a source", icon: ListVideo, run: () => onChooseSource(target) },
+            { label: "Choose a source", icon: Playlist, run: () => onChooseSource(target) },
             progress?.watched
                 ? { label: "Mark as unwatched", icon: CircleX, run: () => void markEpisode(imdbId, target, false) }
                 : { label: "Mark as watched", icon: Check, run: () => void markEpisode(imdbId, target, true) },
-            { label: "Mark season as watched", icon: CheckCheck, run: () => void markSeason(imdbId, target.season, true) },
+            { label: "Mark season as watched", icon: CheckAll, run: () => void markSeason(imdbId, target.season, true) },
             { label: "Mark season as unwatched", icon: CircleX, run: () => void markSeason(imdbId, target.season, false) },
             ...(progress && !progress.watched && progress.time > 0
                 ? [{ label: "Forget progress", icon: Trash, run: () => void markEpisode(imdbId, target, false) }]

@@ -41,7 +41,7 @@ export default defineConfig(({ command }) => ({
             { name: 'mediabunny-truehd', test: 'node_modules/@mediabunny/truehd/' },
             { name: 'mediabunny-codecs', test: 'node_modules/@mediabunny/' },
             { name: 'mediabunny', test: 'node_modules/mediabunny/' },
-            { name: 'lucide', test: 'node_modules/@lucide/svelte/' },
+            { name: 'icons', test: 'node_modules/@solar-icons/svelte/' },
           ],
         },
       },

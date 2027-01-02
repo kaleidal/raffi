@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy } from "svelte";
-    import { ChevronLeft, ChevronRight } from "@lucide/svelte";
+    import { ChevronLeft, ChevronRight } from "../../../lib/icons";
     import { claimKeys } from "../../../lib/tv/navigation/keyClaims";
 
     let {

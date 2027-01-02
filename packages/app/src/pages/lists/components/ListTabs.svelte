@@ -1,6 +1,6 @@
 <script lang="ts">
     import { tick } from "svelte";
-    import { Dices, Pencil, Plus, Trash2 } from "@lucide/svelte";
+    import { Dice, Pen, Plus, Trash } from "../../../lib/icons";
     import { editingState, listItemsMap, lists, selectedListId } from "../listsState";
     import { createNewList, handleDeleteList, reorderLists, saveListName, startEditing } from "../listActions";
     import { selectItem, selectList } from "../dataLoader";
@@ -84,7 +84,7 @@
             </form>
         {:else}
             <button class="{tab} flex items-center gap-2 text-ink/55 hover:bg-ink/8 hover:text-ink" onclick={() => (creating = true)}>
-                <Plus size={18} strokeWidth={2.2} />
+                <Plus size={18} />
                 New list
             </button>
         {/if}
@@ -93,13 +93,13 @@
     {#if current}
         <div class="flex items-center gap-1">
             <button class="{action} hover:text-ink" aria-label="Pick something at random" title="Pick something at random" disabled={!currentItems.length} onclick={pickRandom}>
-                <Dices size={20} strokeWidth={2} />
+                <Dice size={20} />
             </button>
             <button class="{action} hover:text-ink" aria-label="Rename list" title="Rename list" onclick={() => startEditing(current)}>
-                <Pencil size={19} strokeWidth={2} />
+                <Pen size={19} />
             </button>
             <button class="{action} hover:text-danger" aria-label="Delete list" title="Delete list" onclick={() => handleDeleteList(current)}>
-                <Trash2 size={19} strokeWidth={2} />
+                <Trash size={19} />
             </button>
         </div>
     {/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { fly } from "svelte/transition";
-    import { TvMinimalPlay } from "@lucide/svelte";
+    import { Remote } from "../../lib/icons";
     import { currentTv } from "../../lib/tvLink/remote/tvs";
     import PlayerButton from "../player/chrome/PlayerButton.svelte";
     import TvRemotePanel from "./TvRemotePanel.svelte";
@@ -29,7 +29,7 @@
         inert={!visible}
     >
         <PlayerButton label="Show TV remote" onclick={() => (open = true)}>
-            <TvMinimalPlay strokeWidth={2} />
+            <Remote />
         </PlayerButton>
     </div>
 {/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { fade } from "svelte/transition";
-    import { Plus, Settings2 } from "@lucide/svelte";
+    import { Plus, Sliders } from "../../../lib/icons";
     import { portal } from "../../../components/common/portal";
     import type { LiveSource } from "../../../lib/live/types";
 
@@ -59,7 +59,7 @@
     {#if activeIndex >= 0}
         {activeIndex + 1}
     {:else}
-        <Plus size={30} strokeWidth={2} />
+        <Plus />
     {/if}
 </button>
 
@@ -96,7 +96,7 @@
             }}
             role="menuitem"
         >
-            <Settings2 size={16} strokeWidth={2} class="shrink-0" />
+            <Sliders size={16} class="shrink-0" />
             Manage sources
         </button>
     </div>

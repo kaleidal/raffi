@@ -1,6 +1,6 @@
 <script lang="ts">
     import { untrack } from "svelte";
-    import { ArrowLeft, Pencil, Plus, Trash2 } from "@lucide/svelte";
+    import { ArrowLeft, Pen, Plus, Trash } from "../../../lib/icons";
     import Button from "../../../components/common/controls/Button.svelte";
     import Dialog from "../../../components/common/dialog/Dialog.svelte";
     import SourceForm from "./SourceForm.svelte";
@@ -49,7 +49,7 @@
                     aria-label="Back"
                     onclick={() => (editing = undefined)}
                 >
-                    <ArrowLeft size={22} strokeWidth={2} />
+                    <ArrowLeft size={22} />
                 </button>
             {/if}
         {/snippet}
@@ -64,16 +64,16 @@
                             <span class="truncate text-xs text-ink/45">{describe(source)}</span>
                         </span>
                         <button class="rounded-full p-2 text-ink/50 hover:bg-ink/10 hover:text-ink" aria-label="Edit {source.name}" onclick={() => (editing = source)}>
-                            <Pencil size={16} strokeWidth={2} />
+                            <Pen size={16} />
                         </button>
                         <button class="rounded-full p-2 text-ink/50 hover:bg-ink/10 hover:text-danger" aria-label="Remove {source.name}" onclick={() => remove(source)}>
-                            <Trash2 size={16} strokeWidth={2} />
+                            <Trash size={16} />
                         </button>
                     </li>
                 {/each}
             </ul>
             <Button class="self-start" onclick={() => (editing = null)}>
-                <Plus size={18} strokeWidth={2} />
+                <Plus size={18} />
                 Add a source
             </Button>
         {:else}

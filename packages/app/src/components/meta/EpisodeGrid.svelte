@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Episode, ShowResponse } from "../../lib/library/types/meta_types";
     import { SvelteSet } from "svelte/reactivity";
-    import { Check, FileVideo } from "@lucide/svelte";
+    import { Check, FilePlay } from "../../lib/icons";
 
     let {
         metaData,
@@ -53,13 +53,13 @@
                     />
                 {:else}
                     <div class="flex h-full w-full items-center justify-center text-ink/25">
-                        <FileVideo size={36} strokeWidth={2} />
+                        <FilePlay size={36} />
                     </div>
                 {/if}
 
                 {#if watched}
                     <span class="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-accent text-on-accent">
-                        <Check size={18} strokeWidth={2.5} />
+                        <Check size={18} />
                     </span>
                 {:else if progress?.time > 0}
                     <div class="absolute inset-x-3 bottom-3 h-1 overflow-hidden rounded-full bg-white/25">

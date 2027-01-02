@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy, tick, type Component } from "svelte";
-    import { Film, House, Library, RadioTower, Search, Settings, Tv } from "@lucide/svelte";
+    import { Film, Home, Library, Search, Settings, Station, Tv } from "../../../lib/icons";
     import RaffiMark from "../../common/RaffiMark.svelte";
     import { onBack } from "../../../lib/android/back";
     import { activeLayer } from "../../../lib/android/layers";
@@ -16,11 +16,11 @@
 
     const TABS: Tab[] = [
         { page: "search", label: "Search", icon: Search },
-        { page: "home", label: "Home", icon: House },
+        { page: "home", label: "Home", icon: Home },
         { page: "movies", label: "Movies", icon: Film },
         { page: "shows", label: "Shows", icon: Tv },
         { page: "lists", label: "Lists", icon: Library },
-        { page: "live", label: "Live", icon: RadioTower },
+        { page: "live", label: "Live", icon: Station },
     ];
 
     let menu: HTMLElement;

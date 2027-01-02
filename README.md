@@ -69,4 +69,4 @@ Some things depend on where you use it:
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The icons are [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

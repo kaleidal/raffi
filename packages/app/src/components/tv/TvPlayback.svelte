@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { RotateCcw, RotateCw, SkipForward, Square, Subtitles } from "@lucide/svelte";
+    import { Back10, Forward10, SkipNext, Stop, Subtitles } from "../../lib/icons";
     import Slider from "../common/controls/Slider.svelte";
     import ShapeLoader from "../common/loading/ShapeLoader.svelte";
     import PlayerButton from "../player/chrome/PlayerButton.svelte";
@@ -83,11 +83,11 @@
 
     <div class="flex items-center justify-between">
         <PlayerButton label="Stop" onclick={() => onCommand({ type: "stop" })}>
-            <Square strokeWidth={2} />
+            <Stop />
         </PlayerButton>
         {#if playing}
             <PlayerButton label="Back {SKIP_SECONDS} seconds" onclick={() => seek(position - SKIP_SECONDS)}>
-                <RotateCcw strokeWidth={2} />
+                <Back10 />
             </PlayerButton>
             <button
                 class="size-12 rounded-full text-ink transition-[opacity,scale] duration-150 hover:opacity-85 active:scale-92 [&_svg]:size-12"
@@ -97,11 +97,11 @@
                 <PlayPauseIcon playing={!playback.paused} />
             </button>
             <PlayerButton label="Forward {SKIP_SECONDS} seconds" onclick={() => seek(position + SKIP_SECONDS)}>
-                <RotateCw strokeWidth={2} />
+                <Forward10 />
             </PlayerButton>
             {#if playback.hasNext}
                 <PlayerButton label="Next episode" onclick={() => onCommand({ type: "next" })}>
-                    <SkipForward strokeWidth={2} />
+                    <SkipNext />
                 </PlayerButton>
             {/if}
             <PlayerButton
@@ -110,7 +110,7 @@
                 active={tracksOpen}
                 onclick={() => (tracksOpen = !tracksOpen)}
             >
-                <Subtitles strokeWidth={2} />
+                <Subtitles />
             </PlayerButton>
         {/if}
     </div>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { secondaryButton } from "../buttons";
-	import { Download } from "@lucide/svelte";
+	import { Download } from "../../../lib/icons";
 	import Toggle from "../../common/controls/Toggle.svelte";
 	import SettingRow from "../SettingRow.svelte";
 	import DirectSourceSection from "./DirectSourceSection.svelte";
@@ -40,7 +40,7 @@
 				rel="noreferrer"
 				class={secondaryButton}
 			>
-				<Download size={16} strokeWidth={2} />
+				<Download size={16} />
 				Get Limbo
 			</a>
 			<Toggle checked={$allowTorrenting} label="Allow torrenting" disabled={torrentingSaving} onChange={setTorrenting} />

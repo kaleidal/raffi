@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ExternalLink } from "@lucide/svelte";
+	import { ExternalLink } from "../../../lib/icons";
 	import { openExternal } from "../../../lib/shell/openExternal";
 	import RaffiMark from "../../common/RaffiMark.svelte";
 	import SettingRow from "../SettingRow.svelte";
@@ -12,6 +12,7 @@
 		{ title: "Source code", description: "Open source under the MIT license.", url: "https://github.com/kaleidal/raffi" },
 		{ title: "Report a problem", description: "Something broken or acting odd.", url: "https://github.com/kaleidal/raffi/issues" },
 		{ title: "Ideas and questions", description: "Talk with other people using Raffi.", url: "https://github.com/kaleidal/raffi/discussions" },
+		{ title: "Icons", description: "Solar by 480 Design, CC BY 4.0.", url: "https://www.figma.com/community/file/1166831539721848736" },
 	];
 </script>
 
@@ -29,7 +30,7 @@
 	<SettingRow title={link.title} description={link.description}>
 		<button class="{secondaryButton} cursor-pointer" onclick={() => void openExternal(link.url)}>
 			Open
-			<ExternalLink size={15} strokeWidth={2} />
+			<ExternalLink size={15} />
 		</button>
 	</SettingRow>
 {/each}

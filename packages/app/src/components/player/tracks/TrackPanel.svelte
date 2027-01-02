@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount, untrack } from "svelte";
     import { fly } from "svelte/transition";
-    import { ChevronDown } from "@lucide/svelte";
+    import { ChevronDown } from "../../../lib/icons";
     import SubtitleToolbar from "./SubtitleToolbar.svelte";
     import TrackRow from "./TrackRow.svelte";
     import { isOff, subtitleLanguages, trackLanguage, variantLabel } from "./trackGroups";
@@ -86,7 +86,7 @@
                     >
                         {#snippet trailing()}
                             <span class="text-[0.85em] text-ink/45 tabular-nums">{language.tracks.length}</span>
-                            <ChevronDown size={16} strokeWidth={2.25} class="text-ink/45 transition-transform {open ? 'rotate-180' : ''}" />
+                            <ChevronDown size={16} class="text-ink/45 transition-transform {open ? 'rotate-180' : ''}" />
                         {/snippet}
                     </TrackRow>
                     {#if open}
